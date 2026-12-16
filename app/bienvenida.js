@@ -101,8 +101,11 @@ window.Bienvenida = (() => {
         <a class="pb-adm" href="#ruta" aria-label="Gestión: documentación y ruta de la norma">${GEAR}<span>Gestión</span></a>
       </header>
       <section class="pb-stage" data-g="">
+        <img src="app/img/peter-bienvenida.jpg" alt="" class="pb-bg" aria-hidden="true">
         <img src="app/img/peter.jpg" alt="Peter, guía ISO 45001, con casco, gafas, protección auditiva, respirador y arnés" class="pb-photo">
         <video class="pb-video" playsinline preload="none" hidden></video>
+        <button class="pb-play" id="pb-play">Escuchar a Peter</button>
+        <span hidden><button id="pb-prev"></button><button id="pb-next"></button></span>
         <div class="pb-cap">
           <div class="pb-dots" aria-hidden="true">${BLOQUES.map(() => '<i></i>').join('')}</div>
           <p class="pb-who"><b>Peter</b> · Guía ISO 45001</p>
@@ -111,11 +114,6 @@ window.Bienvenida = (() => {
           <p class="pb-heard"></p>
         </div>
       </section>
-      <nav class="pb-bar">
-        <button id="pb-prev" aria-label="Bloque anterior">‹</button>
-        <button class="pb-main" id="pb-play">Escuchar a Peter</button>
-        <button id="pb-next" aria-label="Bloque siguiente">›</button>
-      </nav>
       <nav class="pb-quick">
         <button id="pb-go">${IC.tar}<span>Mis pendientes</span></button>
         <button id="pb-epp">${IC.epp}<span>Mis EPP</span></button>
@@ -162,8 +160,8 @@ window.Bienvenida = (() => {
       if (!r.ok || !/video/.test(r.headers.get('content-type') || '')) return;
       video = q('.pb-video'); video.poster = 'app/img/peter-bienvenida.jpg'; video.src = VIDEO; video.onclick = () => q('#pb-play').click(); video.hidden = false; q('.pb-photo').hidden = true;
       q('.pb-stage').classList.add('has-video');
-      video.onplay = () => q('#pb-play').textContent = 'Pausar';
-      video.onpause = () => q('#pb-play').textContent = 'Continuar';
+      video.onplay = () => { q('#pb-play').textContent = 'Pausar'; q('#pb-play').classList.add('on'); };
+      video.onpause = () => { q('#pb-play').textContent = 'Continuar'; q('#pb-play').classList.remove('on'); };
       video.onended = () => { pintar(BLOQUES.length - 1); q('#pb-play').textContent = 'Ver otra vez'; escuchar(); };
       /* subtítulos aproximados: reparte el texto por duración */
       const tot = BLOQUES.reduce((s, b) => s + b.t.length, 0);

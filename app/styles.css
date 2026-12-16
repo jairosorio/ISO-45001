@@ -411,3 +411,14 @@ body.v-ruta{background:var(--bg2)}
 .rt-clip{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;padding:10px;border-radius:14px;background:#0a2a8a;color:#fff;margin-bottom:12px}
 .rt-clip video{width:120px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#000}
 .rt-clip b{display:block;font-size:17px;font-weight:900}.rt-clip span{font-size:14px;color:#cfe0ff}
+/* ajuste 16/12: Peter más pequeño, fondo visible, sin botón amarillo */
+.pb-bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(5px) saturate(1.1);transform:none!important;opacity:.95}
+.pb-stage .pb-photo,.pb-stage .pb-video{inset:auto;top:62px;left:50%;translate:-50% 0;height:56%;width:auto;aspect-ratio:9/16;max-width:84%;border-radius:22px;box-shadow:0 12px 36px #0007;object-position:50% 15%}
+.pb-stage .pb-photo{aspect-ratio:3/4}
+.pb-stage:not(.has-video)[data-g] .pb-photo{transform:none;animation:none}
+.pb-cap{background:linear-gradient(#0000,#061a5c55 30%,#061a5c99);padding-top:24px}
+.pb-sub{text-shadow:0 2px 6px #000c,0 0 2px #000}
+.pb-ges{background:#0a2a8a66;backdrop-filter:blur(4px)}
+.pb-play{position:absolute;z-index:4;top:calc(62px + 56% - 58px);left:50%;translate:-50% 0;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid #fff9;background:#0008;color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;backdrop-filter:blur(4px)}
+.pb-quick{padding-top:12px}
+.pb-play.on{opacity:.55;font-size:13px;min-height:36px;padding:6px 14px}
