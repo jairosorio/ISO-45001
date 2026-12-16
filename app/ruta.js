@@ -141,7 +141,7 @@ window.VIEWS.ruta = (() => {
   }
   function onToggle(e) { if (e.target.matches && e.target.matches('details.rt-it') && e.target.open) open = e.target.dataset.id; }
   return {
-    mount(el) { root = el; render(); el.addEventListener('click', onClick); el.addEventListener('change', onChange); el.addEventListener('toggle', onToggle, true); },
+    mount(el) { root = el; try { done = JSON.parse(localStorage.getItem(LS) || '{}'); } catch { done = {}; } render(); el.addEventListener('click', onClick); el.addEventListener('change', onChange); el.addEventListener('toggle', onToggle, true); },
     unmount() { X.hush(); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); root.removeEventListener('toggle', onToggle, true); root = null; },
     LEGAL, FASES
   };
