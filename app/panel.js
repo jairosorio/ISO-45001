@@ -246,18 +246,18 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function hub() {
     const a = avance(), al = pendientes().length;
     return `<div class="pn pn-hub">
-      <header class="pn-top"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><span class="pn-logo"><img src="app/img/emilink-mark.jpg" alt="EmiLink" class="pn-el"><span><b>EmiLink</b><em>ISO 45001</em></span></span><a class="pn-ic pn-bell" href="#seguimiento" aria-label="Pendientes: ${al}">${ic.bell}${al ? `<i>${al}</i>` : ''}</a></header>
+      <header class="pn-top"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><span class="pn-logo"><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" class="pn-el"><span><b>EmiLink</b><em>ISO 45001</em></span></span><a class="pn-ic pn-bell" href="#seguimiento" aria-label="Pendientes: ${al}">${ic.bell}${al ? `<i>${al}</i>` : ''}</a></header>
       <main class="pn-body">
         <h1 class="pn-hola">¡Hola!<span>${esc(E().nombre || 'Tu empresa')}</span></h1>
         <button class="pn-hero" data-clip="bien" aria-label="Ver la bienvenida de Peter"><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-hero-t"><b>Peter</b> · tu guía ISO 45001</span><span class="pn-hero-pl">${ic.play} Bienvenida</span></button>
         <nav class="pn-grid">${MODS.map(m => `<a href="#${m.id}" class="pn-tile">${m.i}<span>${m.t}</span></a>`).join('')}</nav>
         <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
         <div class="pn-mini"><button data-clip="epp">🦺 Mis EPP</button><button data-clip="imp">❓ ¿Por qué 45001?</button><a href="#usuario">🎙️ Hablar con Peter</a></div>
-        <footer class="pn-brand"><img src="app/img/emilink.jpg" alt="EmiLink IA &amp; Tech · Conecta. Automatiza. Evoluciona."></footer>
+        <footer class="pn-brand"><img src="app/img/emilink-blanco.jpg" alt="EmiLink IA &amp; Tech · Conecta. Automatiza. Evoluciona."></footer>
       </main>${menuHtml()}${ovHtml()}</div>`;
   }
   function menuHtml() {
-    return `<div class="pn-drw" id="pn-drw" hidden><nav class="pn-drw-b"><p class="pn-drw-h"><img src="app/img/emilink-mark.jpg" alt="" class="pn-el"><b>EmiLink · ISO 45001</b></p>
+    return `<div class="pn-drw" id="pn-drw" hidden><nav class="pn-drw-b"><p class="pn-drw-h"><img src="app/img/emilink-mark-blanco.jpg" alt="" class="pn-el"><b>EmiLink · ISO 45001</b></p>
       <a href="#inicio">🏠 Inicio</a>${MODS.map(m => `<a href="#${m.id}">${m.n}. ${m.t}</a>`).join('')}
       ${R().FASES.map(f => `<p class="pn-drw-f" style="--c:${f.c}">${f.n.toUpperCase()}</p>${f.items.map(it => `<a href="#requisitos" data-item="${it.id}">${esc(it.t)}${FMT_DE[it.id] ? '<em class="pn-ia">IA</em>' : ''}</a>`).join('')}`).join('')}
       <hr><a href="#ruta">📚 Ruta ISO 45001: marco legal y PHVA</a><a href="#usuario">🎙️ Vista trabajador (Peter por voz)</a><a href="#admin">🗂️ Consola del responsable SST</a>
