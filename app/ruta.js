@@ -121,7 +121,7 @@ window.VIEWS.ruta = (() => {
   }
   function render() {
     root.innerHTML = `<div class="rt">
-      <header class="rt-hd"><a href="#inicio" class="rt-back" aria-label="Volver a la portada">‹</a><div><b>Ruta ISO 45001</b><small>Gestión · normas y PHVA paso a paso</small></div><a href="#admin" class="rt-con">Consola SST</a></header>
+      <header class="rt-hd"><a href="#inicio" class="rt-back" aria-label="Volver a la portada">‹</a><img src="app/img/emilink-mark.jpg" alt="EmiLink" style="width:46px;height:34px;object-fit:cover;border-radius:8px;flex:none"><div><b>Ruta ISO 45001</b><small>Gestión · normas y PHVA paso a paso</small></div><a href="#admin" class="rt-con">Consola SST</a></header>
       <div class="rt-tot"><span>Avance total</span><i style="--p:${pct(ALL)}%"></i><b>${pct(ALL)}%</b></div>
       <nav class="rt-tabs" role="tablist">${[['L', 'Marco legal', '#12161c'], ...FASES.map(f => [f.k, f.n, f.c])].map(([k, n, c]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}" style="--c:${c}"><b>${k === 'L' ? '§' : k}</b><span>${n}</span></button>`).join('')}</nav>
       <main class="rt-b">${body()}</main>

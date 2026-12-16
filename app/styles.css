@@ -576,3 +576,5 @@ body.v-panel{background:linear-gradient(160deg,#e9f1fc,#cfe0fb)}
 @media(min-width:900px){.pn{max-width:760px}.pn-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.pn-hero{height:240px}}
 @media(max-width:360px){.pn-tile{min-height:92px;font-size:13px}.pn-tile svg{width:38px;height:38px}}
 .pn-plan b{grid-column:2;grid-row:1}.pn-plan em{grid-column:3;grid-row:1}.pn-plan i{grid-column:2/4;grid-row:2}
+.pn-el{width:52px;height:39px;object-fit:cover;border-radius:10px;flex:none;background:#0b1440}.pn-drw-h .pn-el{width:46px;height:34px}
+.pn-brand{margin-top:16px;border-radius:16px;overflow:hidden;background:#00092a}.pn-brand img{display:block;width:100%;height:auto;max-height:200px;object-fit:contain}
