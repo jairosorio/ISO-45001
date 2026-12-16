@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0a3fd1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Nunito:wght@700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
-<link rel="stylesheet" href="app/styles.css?v=20261216c">
+<link rel="stylesheet" href="app/styles.css?v=20261216d">
 </head>
 <body>
 <header class="top">
@@ -50,12 +50,12 @@
   </div></section>
 </template>
 
-<script src="app/core.js?v=20261216c"></script>
-<script src="app/stage.js?v=20261216c"></script>
-<script src="app/usuario.js?v=20261216c"></script>
-<script src="app/admin.js?v=20261216c"></script>
-<script src="app/bienvenida.js?v=20261216c"></script>
-<script src="app/ruta.js?v=20261216c"></script>
+<script src="app/core.js?v=20261216d"></script>
+<script src="app/stage.js?v=20261216d"></script>
+<script src="app/usuario.js?v=20261216d"></script>
+<script src="app/admin.js?v=20261216d"></script>
+<script src="app/bienvenida.js?v=20261216d"></script>
+<script src="app/ruta.js?v=20261216d"></script>
 <script>
 {
   const { S, subs, init, $, avatar } = ISO;
@@ -95,6 +95,10 @@
   route();
   init();
 }
+</script>
+<script>
+/* Si el celular guardó una versión vieja, recarga con la nueva */
+{ const V = '20261216d'; fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = t.trim(); if (t && t !== V && sessionStorage.getItem('rv') !== t) { sessionStorage.setItem('rv', t); location.replace(location.pathname + '?v=' + t + location.hash); } }).catch(() => { }); }
 </script>
 </body>
 </html>

@@ -58,7 +58,6 @@ window.Bienvenida = (() => {
     if (!stg) return;
     stg.dataset.g = b ? b.g : '';
     q('.pb-sub').textContent = b ? b.t : '¡Hola! Pulsa «Escuchar a Peter» para empezar la bienvenida.';
-    q('.pb-ges').innerHTML = b ? `<span>${b.ico}</span><b>${esc(b.gesto)}</b><em>Tono: ${esc(b.tono)}</em>` : '';
     root.querySelectorAll('.pb-dots i').forEach((d, k) => { d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); });
     q('#pb-go').classList.toggle('hot', n === BLOQUES.length - 1);
   }
@@ -111,7 +110,6 @@ window.Bienvenida = (() => {
       <section class="pb-card">
         <div class="pb-dots" aria-hidden="true">${BLOQUES.map(() => '<i></i>').join('')}</div>
         <p class="pb-sub" aria-live="polite"></p>
-        <div class="pb-ges"></div>
         <p class="pb-heard"></p>
         <nav class="pb-quick">
           <button id="pb-go">${IC.tar}<span>Mis pendientes</span></button>
