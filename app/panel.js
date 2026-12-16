@@ -38,7 +38,7 @@ window.VIEWS.panel = (() => {
     { id: 'requisitos', n: 3, t: 'Requisitos', i: ic.req },
     { id: 'documentos', n: 4, t: 'Documentos', i: ic.doc },
     { id: 'seguimiento', n: 5, t: 'Seguimiento', i: ic.seg },
-    { id: 'asistente', n: 6, t: 'Asistente IA', i: `<span class="pn-cop">${ic.ia}<img src="app/img/asistente.jpg" alt="" onerror="this.remove()" onload="this.parentNode.classList.add('has')"></span>` }
+    { id: 'asistente', n: 6, t: 'Asistente IA', i: ic.ia }
   ];
   const CLIPS = {
     bien: { t: 'Bienvenida de Peter', src: 'app/img/peter-bienvenida.mp4', poster: 'app/img/peter-bienvenida.jpg' },
@@ -220,7 +220,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
   async function preguntar(q) {
     q = q.trim(); if (!q) return;
-    D.chat.push({ de: 'tu', t: q }); D.chat.push({ de: 'peter', t: 'Déjame revisar…', wait: true }); save(); renderMod();
+    D.chat.push({ de: 'tu', t: q }); D.chat.push({ de: 'peter', t: 'Déjame revisar…', wait: true }); save(); renderMod(true);
     const L = local(q);
     let a = { r: L.r, p: L.p, f: L.f, src: 'Ruta ISO 45001' };
     if (!L.clip && !L.go) {
@@ -229,12 +229,26 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       if (v && v.respuesta) a = { r: v.respuesta, p: Array.isArray(v.pasos) ? v.pasos.slice(0, 8) : [], f: (String(v.formato || '').match(/F-?(\d\d)/) || [])[1] ? 'F' + String(v.formato).match(/F-?(\d\d)/)[1] : L.f, src: v._fuente };
     }
     D.chat.pop(); D.chat.push({ de: 'peter', t: a.r, p: a.p, f: a.f, it: L.it, src: a.src, clip: L.clip, go: L.go }); D.chat = D.chat.slice(-30); save();
-    renderMod(); X.hush(); X.say(a.r + (a.p.length ? ' ' + a.p.slice(0, 3).map((x, k) => `Paso ${k + 1}: ${x}`).join(' ') : ''));
+    renderMod(true); X.hush(); X.say(a.r + (a.p.length ? ' ' + a.p.slice(0, 3).map((x, k) => `Paso ${k + 1}: ${x}`).join(' ') : ''));
     if (L.clip) clip(L.clip);
+  }
+  function siguientes(n = 5) {
+    const P = pasos(), out = [];
+    const pri = new Set(pendientes().map(o => o.it));
+    const its = ITEMS().sort((a, b) => (pri.has(b.id) ? 1 : 0) - (pri.has(a.id) ? 1 : 0));
+    for (const it of its) { const k = it.p.findIndex((_, j) => !P[`${it.id}.${j}`]); if (k >= 0) out.push({ it, k }); if (out.length >= n) break; }
+    return out;
+  }
+  function controlHtml() {
+    const a = avance(), sg = siguientes(), pl = plan();
+    return `<section class="pn-cc"><img src="app/img/asistente.jpg" alt="Lina, copiloto de SST, en su escritorio con casco, gafas, protección auditiva, respirador, chaleco, guantes y arnés"><div class="pn-cc-t"><b>Lina · tu copiloto SST</b><span>Controla el sistema, te pide las tareas y sigue cada proceso.</span><span class="pn-cc-k"><em>${a}% avance</em><em>${sg.length} tareas</em></span></div></section>
+      <div class="pn-box"><h3>📋 Tus próximas tareas</h3>${sg.length ? `<ul class="pn-td">${sg.map(({ it, k }) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"><span><b>${esc(it.p[k])}</b><small>${it.id} · ${esc(it.t)} · paso ${k + 1} de ${it.p.length}</small></span></label></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><button data-say-tareas="1">🔊 Que Lina me las lea</button><a href="#requisitos">Ver todos los pasos</a></p>` : '<p>¡No hay tareas pendientes! El sistema está al día.</p>'}</div>
+      <div class="pn-box"><h3>📈 Seguimiento de procesos</h3><ul class="pn-plan">${pl.map(([n, p]) => `<li class="${p >= 100 ? 'ok' : ''}"><span class="pn-ck">${p >= 100 ? '✓' : ''}</span><b>${n}</b><i style="--p:${p}%"></i><em>${p}%</em></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><a href="#seguimiento">Ver seguimiento</a><a href="#admin">Consola del responsable SST</a></p></div>
+      <h3 class="pn-sec">💬 Pregúntale a Lina</h3>`;
   }
   function iaHtml() {
     const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Lina, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
-    return `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/asistente-cara.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go ? `<p class="pn-acts">${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${m.f.replace('F', 'F-')}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
+    return controlHtml() + `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/asistente-cara.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go ? `<p class="pn-acts">${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${m.f.replace('F', 'F-')}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
       <div class="pn-sug">${SUG.map(s => `<button data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
       <form class="pn-ask" id="pn-ask"><input id="pn-q" type="text" placeholder="Escribe tu consulta…" autocomplete="off" aria-label="Pregunta para Lina">${X.V.dict ? `<button type="button" class="pn-mic" id="pn-mic" aria-label="Preguntar por voz">${ic.mic}</button>` : ''}<button class="pn-send" aria-label="Enviar">${ic.send}</button></form>
       ${D.chat.length ? '<p class="pn-help"><button class="pn-link" data-clear="1">Borrar conversación</button></p>' : ''}`;
@@ -270,7 +284,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <nav class="pn-tabs">${MODS.map(x => `<a href="#${x.id}"${x.id === mod ? ' aria-current="page"' : ''}>${x.i}<span>${x.t}</span></a>`).join('')}</nav>
       <main class="pn-mb" id="pn-mb">${MODHTML[mod]()}</main>${menuHtml()}${ovHtml()}</div>`;
   }
-  function renderMod() { if (!root || !mod) return; const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); c && c.lastElementChild && c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
+  function renderMod(down) { if (!root || !mod) return; const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); if (down && c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
   function sheet(t, html) { const o = root.querySelector('#pn-ov'); root.querySelector('#pn-ov-t').textContent = t; root.querySelector('#pn-ov-c').innerHTML = html; o.hidden = false; }
   function clip(c) { const C = CLIPS[c]; X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); v && v.play().catch(() => { }); }
   function closeOv() { const o = root.querySelector('#pn-ov'); o.querySelectorAll('video').forEach(v => v.pause()); o.hidden = true; }
@@ -294,6 +308,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.copy) { const f = FMTS.find(x => x.id === t.dataset.copy), o = fileOf(f); const txt = f.k === 'csv' ? o.body.slice(1) : root.querySelector('.pn-paper')?.innerText || ''; navigator.clipboard.writeText(txt).then(() => toast('Copiado'), () => toast('No se pudo copiar')); return; }
     if (t.dataset.say) { const it = ITEMS().find(i => i.id === t.dataset.say); X.hush(); X.say(`${it.t}. ` + it.p.map((p, k) => `Paso ${k + 1}: ${p}`).join(' ')); return; }
     if (t.dataset.q) return preguntar(t.dataset.q);
+    if (t.dataset.sayTareas) { const sg = siguientes(); X.hush(); X.say(sg.length ? `Tienes ${sg.length} tareas. ` + sg.map(({ it, k }, j) => `Tarea ${j + 1}: ${it.p[k]}`).join(' ') : 'No tienes tareas pendientes.'); return; }
     if (t.dataset.clear) { D.chat = []; save(); return renderMod(); }
   }
   function onInput(e) {
