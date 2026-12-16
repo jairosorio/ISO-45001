@@ -38,7 +38,7 @@ window.VIEWS.panel = (() => {
     { id: 'requisitos', n: 3, t: 'Requisitos', i: ic.req },
     { id: 'documentos', n: 4, t: 'Documentos', i: ic.doc },
     { id: 'seguimiento', n: 5, t: 'Seguimiento', i: ic.seg },
-    { id: 'asistente', n: 6, t: 'Asistente IA', i: ic.ia }
+    { id: 'asistente', n: 6, t: 'Asistente IA', i: `<span class="pn-cop">${ic.ia}<img src="app/img/asistente.jpg" alt="" onerror="this.remove()" onload="this.parentNode.classList.add('has')"></span>` }
   ];
   const CLIPS = {
     bien: { t: 'Bienvenida de Peter', src: 'app/img/peter-bienvenida.mp4', poster: 'app/img/peter-bienvenida.jpg' },
@@ -198,7 +198,7 @@ window.VIEWS.panel = (() => {
 
   /* ---------- 6 · Asistente IA ---------- */
   const SUG = ['¿Cómo elaboro la matriz de peligros?', '¿Qué estándares mínimos me aplican?', '¿Cómo investigo un accidente?', '¿Qué EPP debo usar?', '¿Cómo conformo el COPASST?', '¿Qué es la ISO 45001?'];
-  if (X.P && !X.P.asesor) X.P.asesor = (q, ctx) => `Eres Peter, asesor de seguridad y salud en el trabajo para empresas en Colombia. Ayudas a implementar el SG-SST según ISO 45001:2018, el Decreto 1072 de 2015 y la Resolución 0312 de 2019.
+  if (X.P && !X.P.asesor) X.P.asesor = (q, ctx) => `Eres Lina, copiloto de seguridad y salud en el trabajo para empresas en Colombia. Ayudas a implementar el SG-SST según ISO 45001:2018, el Decreto 1072 de 2015 y la Resolución 0312 de 2019.
 Reglas: lenguaje sencillo y frases cortas; no inventes normas, artículos ni cifras; si no estás seguro, dilo y recomienda confirmar con la ARL. La decisión final la toma la empresa y su responsable SST.
 EMPRESA: ${JSON.stringify(ctx.empresa)}
 PASOS DE REFERENCIA DE LA PLATAFORMA: ${JSON.stringify(ctx.ref)}
@@ -212,8 +212,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function local(q) {
     const s = X.words(q);
     if (/estandar|0312|cuantos estand/.test(s)) { const e = estandares(); return e ? { r: `Con ${E().trabajadores} trabajadores y riesgo ${E().riesgo}, te aplican ${e.n} estándares mínimos de la Resolución 0312 de 2019 (${e.cap}).`, p: ['Haz la autoevaluación cada diciembre.', 'Arma el plan de mejora con lo que falte.', 'Regístralo en el aplicativo del Ministerio del Trabajo y envía copia a la ARL.'], f: 'F13' } : { r: 'Para decirte cuántos estándares te aplican necesito el número de trabajadores y la clase de riesgo. Complétalos en el módulo Empresa.', p: [], go: 'empresa' }; }
-    if (/\bepp\b|proteccion personal|elementos de proteccion/.test(s)) return { r: 'Te muestro mis elementos de protección de pies a cabeza en este clip. El EPP es el último control: primero se elimina, se sustituye o se controla el peligro.', p: [], clip: 'epp', f: 'F11' };
-    if (/que es (la )?(iso )?45001|por que importa|para que sirve/.test(s)) return { r: 'Mira este clip: te explico qué es la ISO 45001 y por qué importa.', p: [], clip: 'imp' };
+    if (/\bepp\b|proteccion personal|elementos de proteccion/.test(s)) return { r: 'Peter te muestra sus elementos de protección de pies a cabeza en este clip. El EPP es el último control: primero se elimina, se sustituye o se controla el peligro.', p: [], clip: 'epp', f: 'F11' };
+    if (/que es (la )?(iso )?45001|por que importa|para que sirve/.test(s)) return { r: 'Mira este clip: Peter te explica qué es la ISO 45001 y por qué importa.', p: [], clip: 'imp' };
     const it = buscar(q);
     if (it) return { r: `Te guío paso a paso con «${it.t}» (ISO ${it.iso}, Decreto 1072 art. ${it.dec}).`, p: it.p, f: FMT_DE[it.id], it: it.id, ev: it.ev };
     return { r: 'No encontré ese tema en la ruta de la norma. Prueba con palabras como matriz de peligros, política, COPASST, emergencias, accidente, auditoría o indicadores.', p: [] };
@@ -233,10 +233,10 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (L.clip) clip(L.clip);
   }
   function iaHtml() {
-    const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Peter. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
-    return `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/peter.jpg" alt=""><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go ? `<p class="pn-acts">${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${m.f.replace('F', 'F-')}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
+    const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Lina, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
+    return `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/asistente-cara.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go ? `<p class="pn-acts">${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${m.f.replace('F', 'F-')}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
       <div class="pn-sug">${SUG.map(s => `<button data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      <form class="pn-ask" id="pn-ask"><input id="pn-q" type="text" placeholder="Escribe tu consulta…" autocomplete="off" aria-label="Pregunta para Peter">${X.V.dict ? `<button type="button" class="pn-mic" id="pn-mic" aria-label="Preguntar por voz">${ic.mic}</button>` : ''}<button class="pn-send" aria-label="Enviar">${ic.send}</button></form>
+      <form class="pn-ask" id="pn-ask"><input id="pn-q" type="text" placeholder="Escribe tu consulta…" autocomplete="off" aria-label="Pregunta para Lina">${X.V.dict ? `<button type="button" class="pn-mic" id="pn-mic" aria-label="Preguntar por voz">${ic.mic}</button>` : ''}<button class="pn-send" aria-label="Enviar">${ic.send}</button></form>
       ${D.chat.length ? '<p class="pn-help"><button class="pn-link" data-clear="1">Borrar conversación</button></p>' : ''}`;
   }
 
