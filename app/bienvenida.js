@@ -101,25 +101,25 @@ window.Bienvenida = (() => {
         <a class="pb-adm" href="#ruta" aria-label="Gestión: documentación y ruta de la norma">${GEAR}<span>Gestión</span></a>
       </header>
       <section class="pb-stage" data-g="">
-        <img src="app/img/peter-bienvenida.jpg" alt="" class="pb-bg" aria-hidden="true">
+        <img src="app/img/fondo-planta.jpg" alt="" class="pb-bg" aria-hidden="true">
         <img src="app/img/peter.jpg" alt="Peter, guía ISO 45001, con casco, gafas, protección auditiva, respirador y arnés" class="pb-photo">
         <video class="pb-video" playsinline preload="none" hidden></video>
         <button class="pb-play" id="pb-play">Escuchar a Peter</button>
         <span hidden><button id="pb-prev"></button><button id="pb-next"></button></span>
-        <div class="pb-cap">
-          <div class="pb-dots" aria-hidden="true">${BLOQUES.map(() => '<i></i>').join('')}</div>
-          <p class="pb-who"><b>Peter</b> · Guía ISO 45001</p>
-          <p class="pb-sub" aria-live="polite"></p>
-          <div class="pb-ges"></div>
-          <p class="pb-heard"></p>
-        </div>
+        <span class="pb-state"><i></i>Peter · Guía ISO 45001</span>
       </section>
-      <nav class="pb-quick">
-        <button id="pb-go">${IC.tar}<span>Mis pendientes</span></button>
-        <button id="pb-epp">${IC.epp}<span>Mis EPP</span></button>
-        <button id="pb-imp">${IC.imp}<span>¿Por qué 45001?</span></button>
-        <a href="#usuario">${IC.usr}<span>Hablar</span></a>
-      </nav>
+      <section class="pb-card">
+        <div class="pb-dots" aria-hidden="true">${BLOQUES.map(() => '<i></i>').join('')}</div>
+        <p class="pb-sub" aria-live="polite"></p>
+        <div class="pb-ges"></div>
+        <p class="pb-heard"></p>
+        <nav class="pb-quick">
+          <button id="pb-go">${IC.tar}<span>Mis pendientes</span></button>
+          <button id="pb-epp">${IC.epp}<span>Mis EPP</span></button>
+          <button id="pb-imp">${IC.imp}<span>¿Por qué 45001?</span></button>
+          <a href="#usuario">${IC.usr}<span>Hablar</span></a>
+        </nav>
+      </section>
       <div class="pb-ov" id="pb-ov" hidden><div class="pb-ov-b"><button class="pb-x" id="pb-x" aria-label="Cerrar">×</button><h3 id="pb-ov-t"></h3>
         <video controls playsinline preload="metadata"></video>
         <div id="pb-ov-epp"><ul class="pb-list">${EPP_LISTA.map(([i, n, d]) => `<li><span>${i}</span><b>${esc(n)}</b> ${esc(d)}</li>`).join('')}</ul>
