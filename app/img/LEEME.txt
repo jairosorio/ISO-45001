@@ -1,0 +1,4 @@
+peter.jpg          Peter de la cintura arriba: guía de la Vista Usuario (trabajador) y círculo de la puerta en Inicio.
+peter-cuerpo.jpg   Peter de cuerpo entero con todos sus EPP: bienvenida en Inicio.
+peter-bienvenida.mp4  (opcional) Video de HeyGen. Si lo pones aquí, la bienvenida lo reproduce en lugar de la voz del navegador.
+teo.jpg            (opcional) foto realista para la Vista Admin, retrato vertical ~900x1600.

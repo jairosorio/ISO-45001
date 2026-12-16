@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Norma SST · Sistema de gestión ISO 45001</title>
+<meta name="claude:search" content="Plataforma estilo celular para el sistema de gestión de seguridad y salud en el trabajo ISO 45001. Peter, un guía con casco y EPP, da la bienvenida en video y conversa por voz: el trabajador reporta peligros, consulta y cumple tareas; el responsable SST sigue la ruta de la norma con marco legal y ciclo PHVA paso a paso. Cada registro queda en un libro mayor con comprobante.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="app/img/icono-192.png">
+<link rel="apple-touch-icon" href="app/img/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="ISO 45001">
+<meta name="application-name" content="ISO 45001">
+<meta name="theme-color" content="#0a3fd1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Nunito:wght@700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<link rel="stylesheet" href="app/styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#inicio"><i></i>Norma SST · ISO 45001</a>
+  <span class="conn" id="conn">Conectando con el libro mayor…</span>
+  <nav class="nav" aria-label="Vistas">
+    <a href="#inicio" data-v="inicio">Inicio</a>
+    <a href="#usuario" data-v="usuario">Usuario<span class="hs"> · Trabajador</span></a>
+    <a href="#admin" data-v="admin">Admin<span class="hs"> · Responsable SST</span></a>
+  </nav>
+</header>
+<div class="band" id="seedbar" hidden style="padding-bottom:0"><div class="wrap card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;border:2px solid var(--blue)"><span style="flex:1 1 280px"><b>El libro mayor compartido está vacío.</b> Carga el sistema de ejemplo (16 elementos ISO 45001, 3 reportes y 58 transacciones) para empezar.</span><button class="btn blue" id="seedbtn">Cargar sistema de ejemplo</button></div></div>
+<main id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+
+<template id="tpl-inicio">
+  <section class="band"><div class="wrap">
+    <h1>Crea y controla tu sistema ISO 45001, guiado por voz</h1>
+    <p class="lead">Dos archivos, un solo libro mayor. El trabajador reporta, consulta y cumple; el responsable SST construye, aprueba y controla. Cada paso queda como transacción con ID, versión, responsable y comprobante.</p>
+    <div class="two">
+      <a class="door" href="#usuario"><div class="av av-photo" style="--mc:var(--blue)"><img src="app/img/peter.jpg" alt="Peter"></div><div><h2>Vista Usuario</h2><p class="muted small">Trabajador · Operación — guía: <b>Peter</b></p>
+        <ul><li>Reporta peligros, casi accidentes e incidentes por voz</li><li>Consulta la política, procedimientos y emergencias</li><li>Cumple inspecciones, charlas y acciones asignadas</li><li>Recibe comprobante de cada registro</li></ul></div></a>
+      <a class="door" href="#admin"><div class="av" id="av-t" style="--mc:var(--black)"></div><div><h2>Vista Admin</h2><p class="muted small">Responsable SST · Gerencia · COPASST — guía: <b>Teo</b></p>
+        <ul><li>Construye los elementos del SG-SST con borradores IA</li><li>Aprueba con cuatro ojos (gerencia o COPASST)</li><li>Investiga reportes y define controles por jerarquía</li><li>Alertas, indicadores y libro mayor</li></ul></div></a>
+    </div>
+    <div class="flow">
+      <div style="--c:var(--blue)"><b>1 · Construir</b>Agente 1 redacta y marca lo que falta con [COMPLETAR].</div>
+      <div style="--c:var(--black)"><b>2 · Aprobar</b>Gerencia o COPASST firma: la IA nunca aprueba.</div>
+      <div style="--c:var(--amber)"><b>3 · Reportar</b>Agente 2 clasifica el peligro y dice qué hacer ya.</div>
+      <div style="--c:var(--red)"><b>4 · Investigar</b>Agente 3 propone 5 Porqués y controles por jerarquía.</div>
+      <div style="--c:var(--green)"><b>5 · Controlar</b>Agente 4 vigila tareas y vencimientos; WhatsApp solo avisa.</div>
+    </div>
+    <p class="muted small" style="margin-top:18px">Datos de ejemplo: organización, personas y registros son ficticios. Abre las dos vistas en pestañas distintas para ver el intercambio en vivo.</p>
+  </div></section>
+</template>
+
+<script src="app/core.js"></script>
+<script src="app/stage.js"></script>
+<script src="app/usuario.js"></script>
+<script src="app/admin.js"></script>
+<script src="app/bienvenida.js"></script>
+<script src="app/ruta.js"></script>
+<script>
+{
+  const { S, subs, init, $, avatar } = ISO;
+  const app = $('#app');
+  let cur = null, view = null;
+  window.toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3200); };
+  function route() {
+    const h = (location.hash || '#inicio').slice(1);
+    const v = ['usuario', 'admin', 'ruta'].includes(h) ? h : 'inicio';
+    if (v === cur) return;
+    if (view && view.unmount) view.unmount();
+    if (cur === 'inicio') Bienvenida.unmount();
+    ISO.hush();
+    cur = v;
+    document.body.classList.toggle('immersive', true);
+    ['inicio', 'usuario', 'admin', 'ruta'].forEach(x => document.body.classList.toggle('v-' + x, v === x));
+    document.body.classList.toggle('v-usuario', v === 'usuario');
+    document.body.classList.toggle('v-admin', v === 'admin');
+    $('#seedbar').classList.toggle('floating', true);
+    document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+    if (v === 'inicio') { view = null; Bienvenida.mount(app); }
+    else { view = window.VIEWS[v]; view.mount(app); }
+    scrollTo(0, 0);
+  }
+  subs.add(() => {
+    const c = $('#conn');
+    c.className = 'conn' + (S.mode === 'nube' ? ' nube' : '');
+    c.textContent = S.mode === 'nube' ? `Libro mayor compartido · ${S.ledger.length} eventos` : S.mode === 'local' ? `Modo demo local (${S.why}) · ${S.ledger.length} eventos` : 'Conectando…';
+  });
+  subs.add(() => { $('#seedbar').hidden = !(S.ready && !S.items.length && !S.ledger.length); });
+  $('#seedbtn').onclick = async () => {
+    const b = $('#seedbtn'); b.disabled = true;
+    try { await ISO.seedDemo((n, t) => b.textContent = `Registrando ${n} de ${t}…`); toast('Sistema de ejemplo cargado'); }
+    catch (e) { toast('No se pudo cargar: ' + e.message); b.disabled = false; b.textContent = 'Reintentar'; }
+  };
+  addEventListener('hashchange', route);
+  route();
+  init();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1867 @@
+{
+ "items": [
+  {
+   "orden": 1,
+   "id": "EL-4-1",
+   "clausula": "4.1",
+   "titulo": "Contexto, partes interesadas y alcance",
+   "tipo": "Matriz",
+   "capitulo": 4,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Ricardo Díaz · Gerente general",
+   "vence": "2027-03-01",
+   "criterios": [
+    "Cuestiones internas y externas que afectan la SST",
+    "Necesidades de trabajadores y otras partes interesadas",
+    "Alcance del SG-SST (sede, procesos, contratistas)"
+   ],
+   "estado": "VIGENTE",
+   "version": 4,
+   "revision_meses": 12,
+   "publico": false,
+   "claves": [
+    "contexto",
+    "alcance",
+    "partes interesadas"
+   ],
+   "updated_at": "2026-11-03T16:39:00.000Z",
+   "last_tx": "TX-20261103-00199400",
+   "contenido": "4.1 · Contexto, partes interesadas y alcance\nMetalmecánica Andina S.A.S.\n\n1. Cuestiones internas: alta rotación en soldadura, envejecimiento de puentes grúa.\n2. Cuestiones externas: requisitos de clientes de construcción, temporada de lluvias.\n3. Partes interesadas: trabajadores, contratistas de montaje, ARL, clientes, comunidad vecina.\n4. Alcance: Planta Norte, procesos de corte, soldadura, pintura, montaje y despacho; incluye contratistas.",
+   "enviado_por": "Laura Gómez · Responsable SG-SST",
+   "aprobacion": {
+    "por": "Ricardo Díaz · Gerente general",
+    "comentario": "Aprobado."
+   },
+   "publicado": {
+    "contenido": "4.1 · Contexto, partes interesadas y alcance\nMetalmecánica Andina S.A.S.\n\n1. Cuestiones internas: alta rotación en soldadura, envejecimiento de puentes grúa.\n2. Cuestiones externas: requisitos de clientes de construcción, temporada de lluvias.\n3. Partes interesadas: trabajadores, contratistas de montaje, ARL, clientes, comunidad vecina.\n4. Alcance: Planta Norte, procesos de corte, soldadura, pintura, montaje y despacho; incluye contratistas.",
+    "resumen": "",
+    "version": 4
+   },
+   "vigente_desde": "2026-11-03"
+  },
+  {
+   "orden": 2,
+   "id": "EL-5-2",
+   "clausula": "5.2",
+   "titulo": "Política de SST",
+   "tipo": "Documento",
+   "capitulo": 5,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Ricardo Díaz · Gerente general",
+   "vence": "2027-02-15",
+   "criterios": [
+    "Compromiso de condiciones de trabajo seguras y saludables",
+    "Compromiso de eliminar peligros y reducir riesgos",
+    "Compromiso de cumplir requisitos legales",
+    "Compromiso de consulta y participación de los trabajadores",
+    "Firmada por la alta dirección y comunicada"
+   ],
+   "estado": "VIGENTE",
+   "version": 6,
+   "revision_meses": 12,
+   "publico": true,
+   "claves": [
+    "politica"
+   ],
+   "resumen_trabajador": "La empresa se compromete a darte un trabajo seguro y saludable, eliminar peligros, cumplir la ley y escucharte. Tú puedes detener cualquier tarea que veas peligrosa sin represalias.",
+   "tarea": {
+    "tipo": "lectura",
+    "nombre": "Leer y confirmar la Política de SST",
+    "frecuencia_dias": 365,
+    "asignado": "Todos",
+    "proxima": "2026-12-15"
+   },
+   "updated_at": "2026-11-04T20:19:00.000Z",
+   "last_tx": "TX-20261104-00489801",
+   "contenido": "5.2 · Política de SST\nMetalmecánica Andina S.A.S.\n\nMetalmecánica Andina se compromete a:\n1. Proporcionar condiciones de trabajo seguras y saludables para prevenir lesiones y deterioro de la salud.\n2. Eliminar los peligros y reducir los riesgos aplicando la jerarquía de controles.\n3. Cumplir los requisitos legales y otros requisitos aplicables.\n4. Promover la consulta y participación de los trabajadores y del COPASST.\n5. Mejorar continuamente el SG-SST.\nFirma: Ricardo Díaz, Gerente general.",
+   "enviado_por": "Laura Gómez · Responsable SG-SST",
+   "aprobacion": {
+    "por": "Ricardo Díaz · Gerente general",
+    "comentario": "Aprobado."
+   },
+   "publicado": {
+    "contenido": "5.2 · Política de SST\nMetalmecánica Andina S.A.S.\n\nMetalmecánica Andina se compromete a:\n1. Proporcionar condiciones de trabajo seguras y saludables para prevenir lesiones y deterioro de la salud.\n2. Eliminar los peligros y reducir los riesgos aplicando la jerarquía de controles.\n3. Cumplir los requisitos legales y otros requisitos aplicables.\n4. Promover la consulta y participación de los trabajadores y del COPASST.\n5. Mejorar continuamente el SG-SST.\nFirma: Ricardo Díaz, Gerente general.",
+    "resumen": "La empresa se compromete a darte un trabajo seguro y saludable, eliminar peligros, cumplir la ley y escucharte. Tú puedes detener cualquier tarea que veas peligrosa sin represalias.",
+    "version": 4
+   },
+   "vigente_desde": "2026-11-03",
+   "lecturas": [
+    "Diana Torres · Operaria de producción",
+    "Jorge Salas · Supervisor de turno"
+   ]
+  },
+  {
+   "orden": 3,
+   "id": "EL-5-3",
+   "clausula": "5.3",
+   "titulo": "Roles, responsabilidades y autoridades",
+   "tipo": "Documento",
+   "capitulo": 5,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Ricardo Díaz · Gerente general",
+   "vence": "2026-12-18",
+   "criterios": [
+    "Responsabilidades SST por cargo",
+    "Autoridad para detener trabajos inseguros",
+    "Responsable del SG-SST designado por la gerencia"
+   ],
+   "estado": "EN_APROBACION",
+   "version": 3,
+   "revision_meses": 12,
+   "publico": false,
+   "claves": [
+    "roles",
+    "responsabilidades"
+   ],
+   "updated_at": "2026-11-04T19:12:00.000Z",
+   "last_tx": "TX-20261104-00458117",
+   "contenido": "5.3 · Roles, responsabilidades y autoridades\nMetalmecánica Andina S.A.S.\n\n1. Gerente general: asigna recursos y aprueba política y objetivos.\n2. Responsable SG-SST: Laura Gómez, coordina el sistema.\n3. Supervisores: verifican permisos e inspecciones.\n4. Todo trabajador: puede detener una tarea insegura sin represalias.",
+   "enviado_por": "Laura Gómez · Responsable SG-SST"
+  },
+  {
+   "orden": 4,
+   "id": "EL-5-4",
+   "clausula": "5.4",
+   "titulo": "Consulta y participación (COPASST)",
+   "tipo": "Programa",
+   "capitulo": 5,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Andrés Pineda · Presidente COPASST",
+   "vence": "2027-01-20",
+   "criterios": [
+    "COPASST conformado y vigente",
+    "Reunión mensual con acta",
+    "Participación en identificación de peligros e investigación de incidentes"
+   ],
+   "estado": "VIGENTE",
+   "version": 4,
+   "revision_meses": 12,
+   "publico": false,
+   "claves": [
+    "copasst",
+    "participacion",
+    "comite"
+   ],
+   "tarea": {
+    "nombre": "Reunión mensual del COPASST",
+    "frecuencia_dias": 30,
+    "asignado": "Andrés Pineda · Presidente COPASST",
+    "proxima": "2026-12-20"
+   },
+   "updated_at": "2026-11-03T22:53:00.000Z",
+   "last_tx": "TX-20261103-0025B7A5",
+   "contenido": "5.4 · Consulta y participación (COPASST)\nMetalmecánica Andina S.A.S.\n\n1. COPASST conformado por 2 representantes del empleador y 2 de los trabajadores, periodo 2025-2027.\n2. Reunión ordinaria mensual con acta.\n3. Participa en inspecciones, matriz IPEVR e investigación de incidentes.",
+   "enviado_por": "Laura Gómez · Responsable SG-SST",
+   "aprobacion": {
+    "por": "Andrés Pineda · Presidente COPASST",
+    "comentario": "Aprobado."
+   },
+   "publicado": {
+    "contenido": "5.4 · Consulta y participación (COPASST)\nMetalmecánica Andina S.A.S.\n\n1. COPASST conformado por 2 representantes del empleador y 2 de los trabajadores, periodo 2025-2027.\n2. Reunión ordinaria mensual con acta.\n3. Participa en inspecciones, matriz IPEVR e investigación de incidentes.",
+    "resumen": "",
+    "version": 4
+   },
+   "vigente_desde": "2026-11-03"
+  },
+  {
+   "orden": 5,
+   "id": "EL-6-1-2",
+   "clausula": "6.1.2",
+   "titulo": "Matriz de peligros y riesgos (IPEVR)",
+   "tipo": "Matriz",
+   "capitulo": 6,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Andrés Pineda · Presidente COPASST",
+   "vence": "2026-12-05",
+   "criterios": [
+    "Actividades rutinarias y no rutinarias",
+    "Contratistas y visitantes",
+    "Valoración del riesgo y controles por jerarquía"
+   ],
+   "estado": "VIGENTE",
+   "version": 4,
+   "revision_meses": 6,
+   "publico": false,
+   "claves": [
+    "matriz",
+    "ipevr",
+    "peligros",
+    "riesgos"
+   ],
+   "updated_at": "2026-11-04T02:00:00.000Z",
+   "last_tx": "TX-20261104-002859E1",
+   "contenido": "6.1.2 · Matriz de peligros y riesgos (IPEVR)\nMetalmecánica Andina S.A.S.\n\n1. Procesos: corte, soldadura, pintura, montaje, despacho.\n2. Actividades rutinarias y no rutinarias (mantenimiento de puentes grúa, trabajo en alturas en montaje).\n3. Contratistas de montaje y visitantes incluidos.\n4. Valoración: probabilidad x consecuencia; controles por jerarquía.\nRiesgo alto: caída de objetos desde altura en montaje (nivel II).",
+   "enviado_por": "Laura Gómez · Responsable SG-SST",
+   "aprobacion": {
+    "por": "Andrés Pineda · Presidente COPASST",
+    "comentario": "Aprobado."
+   },
+   "publicado": {
+    "contenido": "6.1.2 · Matriz de peligros y riesgos (IPEVR)\nMetalmecánica Andina S.A.S.\n\n1. Procesos: corte, soldadura, pintura, montaje, despacho.\n2. Actividades rutinarias y no rutinarias (mantenimiento de puentes grúa, trabajo en alturas en montaje).\n3. Contratistas de montaje y visitantes incluidos.\n4. Valoración: probabilidad x consecuencia; controles por jerarquía.\nRiesgo alto: caída de objetos desde altura en montaje (nivel II).",
+    "resumen": "",
+    "version": 4
+   },
+   "vigente_desde": "2026-11-04"
+  },
+  {
+   "orden": 6,
+   "id": "EL-6-1-3",
+   "clausula": "6.1.3",
+   "titulo": "Requisitos legales y otros requisitos",
+   "tipo": "Matriz",
+   "capitulo": 6,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Laura Gómez · Responsable SG-SST",
+   "vence": "2026-12-22",
+   "criterios": [
+    "Normas aplicables por peligro",
+    "Responsable y evidencia de cumplimiento",
+    "Evaluación periódica del cumplimiento"
+   ],
+   "estado": "BORRADOR",
+   "version": 2,
+   "revision_meses": 12,
+   "publico": false,
+   "claves": [
+    "legal",
+    "requisitos legales",
+    "normativa"
+   ],
+   "updated_at": "2026-11-04T19:49:00.000Z",
+   "last_tx": "TX-20261104-004625FC",
+   "contenido": "6.1.3 · Requisitos legales y otros requisitos\nMetalmecánica Andina S.A.S.\n\n1. Normas aplicables por peligro:\n   [COMPLETAR: normas nacionales de trabajo en alturas, riesgo eléctrico y químico vigentes]\n2. Responsable y evidencia por requisito.\n3. Evaluación del cumplimiento: semestral."
+  },
+  {
+   "orden": 7,
+   "id": "EL-6-2",
+   "clausula": "6.2",
+   "titulo": "Objetivos de SST y plan para lograrlos",
+   "tipo": "Documento",
+   "capitulo": 6,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Ricardo Díaz · Gerente general",
+   "vence": "2026-12-30",
+   "criterios": [
+    "Objetivos medibles y coherentes con la política",
+    "Qué, quién, recursos y plazo",
+    "Indicador de seguimiento por objetivo"
+   ],
+   "estado": "POR_CREAR",
+   "version": 1,
+   "revision_meses": 12,
+   "publico": false,
+   "claves": [
+    "objetivos",
+    "metas"
+   ],
+   "updated_at": "2026-11-03T13:14:00.000Z",
+   "last_tx": "TX-20261103-00077902"
+  },
+  {
+   "orden": 8,
+   "id": "EL-7-2",
+   "clausula": "7.2",
+   "titulo": "Competencia y plan de capacitación",
+   "tipo": "Programa",
+   "capitulo": 7,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Laura Gómez · Responsable SG-SST",
+   "vence": "2027-01-31",
+   "criterios": [
+    "Competencias SST por cargo",
+    "Plan anual de capacitación",
+    "Evaluación de la eficacia de la formación"
+   ],
+   "estado": "VIGENTE",
+   "version": 5,
+   "revision_meses": 12,
+   "publico": false,
+   "claves": [
+    "capacitacion",
+    "competencia",
+    "formacion"
+   ],
+   "tarea": {
+    "nombre": "Charla de 5 minutos al inicio del turno",
+    "frecuencia_dias": 1,
+    "asignado": "Todos",
+    "proxima": "2026-12-09",
+    "registro": {
+     "Jorge Salas · Supervisor de turno": {
+      "fecha": "2026-12-08",
+      "resultado": "Charla: orden y aseo en corte",
+      "proxima": "2026-12-09"
+     }
+    }
+   },
+   "updated_at": "2026-11-08T02:34:00.000Z",
+   "last_tx": "TX-20261108-00586208",
+   "contenido": "7.2 · Competencia y plan de capacitación\nMetalmecánica Andina S.A.S.\n\n1. Matriz de competencias SST para 18 cargos.\n2. Plan anual: inducción, alturas (certificación), manejo de extintores, riesgo químico.\n3. Eficacia: evaluación escrita y observación en campo a los 30 días.",
+   "enviado_por": "Laura Gómez · Responsable SG-SST",
+   "aprobacion": {
+    "por": "Andrés Pineda · Presidente COPASST",
+    "comentario": "Aprobado."
+   },
+   "publicado": {
+    "contenido": "7.2 · Competencia y plan de capacitación\nMetalmecánica Andina S.A.S.\n\n1. Matriz de competencias SST para 18 cargos.\n2. Plan anual: inducción, alturas (certificación), manejo de extintores, riesgo químico.\n3. Eficacia: evaluación escrita y observación en campo a los 30 días.",
+    "resumen": "",
+    "version": 4
+   },
+   "vigente_desde": "2026-11-04"
+  },
+  {
+   "orden": 9,
+   "id": "EL-7-5",
+   "clausula": "7.5",
+   "titulo": "Información documentada (listado maestro)",
+   "tipo": "Control",
+   "capitulo": 7,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Laura Gómez · Responsable SG-SST",
+   "vence": "2027-01-15",
+   "criterios": [
+    "Listado de documentos con versión vigente",
+    "Control de cambios y aprobación",
+    "Conservación de registros"
+   ],
+   "estado": "POR_CREAR",
+   "version": 1,
+   "revision_meses": 12,
+   "publico": false,
+   "claves": [
+    "listado maestro",
+    "documentos"
+   ],
+   "updated_at": "2026-11-03T13:18:00.000Z",
+   "last_tx": "TX-20261103-00091958"
+  },
+  {
+   "orden": 10,
+   "id": "EL-8-1-2-A",
+   "clausula": "8.1.2",
+   "titulo": "Procedimiento de trabajo en alturas",
+   "tipo": "Procedimiento",
+   "capitulo": 8,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Andrés Pineda · Presidente COPASST",
+   "vence": "2027-05-30",
+   "criterios": [
+    "Permiso de trabajo firmado antes de iniciar",
+    "Inspección preoperacional de arnés y línea de vida",
+    "Puntos de anclaje certificados",
+    "Personal con certificado vigente"
+   ],
+   "estado": "VIGENTE",
+   "version": 5,
+   "revision_meses": 12,
+   "publico": true,
+   "claves": [
+    "altura",
+    "arnes",
+    "andamio",
+    "permiso"
+   ],
+   "suf": "-A",
+   "resumen_trabajador": "Antes de subir a más de 1,5 metros: pide el permiso de trabajo firmado, revisa tu arnés y línea de vida, conéctate solo a puntos de anclaje certificados y nunca trabajes solo.",
+   "tarea": {
+    "nombre": "Inspección preoperacional de arnés y línea de vida",
+    "frecuencia_dias": 1,
+    "asignado": "Carlos Méndez · Operario de mantenimiento",
+    "proxima": "2026-12-08",
+    "registro": {
+     "Carlos Méndez · Operario de mantenimiento": {
+      "fecha": "2026-12-07",
+      "resultado": "Arnés y línea de vida en buen estado",
+      "proxima": "2026-12-08"
+     }
+    }
+   },
+   "updated_at": "2026-11-08T01:54:00.000Z",
+   "last_tx": "TX-20261108-00567688",
+   "contenido": "8.1.2 · Procedimiento de trabajo en alturas\nMetalmecánica Andina S.A.S.\n\n1. Permiso de trabajo firmado por el supervisor antes de iniciar.\n2. Inspección preoperacional diaria de arnés, eslinga y línea de vida.\n3. Anclajes certificados para 5.000 lb.\n4. Solo personal con certificado de alturas vigente.\n5. Rescate: plan y kit disponibles.",
+   "enviado_por": "Laura Gómez · Responsable SG-SST",
+   "aprobacion": {
+    "por": "Andrés Pineda · Presidente COPASST",
+    "comentario": "Aprobado."
+   },
+   "publicado": {
+    "contenido": "8.1.2 · Procedimiento de trabajo en alturas\nMetalmecánica Andina S.A.S.\n\n1. Permiso de trabajo firmado por el supervisor antes de iniciar.\n2. Inspección preoperacional diaria de arnés, eslinga y línea de vida.\n3. Anclajes certificados para 5.000 lb.\n4. Solo personal con certificado de alturas vigente.\n5. Rescate: plan y kit disponibles.",
+    "resumen": "Antes de subir a más de 1,5 metros: pide el permiso de trabajo firmado, revisa tu arnés y línea de vida, conéctate solo a puntos de anclaje certificados y nunca trabajes solo.",
+    "version": 4
+   },
+   "vigente_desde": "2026-11-04"
+  },
+  {
+   "orden": 11,
+   "id": "EL-8-1-2-E",
+   "clausula": "8.1.2",
+   "titulo": "Inspección de elementos de protección personal",
+   "tipo": "Control",
+   "capitulo": 8,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Laura Gómez · Responsable SG-SST",
+   "vence": "2027-06-30",
+   "criterios": [
+    "Lista de EPP por cargo",
+    "Inspección semanal registrada",
+    "Reposición de EPP dañado"
+   ],
+   "estado": "VIGENTE",
+   "version": 5,
+   "revision_meses": 12,
+   "publico": true,
+   "claves": [
+    "epp",
+    "proteccion personal",
+    "guantes",
+    "casco"
+   ],
+   "suf": "-E",
+   "resumen_trabajador": "Usa siempre el EPP de tu puesto. Revísalo cada semana y si está dañado pide el cambio en almacén: es gratis y obligatorio.",
+   "tarea": {
+    "nombre": "Inspección semanal de EPP del puesto",
+    "frecuencia_dias": 7,
+    "asignado": "Todos",
+    "proxima": "2026-12-11",
+    "registro": {
+     "Carlos Méndez · Operario de mantenimiento": {
+      "fecha": "2026-12-04",
+      "resultado": "Guantes de vaqueta desgastados: solicitados en almacén",
+      "proxima": "2026-12-11"
+     }
+    }
+   },
+   "updated_at": "2026-11-08T02:14:00.000Z",
+   "last_tx": "TX-20261108-0057C837",
+   "contenido": "8.1.2 · Inspección de elementos de protección personal\nMetalmecánica Andina S.A.S.\n\n1. Lista de EPP por cargo (casco, botas, gafas, guantes, protección auditiva, careta de soldar).\n2. Inspección semanal registrada por cada trabajador.\n3. Reposición inmediata en almacén.",
+   "enviado_por": "Laura Gómez · Responsable SG-SST",
+   "aprobacion": {
+    "por": "Andrés Pineda · Presidente COPASST",
+    "comentario": "Aprobado."
+   },
+   "publicado": {
+    "contenido": "8.1.2 · Inspección de elementos de protección personal\nMetalmecánica Andina S.A.S.\n\n1. Lista de EPP por cargo (casco, botas, gafas, guantes, protección auditiva, careta de soldar).\n2. Inspección semanal registrada por cada trabajador.\n3. Reposición inmediata en almacén.",
+    "resumen": "Usa siempre el EPP de tu puesto. Revísalo cada semana y si está dañado pide el cambio en almacén: es gratis y obligatorio.",
+    "version": 4
+   },
+   "vigente_desde": "2026-11-04"
+  },
+  {
+   "orden": 12,
+   "id": "EL-8-2",
+   "clausula": "8.2",
+   "titulo": "Plan de emergencias",
+   "tipo": "Documento",
+   "capitulo": 8,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Ricardo Díaz · Gerente general",
+   "vence": "2027-04-30",
+   "criterios": [
+    "Análisis de amenazas y vulnerabilidad",
+    "Brigada y rutas de evacuación",
+    "Simulacro anual con informe"
+   ],
+   "estado": "VIGENTE",
+   "version": 5,
+   "revision_meses": 12,
+   "publico": true,
+   "claves": [
+    "emergencia",
+    "evacuacion",
+    "simulacro",
+    "incendio",
+    "brigada"
+   ],
+   "resumen_trabajador": "Si suena la alarma: deja lo que haces, sal por la ruta señalizada más cercana sin correr y ve al punto de encuentro del parqueadero. Sigue a los brigadistas de chaleco naranja.",
+   "tarea": {
+    "nombre": "Simulacro de evacuación",
+    "frecuencia_dias": 365,
+    "asignado": "Todos",
+    "proxima": "2026-12-17"
+   },
+   "updated_at": "2026-11-04T20:34:00.000Z",
+   "last_tx": "TX-20261104-00490E17",
+   "contenido": "8.2 · Plan de emergencias\nMetalmecánica Andina S.A.S.\n\n1. Amenazas: incendio en pintura, sismo, derrame químico.\n2. Brigada de 12 personas; rutas y punto de encuentro en parqueadero.\n3. Simulacro anual con informe.",
+   "enviado_por": "Laura Gómez · Responsable SG-SST",
+   "aprobacion": {
+    "por": "Ricardo Díaz · Gerente general",
+    "comentario": "Aprobado."
+   },
+   "publicado": {
+    "contenido": "8.2 · Plan de emergencias\nMetalmecánica Andina S.A.S.\n\n1. Amenazas: incendio en pintura, sismo, derrame químico.\n2. Brigada de 12 personas; rutas y punto de encuentro en parqueadero.\n3. Simulacro anual con informe.",
+    "resumen": "Si suena la alarma: deja lo que haces, sal por la ruta señalizada más cercana sin correr y ve al punto de encuentro del parqueadero. Sigue a los brigadistas de chaleco naranja.",
+    "version": 4
+   },
+   "vigente_desde": "2026-11-04",
+   "lecturas": [
+    "Carlos Méndez · Operario de mantenimiento"
+   ]
+  },
+  {
+   "orden": 13,
+   "id": "EL-9-1",
+   "clausula": "9.1",
+   "titulo": "Indicadores de desempeño SST",
+   "tipo": "Programa",
+   "capitulo": 9,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Ricardo Díaz · Gerente general",
+   "vence": "2027-01-10",
+   "criterios": [
+    "Frecuencia y severidad de accidentes",
+    "Cumplimiento del plan de trabajo",
+    "Cierre de acciones a tiempo"
+   ],
+   "estado": "POR_CREAR",
+   "version": 1,
+   "revision_meses": 12,
+   "publico": false,
+   "claves": [
+    "indicadores",
+    "desempeno"
+   ],
+   "updated_at": "2026-11-03T13:26:00.000Z",
+   "last_tx": "TX-20261103-00133FDB"
+  },
+  {
+   "orden": 14,
+   "id": "EL-9-2",
+   "clausula": "9.2",
+   "titulo": "Programa de auditoría interna",
+   "tipo": "Programa",
+   "capitulo": 9,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Ricardo Díaz · Gerente general",
+   "vence": "2027-03-15",
+   "criterios": [
+    "Programa anual",
+    "Auditores competentes e imparciales",
+    "Informe y acciones"
+   ],
+   "estado": "POR_CREAR",
+   "version": 1,
+   "revision_meses": 12,
+   "publico": false,
+   "claves": [
+    "auditoria interna"
+   ],
+   "updated_at": "2026-11-03T13:28:00.000Z",
+   "last_tx": "TX-20261103-00148527"
+  },
+  {
+   "orden": 15,
+   "id": "EL-9-3",
+   "clausula": "9.3",
+   "titulo": "Revisión por la dirección",
+   "tipo": "Documento",
+   "capitulo": 9,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Ricardo Díaz · Gerente general",
+   "vence": "2027-02-28",
+   "criterios": [
+    "Entradas: desempeño, incidentes, objetivos y recursos",
+    "Decisiones y recursos asignados",
+    "Comunicación a los trabajadores"
+   ],
+   "estado": "POR_CREAR",
+   "version": 1,
+   "revision_meses": 12,
+   "publico": false,
+   "claves": [
+    "revision por la direccion"
+   ],
+   "updated_at": "2026-11-03T13:30:00.000Z",
+   "last_tx": "TX-20261103-0015E629"
+  },
+  {
+   "orden": 16,
+   "id": "EL-10-2",
+   "clausula": "10.2",
+   "titulo": "Reporte e investigación de incidentes",
+   "tipo": "Procedimiento",
+   "capitulo": 10,
+   "norma": "ISO_45001",
+   "responsable": "Laura Gómez · Responsable SG-SST",
+   "aprobador": "Andrés Pineda · Presidente COPASST",
+   "vence": "2027-05-01",
+   "criterios": [
+    "Canal de reporte para todos los trabajadores, sin represalias",
+    "Investigación con participación de trabajadores",
+    "Acciones según jerarquía de controles y verificación de eficacia"
+   ],
+   "estado": "VIGENTE",
+   "version": 4,
+   "revision_meses": 12,
+   "publico": true,
+   "claves": [
+    "incidente",
+    "reportar",
+    "accidente",
+    "investigacion"
+   ],
+   "resumen_trabajador": "Si ves algo inseguro o tienes un casi accidente, repórtalo de inmediato con Norma o con tu supervisor. Nadie será sancionado por reportar. Si hay lesión, primero pide primeros auxilios.",
+   "updated_at": "2026-11-04T17:35:00.000Z",
+   "last_tx": "TX-20261104-004344CB",
+   "contenido": "10.2 · Reporte e investigación de incidentes\nMetalmecánica Andina S.A.S.\n\n1. Canal de reporte: Norma (voz o texto), supervisor o buzón; sin represalias.\n2. Investigación en máx. 15 días con COPASST y trabajador involucrado.\n3. Acciones por jerarquía de controles y verificación de eficacia.",
+   "enviado_por": "Laura Gómez · Responsable SG-SST",
+   "aprobacion": {
+    "por": "Ricardo Díaz · Gerente general",
+    "comentario": "Aprobado."
+   },
+   "publicado": {
+    "contenido": "10.2 · Reporte e investigación de incidentes\nMetalmecánica Andina S.A.S.\n\n1. Canal de reporte: Norma (voz o texto), supervisor o buzón; sin represalias.\n2. Investigación en máx. 15 días con COPASST y trabajador involucrado.\n3. Acciones por jerarquía de controles y verificación de eficacia.",
+    "resumen": "Si ves algo inseguro o tienes un casi accidente, repórtalo de inmediato con Norma o con tu supervisor. Nadie será sancionado por reportar. Si hay lesión, primero pide primeros auxilios.",
+    "version": 4
+   },
+   "vigente_desde": "2026-11-04"
+  }
+ ],
+ "findings": [
+  {
+   "tipo": "CASI_ACCIDENTE",
+   "descripcion": "Una llave de 1/2 cayó desde el andamio del montaje de la nave 3 a un metro de un ayudante. El andamio no tiene rodapié.",
+   "lugar": "Montaje nave 3",
+   "reportado_por": "Carlos Méndez · Operario de mantenimiento",
+   "clasificacion": {
+    "tipo": "CASI_ACCIDENTE",
+    "peligro": "Trabajo en alturas",
+    "gravedad_potencial": "alta",
+    "accion_inmediata": "Detén la tarea en esa zona, señalízala y avisa al supervisor de turno.",
+    "resumen": "Caída de herramienta desde andamio sin rodapié.",
+    "_fuente": "IA · borrador"
+   },
+   "elemento": "EL-6-1-2",
+   "id": "REP-001",
+   "estado": "ACCION_DEFINIDA",
+   "version": 3,
+   "updated_at": "2026-11-05T13:34:00.000Z",
+   "last_tx": "TX-20261105-005241CF",
+   "causa": {
+    "porques": [
+     "¿Por qué cayó la llave? Porque no había rodapié ni amarre de herramientas.",
+     "¿Por qué no había rodapié? Porque el andamio se armó sin la lista de chequeo completa.",
+     "¿Por qué? Porque la lista de chequeo no incluye rodapié.",
+     "¿Por qué? Porque se copió de un formato antiguo.",
+     "¿Por qué? Porque el formato no se revisó al actualizar la IPEVR."
+    ],
+    "causa_raiz": "Lista de chequeo de andamios desactualizada frente a la IPEVR."
+   },
+   "acciones": [
+    {
+     "accion": "Instalar rodapié en los andamios de la nave 3",
+     "jerarquia": "Controles de ingeniería",
+     "responsable": "Carlos Méndez · Operario de mantenimiento",
+     "vence": "2026-12-12"
+    },
+    {
+     "accion": "Actualizar lista de chequeo de andamios con rodapié y amarre de herramientas",
+     "jerarquia": "Controles administrativos",
+     "responsable": "Jorge Salas · Supervisor de turno",
+     "vence": "2026-12-19"
+    }
+   ],
+   "vence_plan": "2026-12-19"
+  },
+  {
+   "tipo": "CONDICION_INSEGURA",
+   "descripcion": "Derrame de aceite junto a la cizalla de la línea 1, el piso está resbaloso.",
+   "lugar": "Corte · línea 1",
+   "reportado_por": "Diana Torres · Operaria de producción",
+   "clasificacion": {
+    "tipo": "CONDICION_INSEGURA",
+    "peligro": "Locativo",
+    "gravedad_potencial": "media",
+    "accion_inmediata": "Señaliza el punto y avisa al supervisor.",
+    "resumen": "Piso resbaloso por aceite junto a la cizalla.",
+    "_fuente": "reglas locales"
+   },
+   "id": "REP-002",
+   "estado": "REPORTADO",
+   "version": 1,
+   "updated_at": "2026-11-06T14:34:00.000Z",
+   "last_tx": "TX-20261106-00532858"
+  },
+  {
+   "tipo": "SUGERENCIA",
+   "descripcion": "Poner un dispensador de agua en soldadura: hace mucho calor en la tarde.",
+   "lugar": "Soldadura",
+   "reportado_por": "Jorge Salas · Supervisor de turno",
+   "clasificacion": {
+    "tipo": "SUGERENCIA",
+    "peligro": "Físico",
+    "gravedad_potencial": "baja",
+    "accion_inmediata": "No requiere acción inmediata.",
+    "resumen": "Hidratación en zona caliente.",
+    "_fuente": "reglas locales"
+   },
+   "id": "REP-003",
+   "estado": "CERRADO",
+   "version": 2,
+   "updated_at": "2026-11-08T01:34:00.000Z",
+   "last_tx": "TX-20261108-005502D2",
+   "cierre": {
+    "comentario": "Dispensador instalado el 2 de diciembre.",
+    "por": "Laura Gómez · Responsable SG-SST"
+   }
+  }
+ ],
+ "ledger": [
+  {
+   "id": "TX-20261103-00016B86",
+   "seq": 1,
+   "ts": "2026-11-03T13:02:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-4-1",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "4.1",
+    "tipo": "Matriz",
+    "meta": "2027-03-01"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-4-1:1",
+   "prev_hash": "GENESIS",
+   "hash": "41665b92d5b0eae8292e40b3daaf64d2bf9376cd34285ae7654acf1322f689ce"
+  },
+  {
+   "id": "TX-20261103-0002D473",
+   "seq": 2,
+   "ts": "2026-11-03T13:04:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-5-2",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "5.2",
+    "tipo": "Documento",
+    "meta": "2027-02-15"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-5-2:1",
+   "prev_hash": "41665b92d5b0eae8292e40b3daaf64d2bf9376cd34285ae7654acf1322f689ce",
+   "hash": "83fc0dd9263da062e79d4426fce08362a614dab6e8ac9e8f0b95db389a045e04"
+  },
+  {
+   "id": "TX-20261103-00034E07",
+   "seq": 3,
+   "ts": "2026-11-03T13:06:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-5-3",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "5.3",
+    "tipo": "Documento",
+    "meta": "2026-12-18"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-5-3:1",
+   "prev_hash": "83fc0dd9263da062e79d4426fce08362a614dab6e8ac9e8f0b95db389a045e04",
+   "hash": "0b7ece128aa128661da00bdc441fd4752f39a2a14445e23259e887a7371e33f1"
+  },
+  {
+   "id": "TX-20261103-00044B22",
+   "seq": 4,
+   "ts": "2026-11-03T13:08:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-5-4",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "5.4",
+    "tipo": "Programa",
+    "meta": "2027-01-20"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-5-4:1",
+   "prev_hash": "0b7ece128aa128661da00bdc441fd4752f39a2a14445e23259e887a7371e33f1",
+   "hash": "736b35ca66cfa2fb4fcaaeb2ace40214d5529b272adc602ff920c4a55480c84b"
+  },
+  {
+   "id": "TX-20261103-0005EF2D",
+   "seq": 5,
+   "ts": "2026-11-03T13:10:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-6-1-2",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "6.1.2",
+    "tipo": "Matriz",
+    "meta": "2026-12-05"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-6-1-2:1",
+   "prev_hash": "736b35ca66cfa2fb4fcaaeb2ace40214d5529b272adc602ff920c4a55480c84b",
+   "hash": "b9e2219fc1548f0b732de164f00abac6a9c92f8e89ba55c7ddfacc57a6a806db"
+  },
+  {
+   "id": "TX-20261103-0006E7F6",
+   "seq": 6,
+   "ts": "2026-11-03T13:12:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-6-1-3",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "6.1.3",
+    "tipo": "Matriz",
+    "meta": "2026-12-22"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-6-1-3:1",
+   "prev_hash": "b9e2219fc1548f0b732de164f00abac6a9c92f8e89ba55c7ddfacc57a6a806db",
+   "hash": "adf33a493e3de54c2a61b02481583ccef57748a0f23e3f46128d0aa3e968a6f0"
+  },
+  {
+   "id": "TX-20261103-00077902",
+   "seq": 7,
+   "ts": "2026-11-03T13:14:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-6-2",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "6.2",
+    "tipo": "Documento",
+    "meta": "2026-12-30"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-6-2:1",
+   "prev_hash": "adf33a493e3de54c2a61b02481583ccef57748a0f23e3f46128d0aa3e968a6f0",
+   "hash": "213e0fc7a43874a84ef24d7672dd979ae711c7c0169695ba0fce9be3eabd57a9"
+  },
+  {
+   "id": "TX-20261103-00082C62",
+   "seq": 8,
+   "ts": "2026-11-03T13:16:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-7-2",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "7.2",
+    "tipo": "Programa",
+    "meta": "2027-01-31"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-7-2:1",
+   "prev_hash": "213e0fc7a43874a84ef24d7672dd979ae711c7c0169695ba0fce9be3eabd57a9",
+   "hash": "7cfb76c4d1850bfe23bd90dbda1cc341b2d82974e96f9e2797c99861fe7ac535"
+  },
+  {
+   "id": "TX-20261103-00091958",
+   "seq": 9,
+   "ts": "2026-11-03T13:18:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-7-5",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "7.5",
+    "tipo": "Control",
+    "meta": "2027-01-15"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-7-5:1",
+   "prev_hash": "7cfb76c4d1850bfe23bd90dbda1cc341b2d82974e96f9e2797c99861fe7ac535",
+   "hash": "9f06c5d45627b33d31a194a96e0561c61423ec4c16ca2d5f0abdc03e864e68fb"
+  },
+  {
+   "id": "TX-20261103-00104A44",
+   "seq": 10,
+   "ts": "2026-11-03T13:20:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-8-1-2-A",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "8.1.2",
+    "tipo": "Procedimiento",
+    "meta": "2027-05-30"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-8-1-2-A:1",
+   "prev_hash": "9f06c5d45627b33d31a194a96e0561c61423ec4c16ca2d5f0abdc03e864e68fb",
+   "hash": "1d3d9120b2444b960307d2ae447a72fb438a9c9d4a758b78ed09c8942d8191c8"
+  },
+  {
+   "id": "TX-20261103-00114FC8",
+   "seq": 11,
+   "ts": "2026-11-03T13:22:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-8-1-2-E",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "8.1.2",
+    "tipo": "Control",
+    "meta": "2027-06-30"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-8-1-2-E:1",
+   "prev_hash": "1d3d9120b2444b960307d2ae447a72fb438a9c9d4a758b78ed09c8942d8191c8",
+   "hash": "b7903d6b878aef30ced67fd7f3ec128d7303ec05daad25f13bc1a2f724526f0a"
+  },
+  {
+   "id": "TX-20261103-00126B51",
+   "seq": 12,
+   "ts": "2026-11-03T13:24:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-8-2",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "8.2",
+    "tipo": "Documento",
+    "meta": "2027-04-30"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-8-2:1",
+   "prev_hash": "b7903d6b878aef30ced67fd7f3ec128d7303ec05daad25f13bc1a2f724526f0a",
+   "hash": "4d1cebf9f3b14e7fb5d8be1074c9a20d903dd010775858b3322d9dd58e094511"
+  },
+  {
+   "id": "TX-20261103-00133FDB",
+   "seq": 13,
+   "ts": "2026-11-03T13:26:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-9-1",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "9.1",
+    "tipo": "Programa",
+    "meta": "2027-01-10"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-9-1:1",
+   "prev_hash": "4d1cebf9f3b14e7fb5d8be1074c9a20d903dd010775858b3322d9dd58e094511",
+   "hash": "a4ed09321e0173f5b70024dfc9b189a09172db1da3b1bbdbdfcd2c1dc08f6e0d"
+  },
+  {
+   "id": "TX-20261103-00148527",
+   "seq": 14,
+   "ts": "2026-11-03T13:28:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-9-2",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "9.2",
+    "tipo": "Programa",
+    "meta": "2027-03-15"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-9-2:1",
+   "prev_hash": "a4ed09321e0173f5b70024dfc9b189a09172db1da3b1bbdbdfcd2c1dc08f6e0d",
+   "hash": "6023f64858833e3e962990317665cc95fd54ce96352cb0d8ae87b8964ae9ac57"
+  },
+  {
+   "id": "TX-20261103-0015E629",
+   "seq": 15,
+   "ts": "2026-11-03T13:30:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-9-3",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "9.3",
+    "tipo": "Documento",
+    "meta": "2027-02-28"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-9-3:1",
+   "prev_hash": "6023f64858833e3e962990317665cc95fd54ce96352cb0d8ae87b8964ae9ac57",
+   "hash": "7222add675677b1fd2b7237d229189b73d45045430a61b42bdd1cb6455182e13"
+  },
+  {
+   "id": "TX-20261103-0016B17E",
+   "seq": 16,
+   "ts": "2026-11-03T13:32:00.000Z",
+   "type": "ELEMENTO_PLANIFICADO",
+   "entity": "item",
+   "entity_id": "EL-10-2",
+   "from_state": null,
+   "to_state": "POR_CREAR",
+   "version": 1,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "clausula": "10.2",
+    "tipo": "Procedimiento",
+    "meta": "2027-05-01"
+   },
+   "idem": "ELEMENTO_PLANIFICADO:EL-10-2:1",
+   "prev_hash": "7222add675677b1fd2b7237d229189b73d45045430a61b42bdd1cb6455182e13",
+   "hash": "8ddb0df2f0f69b264f258c85ac381a7817b774c03ded3c5993900a53c0003e5c"
+  },
+  {
+   "id": "TX-20261103-00174523",
+   "seq": 17,
+   "ts": "2026-11-03T14:32:00.000Z",
+   "type": "BORRADOR_CREADO",
+   "entity": "item",
+   "entity_id": "EL-4-1",
+   "from_state": "POR_CREAR",
+   "to_state": "BORRADOR",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "ia_asistida": true
+   },
+   "idem": "BORRADOR_CREADO:EL-4-1:2",
+   "prev_hash": "8ddb0df2f0f69b264f258c85ac381a7817b774c03ded3c5993900a53c0003e5c",
+   "hash": "a0393f849952af592dbdd8c60702d06178b7a16345776f2aecadf2100ce99686"
+  },
+  {
+   "id": "TX-20261103-00184EC9",
+   "seq": 18,
+   "ts": "2026-11-03T15:09:00.000Z",
+   "type": "ENVIADO_A_APROBACION",
+   "entity": "item",
+   "entity_id": "EL-4-1",
+   "from_state": "BORRADOR",
+   "to_state": "EN_APROBACION",
+   "version": 3,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "aprobador": "Ricardo Díaz · Gerente general"
+   },
+   "idem": "ENVIADO_A_APROBACION:EL-4-1:3",
+   "prev_hash": "a0393f849952af592dbdd8c60702d06178b7a16345776f2aecadf2100ce99686",
+   "hash": "0a0f83412aac4589e36a7e8dd3f66d402016f8fab9ed6f8beeb3144230447556"
+  },
+  {
+   "id": "TX-20261103-00199400",
+   "seq": 19,
+   "ts": "2026-11-03T16:39:00.000Z",
+   "type": "ELEMENTO_APROBADO",
+   "entity": "item",
+   "entity_id": "EL-4-1",
+   "from_state": "EN_APROBACION",
+   "to_state": "VIGENTE",
+   "version": 4,
+   "actor": "Ricardo Díaz · Gerente general",
+   "role": "aprobador",
+   "payload": {
+    "comentario": "Aprobado"
+   },
+   "idem": "ELEMENTO_APROBADO:EL-4-1:4",
+   "prev_hash": "0a0f83412aac4589e36a7e8dd3f66d402016f8fab9ed6f8beeb3144230447556",
+   "hash": "cd2eb840f9482128568a2c6fd536de47d4f669568255dda8ce255435d327549f"
+  },
+  {
+   "id": "TX-20261103-0020F5CA",
+   "seq": 20,
+   "ts": "2026-11-03T17:39:00.000Z",
+   "type": "BORRADOR_CREADO",
+   "entity": "item",
+   "entity_id": "EL-5-2",
+   "from_state": "POR_CREAR",
+   "to_state": "BORRADOR",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "ia_asistida": true
+   },
+   "idem": "BORRADOR_CREADO:EL-5-2:2",
+   "prev_hash": "cd2eb840f9482128568a2c6fd536de47d4f669568255dda8ce255435d327549f",
+   "hash": "0d122a447281ca03f75ded7e15da2482f699f6122ac539de4b45ef97e7cf82bf"
+  },
+  {
+   "id": "TX-20261103-00216F4B",
+   "seq": 21,
+   "ts": "2026-11-03T18:16:00.000Z",
+   "type": "ENVIADO_A_APROBACION",
+   "entity": "item",
+   "entity_id": "EL-5-2",
+   "from_state": "BORRADOR",
+   "to_state": "EN_APROBACION",
+   "version": 3,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "aprobador": "Ricardo Díaz · Gerente general"
+   },
+   "idem": "ENVIADO_A_APROBACION:EL-5-2:3",
+   "prev_hash": "0d122a447281ca03f75ded7e15da2482f699f6122ac539de4b45ef97e7cf82bf",
+   "hash": "a26234ed72ec274a5b8781603eb80591f32281b2ef5c99d3828ec8b6826f871a"
+  },
+  {
+   "id": "TX-20261103-0022785F",
+   "seq": 22,
+   "ts": "2026-11-03T19:46:00.000Z",
+   "type": "ELEMENTO_APROBADO",
+   "entity": "item",
+   "entity_id": "EL-5-2",
+   "from_state": "EN_APROBACION",
+   "to_state": "VIGENTE",
+   "version": 4,
+   "actor": "Ricardo Díaz · Gerente general",
+   "role": "aprobador",
+   "payload": {
+    "comentario": "Aprobado"
+   },
+   "idem": "ELEMENTO_APROBADO:EL-5-2:4",
+   "prev_hash": "a26234ed72ec274a5b8781603eb80591f32281b2ef5c99d3828ec8b6826f871a",
+   "hash": "e827d144b8f58ce7b4f8f06a55d60bae90614bf0b60e60688f558a98c8859dae"
+  },
+  {
+   "id": "TX-20261103-0023535F",
+   "seq": 23,
+   "ts": "2026-11-03T20:46:00.000Z",
+   "type": "BORRADOR_CREADO",
+   "entity": "item",
+   "entity_id": "EL-5-4",
+   "from_state": "POR_CREAR",
+   "to_state": "BORRADOR",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "ia_asistida": true
+   },
+   "idem": "BORRADOR_CREADO:EL-5-4:2",
+   "prev_hash": "e827d144b8f58ce7b4f8f06a55d60bae90614bf0b60e60688f558a98c8859dae",
+   "hash": "a939f4e49b4164aa689c123c256896ab1750629b6d4872427e865ce2799e550b"
+  },
+  {
+   "id": "TX-20261103-0024C235",
+   "seq": 24,
+   "ts": "2026-11-03T21:23:00.000Z",
+   "type": "ENVIADO_A_APROBACION",
+   "entity": "item",
+   "entity_id": "EL-5-4",
+   "from_state": "BORRADOR",
+   "to_state": "EN_APROBACION",
+   "version": 3,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "aprobador": "Andrés Pineda · Presidente COPASST"
+   },
+   "idem": "ENVIADO_A_APROBACION:EL-5-4:3",
+   "prev_hash": "a939f4e49b4164aa689c123c256896ab1750629b6d4872427e865ce2799e550b",
+   "hash": "848682d8cb8545e8781e0399afc7e55f277f59137a60c3052a69792f2a5642e6"
+  },
+  {
+   "id": "TX-20261103-0025B7A5",
+   "seq": 25,
+   "ts": "2026-11-03T22:53:00.000Z",
+   "type": "ELEMENTO_APROBADO",
+   "entity": "item",
+   "entity_id": "EL-5-4",
+   "from_state": "EN_APROBACION",
+   "to_state": "VIGENTE",
+   "version": 4,
+   "actor": "Andrés Pineda · Presidente COPASST",
+   "role": "aprobador",
+   "payload": {
+    "comentario": "Aprobado"
+   },
+   "idem": "ELEMENTO_APROBADO:EL-5-4:4",
+   "prev_hash": "848682d8cb8545e8781e0399afc7e55f277f59137a60c3052a69792f2a5642e6",
+   "hash": "db9a86e8a207d3dfabc261c3cb8a784bbe4e736d413cfdc6da7bec6436e8fb79"
+  },
+  {
+   "id": "TX-20261103-00265F9C",
+   "seq": 26,
+   "ts": "2026-11-03T23:53:00.000Z",
+   "type": "BORRADOR_CREADO",
+   "entity": "item",
+   "entity_id": "EL-6-1-2",
+   "from_state": "POR_CREAR",
+   "to_state": "BORRADOR",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "ia_asistida": true
+   },
+   "idem": "BORRADOR_CREADO:EL-6-1-2:2",
+   "prev_hash": "db9a86e8a207d3dfabc261c3cb8a784bbe4e736d413cfdc6da7bec6436e8fb79",
+   "hash": "2aff36c28aeba318e07a15c9e5b713f680eec4b16a90ac1151ffab43ee977141"
+  },
+  {
+   "id": "TX-20261104-00276706",
+   "seq": 27,
+   "ts": "2026-11-04T00:30:00.000Z",
+   "type": "ENVIADO_A_APROBACION",
+   "entity": "item",
+   "entity_id": "EL-6-1-2",
+   "from_state": "BORRADOR",
+   "to_state": "EN_APROBACION",
+   "version": 3,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "aprobador": "Andrés Pineda · Presidente COPASST"
+   },
+   "idem": "ENVIADO_A_APROBACION:EL-6-1-2:3",
+   "prev_hash": "2aff36c28aeba318e07a15c9e5b713f680eec4b16a90ac1151ffab43ee977141",
+   "hash": "38aa0471538afefe6644be28118128086ec0a9ab7bb7bacd53dbb06ab7ac0a11"
+  },
+  {
+   "id": "TX-20261104-002859E1",
+   "seq": 28,
+   "ts": "2026-11-04T02:00:00.000Z",
+   "type": "ELEMENTO_APROBADO",
+   "entity": "item",
+   "entity_id": "EL-6-1-2",
+   "from_state": "EN_APROBACION",
+   "to_state": "VIGENTE",
+   "version": 4,
+   "actor": "Andrés Pineda · Presidente COPASST",
+   "role": "aprobador",
+   "payload": {
+    "comentario": "Aprobado"
+   },
+   "idem": "ELEMENTO_APROBADO:EL-6-1-2:4",
+   "prev_hash": "38aa0471538afefe6644be28118128086ec0a9ab7bb7bacd53dbb06ab7ac0a11",
+   "hash": "bd011407bb72d6e0f23fe9479ee25f5489a264d5016cb3a67cf36aecd8252e74"
+  },
+  {
+   "id": "TX-20261104-00293513",
+   "seq": 29,
+   "ts": "2026-11-04T03:00:00.000Z",
+   "type": "BORRADOR_CREADO",
+   "entity": "item",
+   "entity_id": "EL-7-2",
+   "from_state": "POR_CREAR",
+   "to_state": "BORRADOR",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "ia_asistida": true
+   },
+   "idem": "BORRADOR_CREADO:EL-7-2:2",
+   "prev_hash": "bd011407bb72d6e0f23fe9479ee25f5489a264d5016cb3a67cf36aecd8252e74",
+   "hash": "c364200255921d0448c2efd3848bc99d2ffa8fb3dcedcfc7061e63a1ec0d7597"
+  },
+  {
+   "id": "TX-20261104-0030624B",
+   "seq": 30,
+   "ts": "2026-11-04T03:37:00.000Z",
+   "type": "ENVIADO_A_APROBACION",
+   "entity": "item",
+   "entity_id": "EL-7-2",
+   "from_state": "BORRADOR",
+   "to_state": "EN_APROBACION",
+   "version": 3,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "aprobador": "Laura Gómez · Responsable SG-SST"
+   },
+   "idem": "ENVIADO_A_APROBACION:EL-7-2:3",
+   "prev_hash": "c364200255921d0448c2efd3848bc99d2ffa8fb3dcedcfc7061e63a1ec0d7597",
+   "hash": "b1e4d80a4c96a4c730a6abbeae584e0539a596a92274620ea373bb49125178e3"
+  },
+  {
+   "id": "TX-20261104-0031EB1E",
+   "seq": 31,
+   "ts": "2026-11-04T05:07:00.000Z",
+   "type": "ELEMENTO_APROBADO",
+   "entity": "item",
+   "entity_id": "EL-7-2",
+   "from_state": "EN_APROBACION",
+   "to_state": "VIGENTE",
+   "version": 4,
+   "actor": "Andrés Pineda · Presidente COPASST",
+   "role": "aprobador",
+   "payload": {
+    "comentario": "Aprobado"
+   },
+   "idem": "ELEMENTO_APROBADO:EL-7-2:4",
+   "prev_hash": "b1e4d80a4c96a4c730a6abbeae584e0539a596a92274620ea373bb49125178e3",
+   "hash": "ded41690c1ace2b5aa5c34e051a9b0ef35720aa87fc74fae5af040d49f258350"
+  },
+  {
+   "id": "TX-20261104-0032E29C",
+   "seq": 32,
+   "ts": "2026-11-04T06:07:00.000Z",
+   "type": "BORRADOR_CREADO",
+   "entity": "item",
+   "entity_id": "EL-8-1-2-A",
+   "from_state": "POR_CREAR",
+   "to_state": "BORRADOR",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "ia_asistida": true
+   },
+   "idem": "BORRADOR_CREADO:EL-8-1-2-A:2",
+   "prev_hash": "ded41690c1ace2b5aa5c34e051a9b0ef35720aa87fc74fae5af040d49f258350",
+   "hash": "68b68c3c1c4640276cf4d6c7f45a9b037e05cf726ea2938cfcb33b96547fae90"
+  },
+  {
+   "id": "TX-20261104-0033C6F3",
+   "seq": 33,
+   "ts": "2026-11-04T06:44:00.000Z",
+   "type": "ENVIADO_A_APROBACION",
+   "entity": "item",
+   "entity_id": "EL-8-1-2-A",
+   "from_state": "BORRADOR",
+   "to_state": "EN_APROBACION",
+   "version": 3,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "aprobador": "Andrés Pineda · Presidente COPASST"
+   },
+   "idem": "ENVIADO_A_APROBACION:EL-8-1-2-A:3",
+   "prev_hash": "68b68c3c1c4640276cf4d6c7f45a9b037e05cf726ea2938cfcb33b96547fae90",
+   "hash": "9cccbd08efa8402a1a3680228bfdf0e9586fcd760f907d6bb9216aad6dd90f4b"
+  },
+  {
+   "id": "TX-20261104-003486E5",
+   "seq": 34,
+   "ts": "2026-11-04T08:14:00.000Z",
+   "type": "ELEMENTO_APROBADO",
+   "entity": "item",
+   "entity_id": "EL-8-1-2-A",
+   "from_state": "EN_APROBACION",
+   "to_state": "VIGENTE",
+   "version": 4,
+   "actor": "Andrés Pineda · Presidente COPASST",
+   "role": "aprobador",
+   "payload": {
+    "comentario": "Aprobado"
+   },
+   "idem": "ELEMENTO_APROBADO:EL-8-1-2-A:4",
+   "prev_hash": "9cccbd08efa8402a1a3680228bfdf0e9586fcd760f907d6bb9216aad6dd90f4b",
+   "hash": "8b825c151b3c2d7705d5f4d65d9233e378a469b5c6d103590757ab0ceeb2c6ed"
+  },
+  {
+   "id": "TX-20261104-00359F14",
+   "seq": 35,
+   "ts": "2026-11-04T09:14:00.000Z",
+   "type": "BORRADOR_CREADO",
+   "entity": "item",
+   "entity_id": "EL-8-1-2-E",
+   "from_state": "POR_CREAR",
+   "to_state": "BORRADOR",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "ia_asistida": true
+   },
+   "idem": "BORRADOR_CREADO:EL-8-1-2-E:2",
+   "prev_hash": "8b825c151b3c2d7705d5f4d65d9233e378a469b5c6d103590757ab0ceeb2c6ed",
+   "hash": "a500a74f4d7d1e875583b29b9b8e8c1f5c10ed64c35b93433201e70988fa8d2f"
+  },
+  {
+   "id": "TX-20261104-003676A5",
+   "seq": 36,
+   "ts": "2026-11-04T09:51:00.000Z",
+   "type": "ENVIADO_A_APROBACION",
+   "entity": "item",
+   "entity_id": "EL-8-1-2-E",
+   "from_state": "BORRADOR",
+   "to_state": "EN_APROBACION",
+   "version": 3,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "aprobador": "Laura Gómez · Responsable SG-SST"
+   },
+   "idem": "ENVIADO_A_APROBACION:EL-8-1-2-E:3",
+   "prev_hash": "a500a74f4d7d1e875583b29b9b8e8c1f5c10ed64c35b93433201e70988fa8d2f",
+   "hash": "1e5a74ce2d1f608d95f0ec0610cda29eb3d9fed787c158dacdd7e22fc7d25199"
+  },
+  {
+   "id": "TX-20261104-00377A61",
+   "seq": 37,
+   "ts": "2026-11-04T11:21:00.000Z",
+   "type": "ELEMENTO_APROBADO",
+   "entity": "item",
+   "entity_id": "EL-8-1-2-E",
+   "from_state": "EN_APROBACION",
+   "to_state": "VIGENTE",
+   "version": 4,
+   "actor": "Andrés Pineda · Presidente COPASST",
+   "role": "aprobador",
+   "payload": {
+    "comentario": "Aprobado"
+   },
+   "idem": "ELEMENTO_APROBADO:EL-8-1-2-E:4",
+   "prev_hash": "1e5a74ce2d1f608d95f0ec0610cda29eb3d9fed787c158dacdd7e22fc7d25199",
+   "hash": "07463d8856df7b33ce9a8d70f5aef43b120aa1dbaabdf481ebf76446490b82b2"
+  },
+  {
+   "id": "TX-20261104-0038AEA9",
+   "seq": 38,
+   "ts": "2026-11-04T12:21:00.000Z",
+   "type": "BORRADOR_CREADO",
+   "entity": "item",
+   "entity_id": "EL-8-2",
+   "from_state": "POR_CREAR",
+   "to_state": "BORRADOR",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "ia_asistida": true
+   },
+   "idem": "BORRADOR_CREADO:EL-8-2:2",
+   "prev_hash": "07463d8856df7b33ce9a8d70f5aef43b120aa1dbaabdf481ebf76446490b82b2",
+   "hash": "c461182e1ca4fe7368a8178b9d3ef5fb286d4b2dd2e800ad035886a1c0340a1b"
+  },
+  {
+   "id": "TX-20261104-00390B91",
+   "seq": 39,
+   "ts": "2026-11-04T12:58:00.000Z",
+   "type": "ENVIADO_A_APROBACION",
+   "entity": "item",
+   "entity_id": "EL-8-2",
+   "from_state": "BORRADOR",
+   "to_state": "EN_APROBACION",
+   "version": 3,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "aprobador": "Ricardo Díaz · Gerente general"
+   },
+   "idem": "ENVIADO_A_APROBACION:EL-8-2:3",
+   "prev_hash": "c461182e1ca4fe7368a8178b9d3ef5fb286d4b2dd2e800ad035886a1c0340a1b",
+   "hash": "2d4196ef15c5425aadd4c96b62c2cb93cb191b1081ad3da5cf11f99f19083479"
+  },
+  {
+   "id": "TX-20261104-0040D59E",
+   "seq": 40,
+   "ts": "2026-11-04T14:28:00.000Z",
+   "type": "ELEMENTO_APROBADO",
+   "entity": "item",
+   "entity_id": "EL-8-2",
+   "from_state": "EN_APROBACION",
+   "to_state": "VIGENTE",
+   "version": 4,
+   "actor": "Ricardo Díaz · Gerente general",
+   "role": "aprobador",
+   "payload": {
+    "comentario": "Aprobado"
+   },
+   "idem": "ELEMENTO_APROBADO:EL-8-2:4",
+   "prev_hash": "2d4196ef15c5425aadd4c96b62c2cb93cb191b1081ad3da5cf11f99f19083479",
+   "hash": "b46dd7cc8e06072438f03226a47761f3dc026b025c565ba01ff466cc2181091d"
+  },
+  {
+   "id": "TX-20261104-00413D91",
+   "seq": 41,
+   "ts": "2026-11-04T15:28:00.000Z",
+   "type": "BORRADOR_CREADO",
+   "entity": "item",
+   "entity_id": "EL-10-2",
+   "from_state": "POR_CREAR",
+   "to_state": "BORRADOR",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "ia_asistida": true
+   },
+   "idem": "BORRADOR_CREADO:EL-10-2:2",
+   "prev_hash": "b46dd7cc8e06072438f03226a47761f3dc026b025c565ba01ff466cc2181091d",
+   "hash": "7cb4c43be76b827bb2b567a8d4fd3819dbb05e1577b6cc588884b5d3e74ae29c"
+  },
+  {
+   "id": "TX-20261104-00427347",
+   "seq": 42,
+   "ts": "2026-11-04T16:05:00.000Z",
+   "type": "ENVIADO_A_APROBACION",
+   "entity": "item",
+   "entity_id": "EL-10-2",
+   "from_state": "BORRADOR",
+   "to_state": "EN_APROBACION",
+   "version": 3,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "aprobador": "Andrés Pineda · Presidente COPASST"
+   },
+   "idem": "ENVIADO_A_APROBACION:EL-10-2:3",
+   "prev_hash": "7cb4c43be76b827bb2b567a8d4fd3819dbb05e1577b6cc588884b5d3e74ae29c",
+   "hash": "6ad3ff4b314d96e54eff933dcca934eea3ffae0c887875004e4258939b1c8e48"
+  },
+  {
+   "id": "TX-20261104-004344CB",
+   "seq": 43,
+   "ts": "2026-11-04T17:35:00.000Z",
+   "type": "ELEMENTO_APROBADO",
+   "entity": "item",
+   "entity_id": "EL-10-2",
+   "from_state": "EN_APROBACION",
+   "to_state": "VIGENTE",
+   "version": 4,
+   "actor": "Ricardo Díaz · Gerente general",
+   "role": "aprobador",
+   "payload": {
+    "comentario": "Aprobado"
+   },
+   "idem": "ELEMENTO_APROBADO:EL-10-2:4",
+   "prev_hash": "6ad3ff4b314d96e54eff933dcca934eea3ffae0c887875004e4258939b1c8e48",
+   "hash": "b8261ca56a9908681faba3cb33b7f5987ec68004e61ef1972ebab0f505ed71f4"
+  },
+  {
+   "id": "TX-20261104-004471EE",
+   "seq": 44,
+   "ts": "2026-11-04T18:35:00.000Z",
+   "type": "BORRADOR_CREADO",
+   "entity": "item",
+   "entity_id": "EL-5-3",
+   "from_state": "POR_CREAR",
+   "to_state": "BORRADOR",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "ia_asistida": true
+   },
+   "idem": "BORRADOR_CREADO:EL-5-3:2",
+   "prev_hash": "b8261ca56a9908681faba3cb33b7f5987ec68004e61ef1972ebab0f505ed71f4",
+   "hash": "e072b81764f69a7f852aa7fb4a878cf829809b9efc01e51699e4f12c5617b839"
+  },
+  {
+   "id": "TX-20261104-00458117",
+   "seq": 45,
+   "ts": "2026-11-04T19:12:00.000Z",
+   "type": "ENVIADO_A_APROBACION",
+   "entity": "item",
+   "entity_id": "EL-5-3",
+   "from_state": "BORRADOR",
+   "to_state": "EN_APROBACION",
+   "version": 3,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "aprobador": "Ricardo Díaz · Gerente general"
+   },
+   "idem": "ENVIADO_A_APROBACION:EL-5-3:3",
+   "prev_hash": "e072b81764f69a7f852aa7fb4a878cf829809b9efc01e51699e4f12c5617b839",
+   "hash": "d85882de0637de57756b6b02a3e5ba9228ac7f32ab20598b4195876e07efa63e"
+  },
+  {
+   "id": "TX-20261104-004625FC",
+   "seq": 46,
+   "ts": "2026-11-04T19:49:00.000Z",
+   "type": "BORRADOR_CREADO",
+   "entity": "item",
+   "entity_id": "EL-6-1-3",
+   "from_state": "POR_CREAR",
+   "to_state": "BORRADOR",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "ia_asistida": true
+   },
+   "idem": "BORRADOR_CREADO:EL-6-1-3:2",
+   "prev_hash": "d85882de0637de57756b6b02a3e5ba9228ac7f32ab20598b4195876e07efa63e",
+   "hash": "99d99a9ec9c5fc260b421bcdafa40a0c7dd53fe25a252afdc6909068402cb341"
+  },
+  {
+   "id": "TX-20261104-00473148",
+   "seq": 47,
+   "ts": "2026-11-04T20:04:00.000Z",
+   "type": "LECTURA_CONFIRMADA",
+   "entity": "item",
+   "entity_id": "EL-5-2",
+   "from_state": "VIGENTE",
+   "to_state": "VIGENTE",
+   "version": 5,
+   "actor": "Diana Torres · Operaria de producción",
+   "role": "trabajador",
+   "payload": {
+    "version_doc": 4
+   },
+   "idem": "LECTURA_CONFIRMADA:EL-5-2:5",
+   "prev_hash": "99d99a9ec9c5fc260b421bcdafa40a0c7dd53fe25a252afdc6909068402cb341",
+   "hash": "7356d39aa96dc6e98cf69627d84324f13573aaeb2febcd7e538c17708d63827b"
+  },
+  {
+   "id": "TX-20261104-00489801",
+   "seq": 48,
+   "ts": "2026-11-04T20:19:00.000Z",
+   "type": "LECTURA_CONFIRMADA",
+   "entity": "item",
+   "entity_id": "EL-5-2",
+   "from_state": "VIGENTE",
+   "to_state": "VIGENTE",
+   "version": 6,
+   "actor": "Jorge Salas · Supervisor de turno",
+   "role": "trabajador",
+   "payload": {
+    "version_doc": 5
+   },
+   "idem": "LECTURA_CONFIRMADA:EL-5-2:6",
+   "prev_hash": "7356d39aa96dc6e98cf69627d84324f13573aaeb2febcd7e538c17708d63827b",
+   "hash": "2e42799d42fbb1765ae7414fed0a800303a4cb70a5cd22eda1b40227c485a709"
+  },
+  {
+   "id": "TX-20261104-00490E17",
+   "seq": 49,
+   "ts": "2026-11-04T20:34:00.000Z",
+   "type": "LECTURA_CONFIRMADA",
+   "entity": "item",
+   "entity_id": "EL-8-2",
+   "from_state": "VIGENTE",
+   "to_state": "VIGENTE",
+   "version": 5,
+   "actor": "Carlos Méndez · Operario de mantenimiento",
+   "role": "trabajador",
+   "payload": {
+    "version_doc": 4
+   },
+   "idem": "LECTURA_CONFIRMADA:EL-8-2:5",
+   "prev_hash": "2e42799d42fbb1765ae7414fed0a800303a4cb70a5cd22eda1b40227c485a709",
+   "hash": "f8dcdc5112120aff2cbc1f1990dbdd5960183f200cd12f10b47375a76456efa0"
+  },
+  {
+   "id": "TX-20261105-00501A65",
+   "seq": 50,
+   "ts": "2026-11-05T01:34:00.000Z",
+   "type": "REPORTE_CREADO",
+   "entity": "finding",
+   "entity_id": "REP-001",
+   "from_state": null,
+   "to_state": "REPORTADO",
+   "version": 1,
+   "actor": "Carlos Méndez · Operario de mantenimiento",
+   "role": "trabajador",
+   "payload": {
+    "tipo": "CASI_ACCIDENTE",
+    "gravedad": "alta"
+   },
+   "idem": "REPORTE_CREADO:REP-001:1",
+   "prev_hash": "f8dcdc5112120aff2cbc1f1990dbdd5960183f200cd12f10b47375a76456efa0",
+   "hash": "ada2a2e2fb14fb0f48d2f70c3b85be36fadf8cf4f7d6d0c22ff975c0933e3194"
+  },
+  {
+   "id": "TX-20261105-0051031B",
+   "seq": 51,
+   "ts": "2026-11-05T03:34:00.000Z",
+   "type": "INVESTIGACION_INICIADA",
+   "entity": "finding",
+   "entity_id": "REP-001",
+   "from_state": "REPORTADO",
+   "to_state": "EN_INVESTIGACION",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {},
+   "idem": "INVESTIGACION_INICIADA:REP-001:2",
+   "prev_hash": "ada2a2e2fb14fb0f48d2f70c3b85be36fadf8cf4f7d6d0c22ff975c0933e3194",
+   "hash": "c3ef7d87cda4aac70437bd66e2a156338a1d42a36922c04c9f459c4fcb73c5c2"
+  },
+  {
+   "id": "TX-20261105-005241CF",
+   "seq": 52,
+   "ts": "2026-11-05T13:34:00.000Z",
+   "type": "ACCIONES_DEFINIDAS",
+   "entity": "finding",
+   "entity_id": "REP-001",
+   "from_state": "EN_INVESTIGACION",
+   "to_state": "ACCION_DEFINIDA",
+   "version": 3,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "acciones": 2,
+    "ia_asistida": true
+   },
+   "idem": "ACCIONES_DEFINIDAS:REP-001:3",
+   "prev_hash": "c3ef7d87cda4aac70437bd66e2a156338a1d42a36922c04c9f459c4fcb73c5c2",
+   "hash": "f3f11b9454f196a794a35cc33f42364f29efd4596e85b1ac38dbf88b0f79db56"
+  },
+  {
+   "id": "TX-20261106-00532858",
+   "seq": 53,
+   "ts": "2026-11-06T14:34:00.000Z",
+   "type": "REPORTE_CREADO",
+   "entity": "finding",
+   "entity_id": "REP-002",
+   "from_state": null,
+   "to_state": "REPORTADO",
+   "version": 1,
+   "actor": "Diana Torres · Operaria de producción",
+   "role": "trabajador",
+   "payload": {
+    "tipo": "CONDICION_INSEGURA",
+    "gravedad": "media"
+   },
+   "idem": "REPORTE_CREADO:REP-002:1",
+   "prev_hash": "f3f11b9454f196a794a35cc33f42364f29efd4596e85b1ac38dbf88b0f79db56",
+   "hash": "07c7ae55b9c5192cdc91d88614ad5162dd6a41965368b824a7644e3c0e158f61"
+  },
+  {
+   "id": "TX-20261107-00542FCA",
+   "seq": 54,
+   "ts": "2026-11-07T05:34:00.000Z",
+   "type": "REPORTE_CREADO",
+   "entity": "finding",
+   "entity_id": "REP-003",
+   "from_state": null,
+   "to_state": "REPORTADO",
+   "version": 1,
+   "actor": "Jorge Salas · Supervisor de turno",
+   "role": "trabajador",
+   "payload": {
+    "tipo": "SUGERENCIA",
+    "gravedad": "baja"
+   },
+   "idem": "REPORTE_CREADO:REP-003:1",
+   "prev_hash": "07c7ae55b9c5192cdc91d88614ad5162dd6a41965368b824a7644e3c0e158f61",
+   "hash": "b4c59aa542a7d5ea2c3fe36c2805f3f03ea4dd684f4cab0e69da07370630daa3"
+  },
+  {
+   "id": "TX-20261108-005502D2",
+   "seq": 55,
+   "ts": "2026-11-08T01:34:00.000Z",
+   "type": "REPORTE_CERRADO",
+   "entity": "finding",
+   "entity_id": "REP-003",
+   "from_state": "REPORTADO",
+   "to_state": "CERRADO",
+   "version": 2,
+   "actor": "Laura Gómez · Responsable SG-SST",
+   "role": "sst",
+   "payload": {
+    "comentario": "Dispensador instalado."
+   },
+   "idem": "REPORTE_CERRADO:REP-003:2",
+   "prev_hash": "b4c59aa542a7d5ea2c3fe36c2805f3f03ea4dd684f4cab0e69da07370630daa3",
+   "hash": "e308f331f32a8046799098684b83e3152a11218c647d4a7bf60e74fe8544b648"
+  },
+  {
+   "id": "TX-20261108-00567688",
+   "seq": 56,
+   "ts": "2026-11-08T01:54:00.000Z",
+   "type": "TAREA_CUMPLIDA",
+   "entity": "item",
+   "entity_id": "EL-8-1-2-A",
+   "from_state": "VIGENTE",
+   "to_state": "VIGENTE",
+   "version": 5,
+   "actor": "Carlos Méndez · Operario de mantenimiento",
+   "role": "trabajador",
+   "payload": {
+    "tarea": "Inspección preoperacional de arnés y línea de vida",
+    "resultado": "Arnés y línea de vida en buen estado",
+    "fecha": "2026-12-07"
+   },
+   "idem": "TAREA_CUMPLIDA:EL-8-1-2-A:5",
+   "prev_hash": "e308f331f32a8046799098684b83e3152a11218c647d4a7bf60e74fe8544b648",
+   "hash": "5920b0d2ad7ec9c4ca570b2a9524f94aa523aedf7b0ac6fede6162434dce0023"
+  },
+  {
+   "id": "TX-20261108-0057C837",
+   "seq": 57,
+   "ts": "2026-11-08T02:14:00.000Z",
+   "type": "TAREA_CUMPLIDA",
+   "entity": "item",
+   "entity_id": "EL-8-1-2-E",
+   "from_state": "VIGENTE",
+   "to_state": "VIGENTE",
+   "version": 5,
+   "actor": "Carlos Méndez · Operario de mantenimiento",
+   "role": "trabajador",
+   "payload": {
+    "tarea": "Inspección semanal de EPP del puesto",
+    "resultado": "Guantes de vaqueta desgastados: solicitados en almacén",
+    "fecha": "2026-12-04"
+   },
+   "idem": "TAREA_CUMPLIDA:EL-8-1-2-E:5",
+   "prev_hash": "5920b0d2ad7ec9c4ca570b2a9524f94aa523aedf7b0ac6fede6162434dce0023",
+   "hash": "115ec932cde3623c860e5d7f64081d4ec4584e6f79716983c29f54a35f933e21"
+  },
+  {
+   "id": "TX-20261108-00586208",
+   "seq": 58,
+   "ts": "2026-11-08T02:34:00.000Z",
+   "type": "TAREA_CUMPLIDA",
+   "entity": "item",
+   "entity_id": "EL-7-2",
+   "from_state": "VIGENTE",
+   "to_state": "VIGENTE",
+   "version": 5,
+   "actor": "Jorge Salas · Supervisor de turno",
+   "role": "trabajador",
+   "payload": {
+    "tarea": "Charla de 5 minutos al inicio del turno",
+    "resultado": "Charla: orden y aseo en corte",
+    "fecha": "2026-12-08"
+   },
+   "idem": "TAREA_CUMPLIDA:EL-7-2:5",
+   "prev_hash": "115ec932cde3623c860e5d7f64081d4ec4584e6f79716983c29f54a35f933e21",
+   "hash": "31142cf747371b4d4ed32725077b3f9afce6a2e2aa9b15ce3351e2815be47dac"
+  }
+ ]
+}
