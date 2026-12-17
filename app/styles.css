@@ -615,3 +615,6 @@ body.v-admin{background:#0b1f4b url("img/fondo-planta.jpg") center/cover fixed}
 .th-mare .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 8px}
 .th-mare .cards .lb{font-size:12.5px;line-height:1.1}
 .th-mare .cards .tile{width:40px;height:38px}
+/* 20261217f: Peter más pequeño sobre el fondo de planta */
+.th-mare .stage{background:url("img/fondo-planta.jpg") center/cover}
+.th-mare .photo.has-photo img.ph{left:50%;right:auto;top:auto;bottom:0;width:76%;height:74%;transform:translateX(-50%);object-fit:cover;object-position:50% 12%;border-radius:26px 26px 0 0;box-shadow:0 10px 30px #0006}
