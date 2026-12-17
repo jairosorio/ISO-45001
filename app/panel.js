@@ -260,7 +260,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function hub() {
     const a = avance(), al = pendientes().length;
     return `<div class="pn pn-hub">
-      <header class="pn-top"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><span class="pn-logo"><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" class="pn-el"><span><b>EmiLink</b><em>ISO 45001</em></span></span><a class="pn-ic pn-bell" href="#seguimiento" aria-label="Pendientes: ${al}">${ic.bell}${al ? `<i>${al}</i>` : ''}</a></header>
+      <header class="pn-top"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><span class="pn-logo"><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" class="pn-el"><span><b>EmiLink</b><em>ISO 45001</em></span></span><a class="pn-ic pn-bell" href="#seguimiento" aria-label="Pendientes: ${al}">${ic.bell}${al ? `<i>${al}</i>` : ''}</a><button class="pn-ic pn-salir" data-salir="1" aria-label="Salir del sistema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><small>Salir</small></button></header>
       <main class="pn-body">
         <h1 class="pn-hola">¡Hola!<span>${esc(E().nombre || 'Tu empresa')}</span></h1>
         <div class="pn-hero"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-hero-t"><b>Peter</b> · tu guía ISO 45001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta ISO 45001</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Bienvenida</button></div>
@@ -275,7 +275,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <a href="#inicio">🏠 Inicio</a>${MODS.map(m => `<a href="#${m.id}">${m.n}. ${m.t}</a>`).join('')}
       ${R().FASES.map(f => `<p class="pn-drw-f" style="--c:${f.c}">${f.n.toUpperCase()}</p>${f.items.map(it => `<a href="#requisitos" data-item="${it.id}">${esc(it.t)}${FMT_DE[it.id] ? '<em class="pn-ia">IA</em>' : ''}</a>`).join('')}`).join('')}
       <hr><a href="#ruta">📚 Ruta ISO 45001: marco legal y PHVA</a><a href="#usuario">🎙️ Vista trabajador (Peter por voz)</a><a href="#admin">🗂️ Consola del responsable SST</a>
-      <hr><button data-clip="bien">▶ Bienvenida de Peter</button><button data-clip="epp">▶ Mis elementos de protección</button><button data-clip="imp">▶ ¿Por qué importa la ISO 45001?</button></nav></div>`;
+      <hr><button data-clip="bien">▶ Bienvenida de Peter</button><button data-clip="epp">▶ Mis elementos de protección</button><button data-clip="imp">▶ ¿Por qué importa la ISO 45001?</button><hr><button data-salir="1">🚪 Salir del sistema</button></nav></div>`;
   }
   const ovHtml = () => `<div class="pn-ov" id="pn-ov" hidden><div class="pn-ov-b"><button class="pn-x" data-close="1" aria-label="Cerrar">×</button><h3 id="pn-ov-t"></h3><div id="pn-ov-c"></div></div></div>`;
   function modPage() {

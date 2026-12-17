@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0a3fd1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Nunito:wght@700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
-<link rel="stylesheet" href="app/styles.css?v=20261217f">
+<link rel="stylesheet" href="app/styles.css?v=20261217g">
 </head>
 <body>
 <header class="top">
@@ -28,6 +28,7 @@
 <div class="band" id="seedbar" hidden style="padding-bottom:0"><div class="wrap card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;border:2px solid var(--blue)"><span style="flex:1 1 280px"><b>El libro mayor compartido está vacío.</b> Carga el sistema de ejemplo (16 elementos ISO 45001, 3 reportes y 58 transacciones) para empezar.</span><button class="btn blue" id="seedbtn">Cargar sistema de ejemplo</button></div></div>
 <main id="app"></main>
 <div class="toast" id="toast" role="status"></div>
+<div class="salida" id="salida" hidden role="dialog" aria-modal="true" aria-labelledby="salida-t"><div class="salida-b"><img src="app/img/emilink-blanco.jpg" alt="EmiLink"><h2 id="salida-t">Sesión cerrada</h2><p id="salida-m">Saliste del sistema. Tus datos quedan guardados en este equipo.</p><button id="salida-in">Ingresar de nuevo</button><small>EmiLink · ISO 45001</small></div></div>
 
 <template id="tpl-inicio">
   <section class="band"><div class="wrap">
@@ -50,12 +51,12 @@
   </div></section>
 </template>
 
-<script src="app/core.js?v=20261217f"></script>
-<script src="app/stage.js?v=20261217f"></script>
-<script src="app/usuario.js?v=20261217f"></script>
-<script src="app/admin.js?v=20261217f"></script>
-<script src="app/ruta.js?v=20261217f"></script>
-<script src="app/panel.js?v=20261217f"></script>
+<script src="app/core.js?v=20261217g"></script>
+<script src="app/stage.js?v=20261217g"></script>
+<script src="app/usuario.js?v=20261217g"></script>
+<script src="app/admin.js?v=20261217g"></script>
+<script src="app/ruta.js?v=20261217g"></script>
+<script src="app/panel.js?v=20261217g"></script>
 <script>
 {
   const { S, subs, init, $, avatar } = ISO;
@@ -91,14 +92,34 @@
     try { await ISO.seedDemo((n, t) => b.textContent = `Registrando ${n} de ${t}…`); toast('Sistema de ejemplo cargado'); }
     catch (e) { toast('No se pudo cargar: ' + e.message); b.disabled = false; b.textContent = 'Reintentar'; }
   };
+  /* Salir del sistema: botón y cierre automático tras 5 minutos sin uso */
+  const IDLE_MIN = 5, sal = $('#salida');
+  let idleT = null;
+  function salir(auto) {
+    ISO.hush(); document.querySelectorAll('video').forEach(v => v.pause());
+    $('#salida-m').textContent = auto ? `Cerramos la sesión porque pasaron ${IDLE_MIN} minutos sin uso. Tus datos quedan guardados.` : 'Saliste del sistema. Tus datos quedan guardados en este equipo.';
+    sal.hidden = false; clearTimeout(idleT);
+    try { sessionStorage.setItem('salio', '1'); } catch { }
+  }
+  function entrar() {
+    sal.hidden = true; try { sessionStorage.removeItem('salio'); } catch { }
+    if (location.hash && location.hash !== '#inicio') location.hash = '#inicio'; else { cur = null; route(); }
+    bump();
+  }
+  function bump() { if (!sal.hidden) return; clearTimeout(idleT); idleT = setTimeout(() => salir(true), IDLE_MIN * 60000); }
+  ['pointerdown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(ev => addEventListener(ev, bump, { passive: true, capture: true }));
+  document.addEventListener('click', e => { if (e.target.closest('[data-salir]')) { e.preventDefault(); e.stopPropagation(); const d = document.querySelector('#pn-drw'); if (d) d.hidden = true; salir(false); } }, true);
+  $('#salida-in').onclick = entrar;
+  window.salirApp = salir;
   addEventListener('hashchange', route);
   route();
+  try { if (sessionStorage.getItem('salio') === '1') salir(false); else bump(); } catch { bump(); }
   init();
 }
 </script>
 <script>
 /* Si el celular guardó una versión vieja, recarga con la nueva */
-{ const V = '20261217f'; fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = t.trim(); if (t && t !== V && sessionStorage.getItem('rv') !== t) { sessionStorage.setItem('rv', t); location.replace(location.pathname + '?v=' + t + location.hash); } }).catch(() => { }); }
+{ const V = '20261217g'; fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = t.trim(); if (t && t !== V && sessionStorage.getItem('rv') !== t) { sessionStorage.setItem('rv', t); location.replace(location.pathname + '?v=' + t + location.hash); } }).catch(() => { }); }
 </script>
 </body>
 </html>
