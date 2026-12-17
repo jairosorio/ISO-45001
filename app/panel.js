@@ -266,7 +266,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
         <div class="pn-hero"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-hero-t"><b>Peter</b> · tu guía ISO 45001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta ISO 45001</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Bienvenida</button></div>
         <nav class="pn-grid">${MODS.map(m => `<a href="#${m.id}" class="pn-tile">${m.i}<span>${m.t}</span></a>`).join('')}</nav>
         <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
-        <div class="pn-mini one"><a href="#usuario">🎙️ Hablar con Peter</a></div>
+        <div class="pn-mini one"><a href="#usuario" data-pend="1">📋 Ver mis pendientes</a></div>
         <footer class="pn-brand"><img src="app/img/emilink-blanco.jpg" alt="EmiLink IA &amp; Tech · Conecta. Automatiza. Evoluciona."></footer>
       </main>${menuHtml()}${ovHtml()}</div>`;
   }
@@ -296,6 +296,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
   function onClick(e) {
     const t = e.target.closest('button,a'); if (!t) { if (e.target.id === 'pn-drw') e.target.hidden = true; if (e.target.id === 'pn-ov') closeOv(); return; }
+    if (t.dataset.pend) { try { sessionStorage.setItem('abrir-pendientes', '1'); } catch { } }
     if (t.dataset.menu) { root.querySelector('#pn-drw').hidden = false; return; }
     if (t.closest('#pn-drw') && t.tagName === 'A') root.querySelector('#pn-drw').hidden = true;
     if (t.dataset.clip) { root.querySelector('#pn-drw').hidden = true; return clip(t.dataset.clip); }
