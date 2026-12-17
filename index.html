@@ -6,14 +6,14 @@
 <title>EmiLink · ISO 45001</title>
 <meta name="claude:search" content="Plataforma estilo celular para el sistema de gestión de seguridad y salud en el trabajo ISO 45001. Peter, un guía con casco y EPP, da la bienvenida en video y conversa por voz: el trabajador reporta peligros, consulta y cumple tareas; el responsable SST sigue la ruta de la norma con marco legal y ciclo PHVA paso a paso. Cada registro queda en un libro mayor con comprobante.">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="app/img/icono-192.png">
-<link rel="apple-touch-icon" href="app/img/icono-180.png">
+<link rel="icon" type="image/png" href="app/img/icono2-192.png">
+<link rel="apple-touch-icon" href="app/img/icono2-180.png">
 <meta name="apple-mobile-web-app-title" content="ISO 45001">
 <meta name="application-name" content="ISO 45001">
 <meta name="theme-color" content="#0a3fd1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Nunito:wght@700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
-<link rel="stylesheet" href="app/styles.css?v=20261217g">
+<link rel="stylesheet" href="app/styles.css?v=20261217h">
 </head>
 <body>
 <header class="top">
@@ -26,6 +26,17 @@
   </nav>
 </header>
 <div class="band" id="seedbar" hidden style="padding-bottom:0"><div class="wrap card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;border:2px solid var(--blue)"><span style="flex:1 1 280px"><b>El libro mayor compartido está vacío.</b> Carga el sistema de ejemplo (16 elementos ISO 45001, 3 reportes y 58 transacciones) para empezar.</span><button class="btn blue" id="seedbtn">Cargar sistema de ejemplo</button></div></div>
+<div class="intro" id="intro" aria-label="ISO 45001" role="img">
+  <div class="intro-c">
+    <svg class="ip ip-cara" viewBox="0 0 240 240"><path d="M102 196h36v30h-36z" fill="#e4ad84"/><ellipse cx="120" cy="134" rx="60" ry="72" fill="#f1c19a"/><ellipse cx="96" cy="124" rx="6" ry="7" fill="#2a1d14"/><ellipse cx="144" cy="124" rx="6" ry="7" fill="#2a1d14"/></svg>
+    <svg class="ip ip-oidos" style="--a:-90deg" viewBox="0 0 240 240"><path d="M58 98v18M182 98v18" stroke="#1c2430" stroke-width="6" stroke-linecap="round"/><rect x="40" y="112" width="26" height="46" rx="12" fill="#ffb400" stroke="#1c2430" stroke-width="4"/><rect x="174" y="112" width="26" height="46" rx="12" fill="#ffb400" stroke="#1c2430" stroke-width="4"/><rect x="46" y="124" width="14" height="22" rx="6" fill="#e08a00"/><rect x="180" y="124" width="14" height="22" rx="6" fill="#e08a00"/></svg>
+    <svg class="ip ip-tapa" style="--a:180deg" viewBox="0 0 240 240"><path d="M64 160L42 142M176 160l22-18" stroke="#9aa6b6" stroke-width="4"/><path d="M76 152Q120 136 164 152L158 190Q120 214 82 190Z" fill="#fff" stroke="#c3ccda" stroke-width="3"/><path d="M90 166q30 10 60 0M92 180q28 10 56 0" stroke="#d8dfea" stroke-width="3" fill="none"/></svg>
+    <svg class="ip ip-gafas" style="--a:90deg" viewBox="0 0 240 240"><rect x="54" y="118" width="132" height="8" rx="4" fill="#1c2430"/><rect x="66" y="106" width="48" height="32" rx="13" fill="#9fdcffcc" stroke="#1c2430" stroke-width="4"/><rect x="126" y="106" width="48" height="32" rx="13" fill="#9fdcffcc" stroke="#1c2430" stroke-width="4"/><path d="M76 114l10-4M136 114l10-4" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+    <svg class="ip ip-casco" style="--a:0deg" viewBox="0 0 240 240"><path d="M54 96A66 64 0 0 1 186 96Z" fill="#ffb400"/><rect x="36" y="88" width="168" height="18" rx="9" fill="#ffb400" stroke="#e08a00" stroke-width="3"/><rect x="113" y="34" width="14" height="56" rx="4" fill="#e08a00"/><text x="120" y="80" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="17" fill="#0a2a8a">ISO</text></svg>
+  </div>
+  <p class="intro-t"><b>ISO</b> 45001</p>
+  <small class="intro-s">Toca para continuar</small>
+</div>
 <main id="app"></main>
 <div class="toast" id="toast" role="status"></div>
 <div class="salida" id="salida" hidden role="dialog" aria-modal="true" aria-labelledby="salida-t"><div class="salida-b"><img src="app/img/emilink-blanco.jpg" alt="EmiLink"><h2 id="salida-t">Sesión cerrada</h2><p id="salida-m">Saliste del sistema. Tus datos quedan guardados en este equipo.</p><button id="salida-in">Ingresar de nuevo</button><small>EmiLink · ISO 45001</small></div></div>
@@ -51,12 +62,12 @@
   </div></section>
 </template>
 
-<script src="app/core.js?v=20261217g"></script>
-<script src="app/stage.js?v=20261217g"></script>
-<script src="app/usuario.js?v=20261217g"></script>
-<script src="app/admin.js?v=20261217g"></script>
-<script src="app/ruta.js?v=20261217g"></script>
-<script src="app/panel.js?v=20261217g"></script>
+<script src="app/core.js?v=20261217h"></script>
+<script src="app/stage.js?v=20261217h"></script>
+<script src="app/usuario.js?v=20261217h"></script>
+<script src="app/admin.js?v=20261217h"></script>
+<script src="app/ruta.js?v=20261217h"></script>
+<script src="app/panel.js?v=20261217h"></script>
 <script>
 {
   const { S, subs, init, $, avatar } = ISO;
@@ -111,6 +122,17 @@
   document.addEventListener('click', e => { if (e.target.closest('[data-salir]')) { e.preventDefault(); e.stopPropagation(); const d = document.querySelector('#pn-drw'); if (d) d.hidden = true; salir(false); } }, true);
   $('#salida-in').onclick = entrar;
   window.salirApp = salir;
+  /* Entrada: el EPP entra en remolino y forma la cara; luego ISO 45001 */
+  const intro = $('#intro');
+  function playIntro() {
+    intro.classList.remove('go', 'out'); intro.hidden = false; void intro.offsetWidth; intro.classList.add('go');
+    clearTimeout(intro._t); intro._t = setTimeout(endIntro, 4200);
+  }
+  function endIntro() { if (intro.hidden) return; intro.classList.add('out'); setTimeout(() => { intro.hidden = true; intro.classList.remove('go', 'out'); }, 450); }
+  intro.onclick = endIntro;
+  const _entrar = entrar;
+  $('#salida-in').onclick = () => { _entrar(); playIntro(); };
+  try { if (sessionStorage.getItem('intro') !== '1' && sessionStorage.getItem('salio') !== '1') { sessionStorage.setItem('intro', '1'); playIntro(); } else intro.hidden = true; } catch { playIntro(); }
   addEventListener('hashchange', route);
   route();
   try { if (sessionStorage.getItem('salio') === '1') salir(false); else bump(); } catch { bump(); }
@@ -119,7 +141,7 @@
 </script>
 <script>
 /* Si el celular guardó una versión vieja, recarga con la nueva */
-{ const V = '20261217g'; fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = t.trim(); if (t && t !== V && sessionStorage.getItem('rv') !== t) { sessionStorage.setItem('rv', t); location.replace(location.pathname + '?v=' + t + location.hash); } }).catch(() => { }); }
+{ const V = '20261217h'; fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = t.trim(); if (t && t !== V && sessionStorage.getItem('rv') !== t) { sessionStorage.setItem('rv', t); location.replace(location.pathname + '?v=' + t + location.hash); } }).catch(() => { }); }
 </script>
 </body>
 </html>
