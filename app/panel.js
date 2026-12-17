@@ -198,7 +198,7 @@ window.VIEWS.panel = (() => {
 
   /* ---------- 6 · Asistente IA ---------- */
   const SUG = ['¿Cómo elaboro la matriz de peligros?', '¿Qué estándares mínimos me aplican?', '¿Cómo investigo un accidente?', '¿Qué EPP debo usar?', '¿Cómo conformo el COPASST?', '¿Qué es la ISO 45001?'];
-  if (X.P && !X.P.asesor) X.P.asesor = (q, ctx) => `Eres Lina, copiloto de seguridad y salud en el trabajo para empresas en Colombia. Ayudas a implementar el SG-SST según ISO 45001:2018, el Decreto 1072 de 2015 y la Resolución 0312 de 2019.
+  if (X.P && !X.P.asesor) X.P.asesor = (q, ctx) => `Eres Norma, copiloto de seguridad y salud en el trabajo para empresas en Colombia. Ayudas a implementar el SG-SST según ISO 45001:2018, el Decreto 1072 de 2015 y la Resolución 0312 de 2019.
 Reglas: lenguaje sencillo y frases cortas; no inventes normas, artículos ni cifras; si no estás seguro, dilo y recomienda confirmar con la ARL. La decisión final la toma la empresa y su responsable SST.
 EMPRESA: ${JSON.stringify(ctx.empresa)}
 PASOS DE REFERENCIA DE LA PLATAFORMA: ${JSON.stringify(ctx.ref)}
@@ -241,16 +241,16 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
   function controlHtml() {
     const a = avance(), sg = siguientes(), pl = plan();
-    return `<section class="pn-cc"><img src="app/img/asistente.jpg" alt="Lina, copiloto de SST, en su escritorio con casco, gafas, protección auditiva, respirador, chaleco, guantes y arnés"><div class="pn-cc-t"><b>Lina · tu copiloto SST</b><span>Controla el sistema, te pide las tareas y sigue cada proceso.</span><span class="pn-cc-k"><em>${a}% avance</em><em>${sg.length} tareas</em></span></div></section>
-      <div class="pn-box"><h3>📋 Tus próximas tareas</h3>${sg.length ? `<ul class="pn-td">${sg.map(({ it, k }) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"><span><b>${esc(it.p[k])}</b><small>${it.id} · ${esc(it.t)} · paso ${k + 1} de ${it.p.length}</small></span></label></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><button data-say-tareas="1">🔊 Que Lina me las lea</button><a href="#requisitos">Ver todos los pasos</a></p>` : '<p>¡No hay tareas pendientes! El sistema está al día.</p>'}</div>
+    return `<section class="pn-cc"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST, en su escritorio con casco, gafas, protección auditiva, respirador, chaleco, guantes y arnés"><div class="pn-cc-t"><b>Norma · tu copiloto SST</b><span>Controla el sistema, te pide las tareas y sigue cada proceso.</span><span class="pn-cc-k"><em>${a}% avance</em><em>${sg.length} tareas</em></span></div></section>
+      <div class="pn-box"><h3>📋 Tus próximas tareas</h3>${sg.length ? `<ul class="pn-td">${sg.map(({ it, k }) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"><span><b>${esc(it.p[k])}</b><small>${it.id} · ${esc(it.t)} · paso ${k + 1} de ${it.p.length}</small></span></label></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><button data-say-tareas="1">🔊 Que Norma me las lea</button><a href="#requisitos">Ver todos los pasos</a></p>` : '<p>¡No hay tareas pendientes! El sistema está al día.</p>'}</div>
       <div class="pn-box"><h3>📈 Seguimiento de procesos</h3><ul class="pn-plan">${pl.map(([n, p]) => `<li class="${p >= 100 ? 'ok' : ''}"><span class="pn-ck">${p >= 100 ? '✓' : ''}</span><b>${n}</b><i style="--p:${p}%"></i><em>${p}%</em></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><a href="#seguimiento">Ver seguimiento</a><a href="#admin">Consola del responsable SST</a></p></div>
-      <h3 class="pn-sec">💬 Pregúntale a Lina</h3>`;
+      <h3 class="pn-sec">💬 Pregúntale a Norma</h3>`;
   }
   function iaHtml() {
-    const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Lina, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
+    const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Norma, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
     return controlHtml() + `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/asistente-cara.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go ? `<p class="pn-acts">${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${m.f.replace('F', 'F-')}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
       <div class="pn-sug">${SUG.map(s => `<button data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      <form class="pn-ask" id="pn-ask"><input id="pn-q" type="text" placeholder="Escribe tu consulta…" autocomplete="off" aria-label="Pregunta para Lina">${X.V.dict ? `<button type="button" class="pn-mic" id="pn-mic" aria-label="Preguntar por voz">${ic.mic}</button>` : ''}<button class="pn-send" aria-label="Enviar">${ic.send}</button></form>
+      <form class="pn-ask" id="pn-ask"><input id="pn-q" type="text" placeholder="Escribe tu consulta…" autocomplete="off" aria-label="Pregunta para Norma">${X.V.dict ? `<button type="button" class="pn-mic" id="pn-mic" aria-label="Preguntar por voz">${ic.mic}</button>` : ''}<button class="pn-send" aria-label="Enviar">${ic.send}</button></form>
       ${D.chat.length ? '<p class="pn-help"><button class="pn-link" data-clear="1">Borrar conversación</button></p>' : ''}`;
   }
 
