@@ -1,5 +1,5 @@
 /* usuario.js — ARCHIVO 1 · Vista Trabajador / Operación (ISO 45001)
-   Línea Mare: Peter a pantalla completa, subtítulo, tarjetas Reportar · Mis tareas · Consultar · Mis reportes.
+   Línea Mare: Peter a pantalla completa, subtítulo, tarjetas Reportar · Mis tareas · Consultar · Mis reportes · Mis EPP.
    El trabajador reporta peligros e incidentes, consulta lo vigente del SG-SST y cumple sus tareas.
    Nunca aprueba ni cierra: cada envío se confirma y deja comprobante en el libro mayor. */
 window.VIEWS = window.VIEWS || {};
@@ -9,6 +9,7 @@ window.VIEWS.usuario = (() => {
     rep: '<svg viewBox="0 0 48 48"><path d="M24 5L44 40H4z" fill="#ffb400" stroke="#e08a00" stroke-width="2" stroke-linejoin="round"/><path d="M24 17v12" stroke="#1c2430" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="34.5" r="2.6" fill="#1c2430"/><circle cx="39" cy="11" r="7" fill="#e6261f"/><path d="M39 7.5v7M35.5 11h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
     tar: '<svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="4" fill="#0a3fd1"/><rect x="13" y="12" width="22" height="27" rx="2" fill="#fff"/><rect x="17" y="4" width="14" height="7" rx="3" fill="#ffb400"/><path d="M17 20l2.5 2.5L24 18M17 29l2.5 2.5L24 27" stroke="#00a05a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 21h5M27 30h5" stroke="#9aa6b6" stroke-width="2.4" stroke-linecap="round"/><circle cx="37" cy="37" r="8" fill="#e6261f"/><path d="M37 33v4.5l2.5 1.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
     con: '<svg viewBox="0 0 48 48"><path d="M6 10c6-3 12-3 18 1v29c-6-4-12-4-18-1z" fill="#0a3fd1"/><path d="M42 10c-6-3-12-3-18 1v29c6-4 12-4 18-1z" fill="#2f6bff"/><path d="M10 17c3-1 6-1 9 1M10 23c3-1 6-1 9 1M29 18c3-2 6-2 9-1M29 24c3-2 6-2 9-1" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="37" cy="36" r="8" fill="#00a05a"/><path d="M37 32.5v1M37 35.5v4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    epp: '<svg viewBox="0 0 48 48"><path d="M8 30a16 16 0 0 1 32 0z" fill="#ffb400" stroke="#e08a00" stroke-width="2" stroke-linejoin="round"/><path d="M21 14h6v16h-6z" fill="#e08a00"/><rect x="4" y="29" width="40" height="6" rx="3" fill="#ffb400" stroke="#e08a00" stroke-width="2"/><circle cx="37" cy="37" r="8" fill="#00a05a"/><path d="M33 37l3 3 5-5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     mis: '<svg viewBox="0 0 48 48"><path d="M6 10a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H20l-9 8v-8h-1a4 4 0 0 1-4-4z" fill="#0a3fd1"/><path d="M13 15h22M13 22h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="33" r="8" fill="#00a05a"/><path d="M33 33l3 3 5-5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   const LOGO = '<svg viewBox="0 0 44 44"><rect width="44" height="44" fill="#fff"/><path d="M6 30L18 8l6 11z" fill="#0a3fd1"/><path d="M18 8h20L26 30z" fill="#ffb400"/><path d="M6 30h20l12-8v14H6z" fill="#00a05a"/><text x="22" y="42" text-anchor="middle" font-size="6.5" font-weight="900" fill="#0a3fd1" font-family="Nunito,sans-serif">45001</text></svg>';
@@ -26,6 +27,7 @@ window.VIEWS.usuario = (() => {
   /* ---------- tarjetas ---------- */
   const TIT = { rep: 'Reportar', tar: 'Mis tareas', con: 'Consultar', mis: 'Mis reportes' };
   function openCard(id, speak = true) {
+    if (id === 'epp') { ctx = { kind: 'epp' }; X.hush(); renderSheet(); if (speak) st.quiet('Mira el clip: te muestro mis elementos de protección de pies a cabeza. Usa siempre los que exige tu tarea.', 'explicar'); return; }
     ctx = { kind: 'card', id }; renderSheet();
     if (!speak) return;
     if (id === 'rep') { awaiting = { kind: 'rep' }; return talk('Cuéntame qué viste o qué pasó y dónde. Por ejemplo: «cable pelado en el tablero de la línea 2». Si alguien está herido, primero pide primeros auxilios.', 'escuchar'); }
@@ -267,7 +269,7 @@ window.VIEWS.usuario = (() => {
     mount(el) {
       root = el; greeted = false; ctx = null;
       st = Stage.build(el, { key: 'u', theme: 'mare', name: 'Peter', role: 'Guía ISO 45001', logo: LOGO, picture: Stage.picture('norma', 'app/img/peter.jpg'), voiceConfirm: true, voice: 'airy',
-        placeholder: 'Escribe a Peter…', cards: [{ id: 'rep', label: 'Reportar', icon: ICON.rep }, { id: 'tar', label: 'Mis tareas', icon: ICON.tar }, { id: 'con', label: 'Consultar', icon: ICON.con }, { id: 'mis', label: 'Mis reportes', icon: ICON.mis }],
+        placeholder: 'Escribe a Peter…', cards: [{ id: 'rep', label: 'Reportar', icon: ICON.rep }, { id: 'tar', label: 'Mis tareas', icon: ICON.tar }, { id: 'con', label: 'Consultar', icon: ICON.con }, { id: 'mis', label: 'Mis reportes', icon: ICON.mis }, { id: 'epp', label: 'Mis EPP', icon: ICON.epp }],
         onText: handle, onMessages: () => { ctx = { kind: 'msgs' }; renderSheet(); }, onSettings: () => { ctx = { kind: 'set' }; renderSheet(); }, onClose: () => { st.body.querySelectorAll('video').forEach(v => v.pause()); ctx = null; awaiting = null; } });
       onStore = () => refreshAll(); X.subs.add(onStore);
       el.addEventListener('click', onClick); el.addEventListener('change', onChange);

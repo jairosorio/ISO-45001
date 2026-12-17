@@ -608,3 +608,10 @@ body.v-admin{background:#0b1f4b url("img/fondo-planta.jpg") center/cover fixed}
 .th-lina{background:linear-gradient(#061a5cd9,#061a5cf2),url("img/fondo-planta.jpg") center/cover!important}
 .th-lina .hd{background:#061a5ccc!important;border-bottom-color:#2f6bff55!important}
 .th-lina .cards,.th-lina .bar{background:transparent!important}
+
+/* 20261217d: Hablar con Peter centrado; Mis EPP como quinta tarjeta de Peter */
+.pn-mini.one{grid-template-columns:minmax(0,260px);justify-content:center}
+.pn-mini.one>*{min-height:50px;font-size:15px}
+.th-mare .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 8px}
+.th-mare .cards .lb{font-size:12.5px;line-height:1.1}
+.th-mare .cards .tile{width:40px;height:38px}
