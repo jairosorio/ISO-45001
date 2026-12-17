@@ -94,7 +94,7 @@ window.VIEWS.admin = (() => {
     return `<label for="a-actor">Firmo como</label><select id="a-actor">${X.GESTION.map(a => `<option${a === actor ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select>
       <p class="small muted">Cuatro ojos: quien envía un documento no puede aprobarlo, y cada documento solo lo aprueba su aprobador (gerencia o COPASST).</p>
       <div class="chk" style="margin-top:12px"><label><input type="checkbox" data-voz ${X.V.on ? 'checked' : ''}> Respuestas habladas</label></div>
-      <div class="box"><h4>Cómo hablar con Teo</h4><ul><li>«¿Cómo va el sistema?»</li><li>«Redacta la política» o «borrador del 6.2»</li><li>«¿Qué hay por aprobar?»</li><li>«Alertas de hoy»</li><li>«Investiga el REP-002»</li><li>«Verificar libro mayor»</li></ul><p class="small muted" style="margin:0">Teo redacta y contrasta. Aprobar y cerrar solo se firma con el botón.</p></div>
+      <div class="box"><h4>Cómo hablar con Lina</h4><ul><li>«¿Cómo va el sistema?»</li><li>«Redacta la política» o «borrador del 6.2»</li><li>«¿Qué hay por aprobar?»</li><li>«Alertas de hoy»</li><li>«Investiga el REP-002»</li><li>«Verificar libro mayor»</li></ul><p class="small muted" style="margin:0">Teo redacta y contrasta. Aprobar y cerrar solo se firma con el botón.</p></div>
       <p class="small muted">${S.mode === 'nube' ? 'Conectado al libro mayor compartido' : 'Modo demo local'} · ${S.ledger.length} eventos. ${esc(X.ORG.nombre)}: datos de ejemplo ficticios.</p>`;
   }
   function renderSheet() {
@@ -268,14 +268,14 @@ window.VIEWS.admin = (() => {
     if (S.ready && !greeted) {
       greeted = true;
       const m = X.indicadores(), ap = porAprobar().filter(puedeAprobar).length + repNuevos().length, late = X.alertas().filter(a => a.d < 0).length;
-      st.quiet(S.items.length ? `Hola, ${corto(actor).split(' ')[0]}. Soy Teo, tu copiloto del sistema de gestión ISO 45001. El sistema va en ${m.pImpl}%. Tienes ${ap} pendiente${ap !== 1 ? 's' : ''} por atender y ${late} alerta${late !== 1 ? 's' : ''} vencida${late !== 1 ? 's' : ''}. Yo redacto y vigilo; tú apruebas y firmas.` : 'Hola, soy Teo. Aún no hay un sistema de gestión cargado.', late ? 'alertar' : 'guiar');
+      st.quiet(S.items.length ? `Hola, ${corto(actor).split(' ')[0]}. Soy Lina, tu copiloto del sistema de gestión ISO 45001. El sistema va en ${m.pImpl}%. Tienes ${ap} pendiente${ap !== 1 ? 's' : ''} por atender y ${late} alerta${late !== 1 ? 's' : ''} vencida${late !== 1 ? 's' : ''}. Yo redacto y vigilo; tú apruebas y firmas.` : 'Hola, soy Teo. Aún no hay un sistema de gestión cargado.', late ? 'alertar' : 'guiar');
     }
   }
   return {
     mount(el) {
       root = el; greeted = false; ctx = null;
-      st = Stage.build(el, { key: 'a', theme: 'lina', name: 'TEO', role: 'Copiloto SG-SST', logo: LOGO, picture: Stage.picture('teo'), voiceConfirm: false, yes: 'Firmar', voice: 'rounded',
-        placeholder: 'Escribe a Teo…', cards: [{ id: 'construir', label: 'Construir', icon: ICON.construir }, { id: 'aprobar', label: 'Aprobar', icon: ICON.aprobar }, { id: 'control', label: 'Control', icon: ICON.control }, { id: 'indicadores', label: 'Indicadores', icon: ICON.indicadores }],
+      st = Stage.build(el, { key: 'a', theme: 'lina', name: 'LINA', role: 'Copiloto SG-SST', logo: LOGO, picture: Stage.picture('teo', 'app/img/asistente.jpg'), voiceConfirm: false, yes: 'Firmar', voice: 'rounded',
+        placeholder: 'Escribe a Lina…', cards: [{ id: 'construir', label: 'Construir', icon: ICON.construir }, { id: 'aprobar', label: 'Aprobar', icon: ICON.aprobar }, { id: 'control', label: 'Control', icon: ICON.control }, { id: 'indicadores', label: 'Indicadores', icon: ICON.indicadores }],
         onText: handle, onMessages: () => { ctx = { kind: 'ledger' }; renderSheet(); }, onSettings: () => { ctx = { kind: 'set' }; renderSheet(); }, onClose: () => { ctx = null; } });
       onStore = () => refreshAll(); X.subs.add(onStore);
       el.addEventListener('click', onClick); el.addEventListener('input', onInput); el.addEventListener('change', onChange);

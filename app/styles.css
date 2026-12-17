@@ -601,3 +601,10 @@ body.v-panel{background:linear-gradient(160deg,#e9f1fc,#cfe0fb)}
 .pn-hero{cursor:default}.pn-hero-hit{position:absolute;inset:0;border:0;background:none;cursor:pointer;z-index:0}
 .pn-hero-t,.pn-hero-pl,.pn-hero-ruta{z-index:1}.pn-hero-pl{border:0;cursor:pointer}.pn-hero-t{pointer-events:none}
 .pn-hero-ruta{position:absolute;left:12px;top:68px;display:flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:999px;background:#ffb400;color:#1c2430!important;font:900 13px Nunito,sans-serif;text-decoration:none;box-shadow:0 3px 10px #0003}
+/* Admin: Lina con el fondo de la norma (planta) */
+body.v-admin{background:#0b1f4b url("img/fondo-planta.jpg") center/cover fixed}
+.th-lina .stage{background:url("img/fondo-planta.jpg") center/cover}
+.th-lina .photo.has-photo img.ph{object-fit:cover;object-position:50% 22%}
+.th-lina{background:linear-gradient(#061a5cd9,#061a5cf2),url("img/fondo-planta.jpg") center/cover!important}
+.th-lina .hd{background:#061a5ccc!important;border-bottom-color:#2f6bff55!important}
+.th-lina .cards,.th-lina .bar{background:transparent!important}
