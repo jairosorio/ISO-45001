@@ -262,6 +262,8 @@ window.VIEWS.usuario = (() => {
       st.quiet(S.items.length ? `${sal}, ${first()}. Soy Peter, tu guía de seguridad y salud en el trabajo. Tienes ${t.length} tarea${t.length !== 1 ? 's' : ''}${late.length ? `, ${late.length} atrasada${late.length > 1 ? 's' : ''}` : ''}. Si ves algo inseguro, dime «quiero reportar».` : `${sal}. Soy Peter. Aún no hay un sistema de gestión cargado.`, late.length ? 'alertar' : 'guiar');
       let ir = false; try { ir = sessionStorage.getItem('abrir-pendientes') === '1'; sessionStorage.removeItem('abrir-pendientes'); } catch { }
       if (ir && S.items.length) openCard('tar');
+      let cd = null; try { cd = sessionStorage.getItem('abrir-card'); sessionStorage.removeItem('abrir-card'); } catch { }
+      if (cd && !ir) openCard(cd);
     }
   }
 

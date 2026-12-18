@@ -239,12 +239,41 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     for (const it of its) { const k = it.p.findIndex((_, j) => !P[`${it.id}.${j}`]); if (k >= 0) out.push({ it, k }); if (out.length >= n) break; }
     return out;
   }
+  const IC2 = {
+    tar: '<svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="4" fill="#0a3fd1"/><rect x="13" y="12" width="22" height="27" rx="2" fill="#fff"/><rect x="17" y="4" width="14" height="7" rx="3" fill="#ffb400"/><path d="M17 20l2.5 2.5L24 18M17 29l2.5 2.5L24 27" stroke="#00a05a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 21h5M27 30h5" stroke="#9aa6b6" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    pet: '<svg viewBox="0 0 48 48"><path d="M10 28a14 14 0 0 1 28 0z" fill="#ffb400"/><rect x="6" y="27" width="36" height="6" rx="3" fill="#ffb400" stroke="#e08a00" stroke-width="1.5"/><rect x="22" y="12" width="4" height="15" fill="#e08a00"/><circle cx="24" cy="38" r="7" fill="#f1c19a"/><circle cx="37" cy="13" r="7" fill="#e6261f"/><path d="M37 9.5v4.5M37 16v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    rep: '<svg viewBox="0 0 48 48"><path d="M24 5L44 40H4z" fill="#ffb400" stroke="#e08a00" stroke-width="2" stroke-linejoin="round"/><path d="M24 17v12" stroke="#1c2430" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="34.5" r="2.6" fill="#1c2430"/></svg>',
+    con: '<svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="27" rx="4" fill="#0a3fd1"/><rect x="8" y="12" width="32" height="19" rx="2" fill="#fff"/><path d="M12 26l6-6 5 4 7-8 6 5" stroke="#00a05a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 42h12M24 35v7" stroke="#0a2a8a" stroke-width="3" stroke-linecap="round"/></svg>',
+    cons: '<svg viewBox="0 0 48 48"><path d="M6 22L24 8l18 14v20H6z" fill="#0a3fd1"/><path d="M4 23L24 7l20 16" stroke="#ffb400" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="28" width="10" height="14" rx="1.5" fill="#fff"/></svg>',
+    apr: '<svg viewBox="0 0 48 48"><path d="M12 4h17l9 9v31H12z" fill="#fff" stroke="#0a3fd1" stroke-width="3" stroke-linejoin="round"/><path d="M29 4v9h9" fill="none" stroke="#0a3fd1" stroke-width="3" stroke-linejoin="round"/><path d="M18 28l5 5 9-10" stroke="#00a05a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    ctl: '<svg viewBox="0 0 48 48"><circle cx="24" cy="27" r="16" fill="#fff" stroke="#0a3fd1" stroke-width="3.5"/><path d="M24 17v10l7 4" stroke="#e6261f" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="19" y="4" width="10" height="5" rx="2" fill="#0a3fd1"/></svg>',
+    ind: '<svg viewBox="0 0 48 48"><rect x="7" y="26" width="8" height="16" rx="2" fill="#0a3fd1"/><rect x="20" y="16" width="8" height="26" rx="2" fill="#2f6bff"/><rect x="33" y="8" width="8" height="34" rx="2" fill="#00a05a"/><path d="M5 44h38" stroke="#0a2a8a" stroke-width="3" stroke-linecap="round"/></svg>',
+    chat: '<svg viewBox="0 0 48 48"><path d="M6 10a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H20l-9 8v-8h-1a4 4 0 0 1-4-4z" fill="#0a3fd1"/><circle cx="16" cy="20" r="2.8" fill="#fff"/><circle cx="24" cy="20" r="2.8" fill="#fff"/><circle cx="32" cy="20" r="2.8" fill="#fff"/></svg>'
+  };
+  function tareasHtml() {
+    const sg = siguientes();
+    return sg.length ? `<ul class="pn-td">${sg.map(({ it, k }) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"><span><b>${esc(it.p[k])}</b><small>${it.id} · ${esc(it.t)} · paso ${k + 1} de ${it.p.length}</small></span></label></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><button data-say-tareas="1">🔊 Que Norma me las lea</button><a href="#requisitos">Ver todos los pasos</a></p>` : '<p>¡No hay tareas pendientes! El sistema está al día.</p>';
+  }
+  function planHtml() {
+    return `<ul class="pn-plan">${plan().map(([n, p]) => `<li class="${p >= 100 ? 'ok' : ''}"><span class="pn-ck">${p >= 100 ? '✓' : ''}</span><b>${n}</b><i style="--p:${p}%"></i><em>${p}%</em></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><a href="#seguimiento">Ver seguimiento completo</a></p>`;
+  }
   function controlHtml() {
-    const a = avance(), sg = siguientes(), pl = plan();
-    return `<section class="pn-cc"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST, en su escritorio con casco, gafas, protección auditiva, respirador, chaleco, guantes y arnés"><div class="pn-cc-t"><b>Norma · tu copiloto SST</b><span>Controla el sistema, te pide las tareas y sigue cada proceso.</span><span class="pn-cc-k"><em>${a}% avance</em><em>${sg.length} tareas</em></span></div></section>
-      <div class="pn-box"><h3>📋 Tus próximas tareas</h3>${sg.length ? `<ul class="pn-td">${sg.map(({ it, k }) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"><span><b>${esc(it.p[k])}</b><small>${it.id} · ${esc(it.t)} · paso ${k + 1} de ${it.p.length}</small></span></label></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><button data-say-tareas="1">🔊 Que Norma me las lea</button><a href="#requisitos">Ver todos los pasos</a></p>` : '<p>¡No hay tareas pendientes! El sistema está al día.</p>'}</div>
-      <div class="pn-box"><h3>📈 Seguimiento de procesos</h3><ul class="pn-plan">${pl.map(([n, p]) => `<li class="${p >= 100 ? 'ok' : ''}"><span class="pn-ck">${p >= 100 ? '✓' : ''}</span><b>${n}</b><i style="--p:${p}%"></i><em>${p}%</em></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><a href="#seguimiento">Ver seguimiento</a><a href="#admin">Consola del responsable SST</a></p></div>
-      <h3 class="pn-sec">💬 Pregúntale a Norma</h3>`;
+    const a = avance(), sg = siguientes();
+    const T = [
+      { t: 'Mis tareas', i: IC2.tar, at: 'data-ov="tareas"', n: sg.length },
+      { t: 'Pendientes de Peter', i: IC2.pet, at: 'href="#usuario" data-pend="1"' },
+      { t: 'Reportar', i: IC2.rep, at: 'href="#usuario" data-card="rep"' },
+      { t: 'Construir', i: IC2.cons, at: 'href="#admin" data-adm="construir"' },
+      { t: 'Aprobar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' },
+      { t: 'Control', i: IC2.ctl, at: 'href="#admin" data-adm="control"' },
+      { t: 'Indicadores', i: IC2.ind, at: 'href="#admin" data-adm="indicadores"' },
+      { t: 'Seguimiento', i: ic.seg, at: 'data-ov="plan"' },
+      { t: 'Pregúntale a Norma', i: IC2.chat, at: 'data-chat="1"' }
+    ];
+    return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-tareas="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · tu copiloto SST</span><span class="pn-hero-k">${a}% avance · ${sg.length} tareas</span><button class="pn-hero-pl" data-say-tareas="1">🔊 Escuchar</button></div>
+      <nav class="pn-grid">${T.map(x => `<${x.at.startsWith('href') ? 'a' : 'button'} ${x.at} class="pn-tile">${x.i}<span>${x.t}</span>${x.n ? `<i class="pn-tile-n">${x.n}</i>` : ''}</${x.at.startsWith('href') ? 'a' : 'button'}>`).join('')}</nav>
+      <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
+      <h3 class="pn-sec" id="pn-sec-chat">💬 Pregúntale a Norma</h3>`;
   }
   function iaHtml() {
     const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Norma, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
@@ -255,7 +284,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
 
   /* ---------- armado ---------- */
-  let root = null, mod = null;
+  let root = null, mod = null, ovK = null;
   const MODHTML = { empresa: empresaHtml, diagnostico: diagHtml, requisitos: reqHtml, documentos: docsHtml, seguimiento: segHtml, asistente: iaHtml };
   function hub() {
     const a = avance(), al = pendientes().length;
@@ -266,7 +295,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
         <div class="pn-hero"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-hero-t"><b>Peter</b> · tu guía ISO 45001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta ISO 45001</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Bienvenida</button></div>
         <nav class="pn-grid">${MODS.map(m => `<a href="#${m.id}" class="pn-tile">${m.i}<span>${m.t}</span></a>`).join('')}</nav>
         <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
-        <div class="pn-mini one"><a href="#usuario" data-pend="1">📋 Ver mis pendientes</a></div>
+        <div class="pn-mini one"><a href="#asistente">📋 Ver mis pendientes</a></div>
         <footer class="pn-brand"><img src="app/img/emilink-blanco.jpg" alt="EmiLink IA &amp; Tech · Conecta. Automatiza. Evoluciona."></footer>
       </main>${menuHtml()}${ovHtml()}</div>`;
   }
@@ -297,6 +326,10 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function onClick(e) {
     const t = e.target.closest('button,a'); if (!t) { if (e.target.id === 'pn-drw') e.target.hidden = true; if (e.target.id === 'pn-ov') closeOv(); return; }
     if (t.dataset.pend) { try { sessionStorage.setItem('abrir-pendientes', '1'); } catch { } }
+    if (t.dataset.adm) { try { sessionStorage.setItem('abrir-admin', t.dataset.adm); } catch { } }
+    if (t.dataset.card) { try { sessionStorage.setItem('abrir-card', t.dataset.card); } catch { } }
+    if (t.dataset.ov) { ovK = t.dataset.ov; return ovK === 'tareas' ? sheet('📋 Tus próximas tareas', tareasHtml()) : sheet('📈 Seguimiento de procesos', planHtml()); }
+    if (t.dataset.chat) { const q = root.querySelector('#pn-q'); root.querySelector('#pn-sec-chat')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); q && setTimeout(() => q.focus({ preventScroll: true }), 400); return; }
     if (t.dataset.menu) { root.querySelector('#pn-drw').hidden = false; return; }
     if (t.closest('#pn-drw') && t.tagName === 'A') root.querySelector('#pn-drw').hidden = true;
     if (t.dataset.clip) { root.querySelector('#pn-drw').hidden = true; return clip(t.dataset.clip); }
@@ -320,6 +353,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const k = e.target.dataset.k; if (!k) return;
     const P = pasos(); if (e.target.checked) P[k] = true; else delete P[k]; store(LSR, P);
     openItem = k.split('.')[0]; const it = ITEMS().find(i => i.id === openItem); openCap = it ? capOf(it) : openCap; renderMod();
+    const ov = root.querySelector('#pn-ov'); if (ov && !ov.hidden && ovK === 'tareas') setTimeout(() => { root.querySelector('#pn-ov-c').innerHTML = tareasHtml(); }, 350);
   }
   function onToggle(e) { const d = e.target; if (!d.matches) return; if (d.matches('.pn-cap') && d.open) openCap = +d.dataset.cap; if (d.matches('.pn-it') && d.open) openItem = d.dataset.it; }
   return {

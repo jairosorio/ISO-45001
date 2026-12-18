@@ -269,6 +269,8 @@ window.VIEWS.admin = (() => {
       greeted = true;
       const m = X.indicadores(), ap = porAprobar().filter(puedeAprobar).length + repNuevos().length, late = X.alertas().filter(a => a.d < 0).length;
       st.quiet(S.items.length ? `Hola, ${corto(actor).split(' ')[0]}. Soy Norma, tu copiloto del sistema de gestión ISO 45001. El sistema va en ${m.pImpl}%. Tienes ${ap} pendiente${ap !== 1 ? 's' : ''} por atender y ${late} alerta${late !== 1 ? 's' : ''} vencida${late !== 1 ? 's' : ''}. Yo redacto y vigilo; tú apruebas y firmas.` : 'Hola, soy Norma. Aún no hay un sistema de gestión cargado.', late ? 'alertar' : 'guiar');
+      let ab = null; try { ab = sessionStorage.getItem('abrir-admin'); sessionStorage.removeItem('abrir-admin'); } catch { }
+      if (ab && S.items.length) openCard(ab, false);
     }
   }
   return {

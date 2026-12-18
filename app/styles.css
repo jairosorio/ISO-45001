@@ -686,3 +686,10 @@ body.v-admin{background:radial-gradient(circle at 50% 30%,#1d56e8,#0a2a8a 60%,#0
 .th-lina.kb .kbd{background:#0a2a8a}.th-lina .stn-dot{background:#fff}
 .th-lina .ph-hint{background:#0a2a8acc;color:#fff}
 .th-lina .bd{font-family:Nunito,sans-serif;font-weight:900}
+
+/* 20261218b: Asistente IA como centro: Norma pequeñita y cuadros como la entrada */
+.pn-hero-n{aspect-ratio:1/1;object-position:50% 20%}
+.pn-hero-k{position:absolute;left:12px;top:68px;z-index:1;padding:5px 11px;border-radius:999px;background:#ffffffe6;color:#0a2a8a;font:900 12.5px Nunito,sans-serif;pointer-events:none}
+button.pn-tile{cursor:pointer;width:100%;color:inherit}
+.pn-tile{position:relative}
+.pn-tile-n{position:absolute;top:8px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e6261f;color:#fff;font:900 12px/22px Nunito,sans-serif;font-style:normal;text-align:center}
