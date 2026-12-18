@@ -197,7 +197,7 @@ window.VIEWS.panel = (() => {
   }
 
   /* ---------- 6 · Asistente IA ---------- */
-  const SUG = ['¿Cómo elaboro la matriz de peligros?', '¿Qué estándares mínimos me aplican?', '¿Cómo investigo un accidente?', '¿Qué EPP debo usar?', '¿Cómo conformo el COPASST?', '¿Qué es la ISO 45001?'];
+  const SUG = ['¿Qué es la ISO 45001?', '¿Cómo elaboro la matriz de peligros?', '¿Qué estándares mínimos me aplican?', '¿Cómo investigo un accidente?', '¿Qué EPP debo usar?', '¿Cómo conformo el COPASST?'];
   if (X.P && !X.P.asesor) X.P.asesor = (q, ctx) => `Eres Norma, copiloto de seguridad y salud en el trabajo para empresas en Colombia. Ayudas a implementar el SG-SST según ISO 45001:2018, el Decreto 1072 de 2015 y la Resolución 0312 de 2019.
 Reglas: lenguaje sencillo y frases cortas; no inventes normas, artículos ni cifras; si no estás seguro, dilo y recomienda confirmar con la ARL. La decisión final la toma la empresa y su responsable SST.
 EMPRESA: ${JSON.stringify(ctx.empresa)}
@@ -220,8 +220,9 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
   async function preguntar(q) {
     q = q.trim(); if (!q) return;
-    D.chat.push({ de: 'tu', t: q }); D.chat.push({ de: 'peter', t: 'Déjame revisar…', wait: true }); save(); renderMod(true);
     const L = local(q);
+    if (L.clip) { D.chat.push({ de: 'tu', t: q }); D.chat.push({ de: 'peter', t: L.r, p: [], clip: L.clip }); D.chat = D.chat.slice(-30); save(); renderMod(true); return clip(L.clip); }
+    D.chat.push({ de: 'tu', t: q }); D.chat.push({ de: 'peter', t: 'Déjame revisar…', wait: true }); save(); renderMod(true);
     let a = { r: L.r, p: L.p, f: L.f, src: 'Ruta ISO 45001' };
     if (!L.clip && !L.go) {
       const ref = L.it ? ITEMS().find(i => i.id === L.it) : null;
@@ -377,8 +378,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
 
   function iaHtml() {
     const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Norma, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
-    return controlHtml() + `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/asistente-cara.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go ? `<p class="pn-acts">${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${m.f.replace('F', 'F-')}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
-      <div class="pn-sug">${SUG.map(s => `<button data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    return controlHtml() + `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/asistente-cara.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go || m.clip ? `<p class="pn-acts">${m.clip ? `<button data-clip="${m.clip}">▶ Ver videoclip</button>` : ''}${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${m.f.replace('F', 'F-')}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
+      <div class="pn-sug">${SUG.map(s => /45001\?$/.test(s) ? `<button data-clip="imp">▶ ${esc(s)}</button>` : `<button data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
       <form class="pn-ask" id="pn-ask"><input id="pn-q" type="text" placeholder="Escribe tu consulta…" autocomplete="off" aria-label="Pregunta para Norma">${X.V.dict ? `<button type="button" class="pn-mic" id="pn-mic" aria-label="Preguntar por voz">${ic.mic}</button>` : ''}<button class="pn-send" aria-label="Enviar">${ic.send}</button></form>
       ${D.chat.length ? '<p class="pn-help"><button class="pn-link" data-clear="1">Borrar conversación</button></p>' : ''}`;
   }
