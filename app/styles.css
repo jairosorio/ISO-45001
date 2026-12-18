@@ -704,3 +704,13 @@ body.solo .sheet-h b{color:#fff;font-family:Nunito,sans-serif;font-weight:900}
 body.solo .sheet-h button{background:#ffffff26;color:#fff}
 body.solo .say{background:#fff;color:#3b4a66}
 body.solo .confirm.show{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex}
+
+/* 20261218e: encabezado de módulo como el principal: menú a la izquierda, título centrado, Salir a la derecha */
+.pn-mh{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;padding:10px 10px}
+.pn-mh-l{display:flex;align-items:center;gap:6px;justify-self:start}
+.pn-mh-r{display:flex;justify-self:end}
+.pn-mh-c{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.pn-mh-c b{flex:none;white-space:nowrap;font:900 18px Nunito,sans-serif}
+.pn-mh .pn-back{width:36px;height:36px;font-size:24px}
+.pn-mh .pn-salir{color:#fff}
+@media(max-width:380px){.pn-mh-c b{font-size:16px}.pn-mh-i{width:30px;height:30px}.pn-mh .pn-back{display:none}}

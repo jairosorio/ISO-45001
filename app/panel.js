@@ -312,7 +312,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   const ovHtml = () => `<div class="pn-ov" id="pn-ov" hidden><div class="pn-ov-b"><button class="pn-x" data-close="1" aria-label="Cerrar">×</button><h3 id="pn-ov-t"></h3><div id="pn-ov-c"></div></div></div>`;
   function modPage() {
     const m = MODS.find(x => x.id === mod);
-    return `<div class="pn pn-mod"><header class="pn-mh"><a href="#inicio" class="pn-back" aria-label="Volver al inicio">‹</a><span class="pn-mh-i">${m.i}</span><b>${m.n} · ${m.t}</b><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button></header>
+    return `<div class="pn pn-mod"><header class="pn-mh"><span class="pn-mh-l"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><a href="#inicio" class="pn-back" aria-label="Volver al inicio">‹</a></span><span class="pn-mh-c"><span class="pn-mh-i">${m.i}</span><b>${m.n} · ${m.t}</b></span><span class="pn-mh-r"><button class="pn-ic pn-salir" data-salir="1" aria-label="Salir del sistema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><small>Salir</small></button></span></header>
       <nav class="pn-tabs">${MODS.map(x => `<a href="#${x.id}"${x.id === mod ? ' aria-current="page"' : ''}>${x.i}<span>${x.t}</span></a>`).join('')}</nav>
       <main class="pn-mb" id="pn-mb">${MODHTML[mod]()}</main>${menuHtml()}${ovHtml()}</div>`;
   }
