@@ -25,7 +25,7 @@ window.VIEWS.usuario = (() => {
   const cuando = d => d < 0 ? `atrasada ${-d} día${d < -1 ? 's' : ''}` : d === 0 ? 'para hoy' : d === 1 ? 'para mañana' : `en ${d} días`;
 
   /* ---------- tarjetas ---------- */
-  const TIT = { rep: 'Reportar', tar: 'Mis tareas', con: 'Consultar', mis: 'Mis reportes' };
+  const TIT = { rep: 'Reportar y mis reportes', tar: 'Mis tareas', con: 'Consultar', mis: 'Mis reportes' };
   function openCard(id, speak = true) {
     if (id === 'epp') { ctx = { kind: 'epp' }; X.hush(); renderSheet(); if (speak) st.quiet('Mira el clip: te muestro mis elementos de protección de pies a cabeza. Usa siempre los que exige tu tarea.', 'explicar'); return; }
     ctx = { kind: 'card', id }; renderSheet();
@@ -47,7 +47,8 @@ window.VIEWS.usuario = (() => {
       <label for="u-rf">Foto (opcional · se registra su huella SHA-256)</label><input type="file" id="u-rf" accept="image/*">
       ${d.archivo ? `<p class="small">Adjunto: <b>${esc(d.archivo.nombre)}</b> · <code>${esc(d.archivo.sha256.slice(0, 16))}…</code></p>` : ''}
       ${clasBox(d.clas)}
-      <div class="acts"><button class="btn" data-act="rep">Revisar y enviar</button></div>`; }
+      <div class="acts"><button class="btn" data-act="rep">Revisar y enviar</button></div>
+      <h3 style="margin:22px 0 8px">📨 Mis reportes</h3>${(m => m.length ? `<div class="list">${m.map(rrow).join('')}</div>` : empty('Sin reportes todavía.'))(misReportes())}`; }
     if (id === 'tar') { const t = tareas(); return t.length ? `<p class="muted small" style="margin-top:0">Ordenadas por fecha. Toca una para cumplirla.</p><div class="list">${t.map(trow).join('')}</div>` : empty('No tienes tareas pendientes.'); }
     if (id === 'con') { const c = consultables(); return c.length ? `<div class="list">${c.map(crow).join('')}</div>` : empty('No hay documentos vigentes publicados.'); }
     if (id === 'mis') { const m = misReportes(); return m.length ? `<div class="list">${m.map(rrow).join('')}</div>` : empty('Sin reportes todavía.'); }

@@ -265,21 +265,18 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const T = [
       { t: 'Mis tareas', i: IC2.tar, at: 'data-ov="tareas"', n: sg.length },
       { t: 'Pendientes trabajadores', i: IC2.pet, at: 'href="#usuario" data-pend="1"' },
-      { t: 'Reportar', i: IC2.rep, at: 'href="#usuario" data-card="rep"' },
-      { t: 'Mis reportes', i: IC2.mis, at: 'href="#usuario" data-card="mis"' },
-      { t: 'Consultar', i: IC2.cst, at: 'href="#usuario" data-card="con"' },
+      { t: 'Reportes', i: IC2.rep, at: 'href="#usuario" data-card="rep"' },
       { t: 'Mis EPP', i: IC2.epp, at: 'data-clip="epp"' },
       { t: 'Construir', i: IC2.cons, at: 'href="#admin" data-adm="construir"' },
       { t: 'Aprobar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' },
       { t: 'Control', i: IC2.ctl, at: 'href="#admin" data-adm="control"' },
       { t: 'Indicadores', i: IC2.ind, at: 'href="#admin" data-adm="indicadores"' },
-      { t: 'Seguimiento', i: ic.seg, at: 'data-ov="plan"' },
-      { t: 'Pregúntale a Norma', i: IC2.chat, at: 'data-chat="1"' }
+      { t: 'Consultar a Norma', i: IC2.chat, at: 'data-chat="1"' }
     ];
     return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-tareas="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · tu copiloto SST</span><span class="pn-hero-k">${a}% avance · ${sg.length} tareas</span><button class="pn-hero-pl" data-say-tareas="1">🔊 Escuchar</button></div>
       <nav class="pn-grid">${T.map(x => `<${x.at.startsWith('href') ? 'a' : 'button'} ${x.at} class="pn-tile">${x.i}<span>${x.t}</span>${x.n ? `<i class="pn-tile-n">${x.n}</i>` : ''}</${x.at.startsWith('href') ? 'a' : 'button'}>`).join('')}</nav>
       <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
-      <h3 class="pn-sec" id="pn-sec-chat">💬 Pregúntale a Norma</h3>`;
+      <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Norma</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }
   function iaHtml() {
     const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Norma, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
