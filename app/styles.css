@@ -652,3 +652,37 @@ body.v-admin{background:#0b1f4b url("img/fondo-planta.jpg") center/cover fixed}
 .intro-s{position:absolute;bottom:28px;color:#ffffffa0;font:700 13px Nunito,sans-serif;opacity:0}
 .intro.go .intro-s{animation:ipTxt .5s ease 3s forwards}
 @media (prefers-reduced-motion:reduce){.intro.go .ip,.intro.go .intro-t,.intro.go .intro-s{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* 20261218a: Norma en azul y blanco, como la entrada */
+body.v-admin{background:radial-gradient(circle at 50% 30%,#1d56e8,#0a2a8a 60%,#061a5e) fixed!important}
+.th-lina{--bg:#eef3fb;--bg2:#fff;--card:#fff;--ink:#12203d;--mute:#51607c;--line:#dce5f5;--black:#0a3fd1;--blue-s:#e5edff;--grey-s:#eef3fb;
+  background:radial-gradient(circle at 50% 35%,#1d56e8,#0a2a8a 62%,#061a5e)!important;color:#fff}
+.th-lina .hd{background:#fff!important;border-bottom:1px solid #dce5f5!important;box-shadow:0 4px 14px #0003}
+.th-lina .logo-i{border:2px solid #0a3fd1;background:#fff}
+.th-lina .logo-t{color:#0a3fd1;font-family:Nunito,sans-serif;font-weight:900;font-size:12px;letter-spacing:.06em}
+.th-lina .logo-t svg{display:inline-block;width:14px;height:14px;vertical-align:-2px}
+.th-lina .who b{color:#0a3fd1;font-family:Nunito,sans-serif;font-weight:900;font-size:26px;letter-spacing:.08em;text-shadow:none}
+.th-lina .who span{color:#138a3a;font-family:Nunito,sans-serif;font-weight:800;font-size:15px;text-shadow:none}
+.th-lina .ic{background:#0a3fd1;color:#fff;border:3px solid #fff;box-shadow:0 4px 12px #0a3fd155}
+.th-lina .stage{border:3px solid #fff;box-shadow:0 0 0 6px #ffffff33,0 14px 30px #0006}
+.th-lina .capt{background:linear-gradient(#0a2a8a00,#0a2a8ae6 40%)}
+.th-lina .sub{font-family:Nunito,sans-serif;font-style:normal;font-weight:800;font-size:clamp(18px,4.8vw,22px);color:#fff;text-shadow:0 2px 8px #0008}
+.th-lina .vstate{background:#0a3fd1cc;color:#fff}
+.th-lina .card-t{background:#fff;border:0;color:#0a2a8a;border-radius:20px;box-shadow:0 6px 14px #0004}
+.th-lina .tile{color:#0a3fd1}
+.th-lina .lb{font-family:Nunito,sans-serif;font-weight:800;font-size:13.5px;color:#0a2a8a}
+.th-lina .bd{border-color:#fff}
+.th-lina>.bar,.th-lina .bar{background:#fff!important;border-top:0;color:#0a3fd1;font-family:Nunito,sans-serif;border-radius:22px 22px 0 0}
+.th-lina .bar button{font-weight:700;font-size:14px}.th-lina .bar button.on{color:#00a05a}
+.th-lina .seal{background:radial-gradient(circle at 35% 30%,#3c74ff,#0a3fd1);color:#fff;border:4px solid #fff;box-shadow:0 6px 16px #0a3fd188;clip-path:none;border-radius:50%}
+.th-lina .talk.on .seal{background:radial-gradient(circle at 35% 30%,#3fd27a,#00a05a)}
+.th-lina .confirm{background:#e3f6ec;color:#063b22;border-top:3px solid #00a05a}
+.th-lina .confirm .ok{background:#00a05a;border-color:#00a05a;color:#fff}.th-lina .confirm .no{background:#fff;color:#063b22;border-color:#9bd3b4}
+.th-lina .sheet{border-top:3px solid #0a3fd1}
+.th-lina .btn{border-color:#0a3fd1;background:#0a3fd1;color:#fff}
+.th-lina .btn.ghost{background:#fff;color:#0a3fd1;border-color:#0a3fd1}
+.th-lina .tl li::before{background:#0a3fd1}.th-lina .row.on{box-shadow:inset 5px 0 0 #0a3fd1}.th-lina code{color:#0a3fd1}
+.th-lina .kbd input{background:#fff;color:#12161c;border:0}.th-lina .kbd .snd{background:#ffb400;color:#1a1300}
+.th-lina.kb .kbd{background:#0a2a8a}.th-lina .stn-dot{background:#fff}
+.th-lina .ph-hint{background:#0a2a8acc;color:#fff}
+.th-lina .bd{font-family:Nunito,sans-serif;font-weight:900}
