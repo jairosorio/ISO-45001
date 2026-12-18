@@ -248,6 +248,9 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     apr: '<svg viewBox="0 0 48 48"><path d="M12 4h17l9 9v31H12z" fill="#fff" stroke="#0a3fd1" stroke-width="3" stroke-linejoin="round"/><path d="M29 4v9h9" fill="none" stroke="#0a3fd1" stroke-width="3" stroke-linejoin="round"/><path d="M18 28l5 5 9-10" stroke="#00a05a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     ctl: '<svg viewBox="0 0 48 48"><circle cx="24" cy="27" r="16" fill="#fff" stroke="#0a3fd1" stroke-width="3.5"/><path d="M24 17v10l7 4" stroke="#e6261f" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="19" y="4" width="10" height="5" rx="2" fill="#0a3fd1"/></svg>',
     ind: '<svg viewBox="0 0 48 48"><rect x="7" y="26" width="8" height="16" rx="2" fill="#0a3fd1"/><rect x="20" y="16" width="8" height="26" rx="2" fill="#2f6bff"/><rect x="33" y="8" width="8" height="34" rx="2" fill="#00a05a"/><path d="M5 44h38" stroke="#0a2a8a" stroke-width="3" stroke-linecap="round"/></svg>',
+    mis: '<svg viewBox="0 0 48 48"><path d="M6 10a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H20l-9 8v-8h-1a4 4 0 0 1-4-4z" fill="#0a3fd1"/><path d="M13 15h22M13 22h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="33" r="8" fill="#00a05a"/><path d="M33 33l3 3 5-5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cst: '<svg viewBox="0 0 48 48"><path d="M6 10c6-3 12-3 18 1v29c-6-4-12-4-18-1z" fill="#0a3fd1"/><path d="M42 10c-6-3-12-3-18 1v29c6-4 12-4 18-1z" fill="#2f6bff"/><path d="M10 17c3-1 6-1 9 1M10 23c3-1 6-1 9 1M29 18c3-2 6-2 9-1M29 24c3-2 6-2 9-1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+    epp: '<svg viewBox="0 0 48 48"><path d="M8 30a16 16 0 0 1 32 0z" fill="#ffb400" stroke="#e08a00" stroke-width="2" stroke-linejoin="round"/><path d="M21 14h6v16h-6z" fill="#e08a00"/><rect x="4" y="29" width="40" height="6" rx="3" fill="#ffb400" stroke="#e08a00" stroke-width="2"/><circle cx="37" cy="38" r="7" fill="#00a05a"/><path d="M33.5 38l2.5 2.5 4.5-4.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     chat: '<svg viewBox="0 0 48 48"><path d="M6 10a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H20l-9 8v-8h-1a4 4 0 0 1-4-4z" fill="#0a3fd1"/><circle cx="16" cy="20" r="2.8" fill="#fff"/><circle cx="24" cy="20" r="2.8" fill="#fff"/><circle cx="32" cy="20" r="2.8" fill="#fff"/></svg>'
   };
   function tareasHtml() {
@@ -261,8 +264,11 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const a = avance(), sg = siguientes();
     const T = [
       { t: 'Mis tareas', i: IC2.tar, at: 'data-ov="tareas"', n: sg.length },
-      { t: 'Pendientes de Peter', i: IC2.pet, at: 'href="#usuario" data-pend="1"' },
+      { t: 'Pendientes trabajadores', i: IC2.pet, at: 'href="#usuario" data-pend="1"' },
       { t: 'Reportar', i: IC2.rep, at: 'href="#usuario" data-card="rep"' },
+      { t: 'Mis reportes', i: IC2.mis, at: 'href="#usuario" data-card="mis"' },
+      { t: 'Consultar', i: IC2.cst, at: 'href="#usuario" data-card="con"' },
+      { t: 'Mis EPP', i: IC2.epp, at: 'data-clip="epp"' },
       { t: 'Construir', i: IC2.cons, at: 'href="#admin" data-adm="construir"' },
       { t: 'Aprobar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' },
       { t: 'Control', i: IC2.ctl, at: 'href="#admin" data-adm="control"' },
@@ -303,7 +309,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     return `<div class="pn-drw" id="pn-drw" hidden><nav class="pn-drw-b"><p class="pn-drw-h"><img src="app/img/emilink-mark-blanco.jpg" alt="" class="pn-el"><b>EmiLink · ISO 45001</b></p>
       <a href="#inicio">🏠 Inicio</a>${MODS.map(m => `<a href="#${m.id}">${m.n}. ${m.t}</a>`).join('')}
       ${R().FASES.map(f => `<p class="pn-drw-f" style="--c:${f.c}">${f.n.toUpperCase()}</p>${f.items.map(it => `<a href="#requisitos" data-item="${it.id}">${esc(it.t)}${FMT_DE[it.id] ? '<em class="pn-ia">IA</em>' : ''}</a>`).join('')}`).join('')}
-      <hr><a href="#ruta">📚 Ruta ISO 45001: marco legal y PHVA</a><a href="#usuario">🎙️ Vista trabajador (Peter por voz)</a><a href="#admin">🗂️ Consola del responsable SST</a>
+      <hr><a href="#ruta">📚 Ruta ISO 45001: marco legal y PHVA</a><a href="#asistente">🤖 Asistente IA: tareas, reportes y consola</a>
       <hr><button data-clip="bien">▶ Bienvenida de Peter</button><button data-clip="epp">▶ Mis elementos de protección</button><button data-clip="imp">▶ ¿Por qué importa la ISO 45001?</button><hr><button data-salir="1">🚪 Salir del sistema</button></nav></div>`;
   }
   const ovHtml = () => `<div class="pn-ov" id="pn-ov" hidden><div class="pn-ov-b"><button class="pn-x" data-close="1" aria-label="Cerrar">×</button><h3 id="pn-ov-t"></h3><div id="pn-ov-c"></div></div></div>`;

@@ -72,7 +72,7 @@ window.Stage = (() => {
         q(`#${k}-sheet`).classList.add('open'); q(`#${k}-sheet`).setAttribute('aria-hidden', 'false'); q(`#${k}-scrim`).hidden = false;
       },
       get open() { return q(`#${k}-sheet`).classList.contains('open'); },
-      closeSheet() { q(`#${k}-sheet`).classList.remove('open'); q(`#${k}-sheet`).setAttribute('aria-hidden', 'true'); q(`#${k}-scrim`).hidden = true; cfg.onClose && cfg.onClose(); },
+      closeSheet() { q(`#${k}-sheet`).classList.remove('open'); q(`#${k}-sheet`).setAttribute('aria-hidden', 'true'); q(`#${k}-scrim`).hidden = true; cfg.onClose && cfg.onClose(); if (document.body.classList.contains('solo')) location.hash = '#asistente'; },
       badges(map) { Object.entries(map).forEach(([id, n]) => { const b = q(`#${k}-bd-${id}`); if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; } }); },
       unbind() { X.V.onDict = null; X.V.onSpeak = null; pending = null; st.fit && removeEventListener('resize', st.fit); }
     };

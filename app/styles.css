@@ -693,3 +693,14 @@ body.v-admin{background:radial-gradient(circle at 50% 30%,#1d56e8,#0a2a8a 60%,#0
 button.pn-tile{cursor:pointer;width:100%;color:inherit}
 .pn-tile{position:relative}
 .pn-tile-n{position:absolute;top:8px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e6261f;color:#fff;font:900 12px/22px Nunito,sans-serif;font-style:normal;text-align:center}
+
+/* 20261218c: sin páginas de Peter ni Norma; sus funciones se abren a pantalla completa desde el Asistente IA */
+body.solo .app>.hd,body.solo .app>.stage,body.solo .app>.cards,body.solo .app>.kbd,body.solo .app>.bar,body.solo .app>.scrim,body.solo .sheet .grab{display:none!important}
+body.solo .app{background:#eef3fb!important}
+body.solo{background:#eef3fb!important}
+body.solo .sheet{position:fixed;inset:0;height:auto;bottom:0;border-radius:0;transform:none!important;box-shadow:none;border-top:0!important;background:#eef3fb;color:#12203d;z-index:20}
+body.solo .sheet-h{background:#0a3fd1;color:#fff;padding:10px 12px;border:0}
+body.solo .sheet-h b{color:#fff;font-family:Nunito,sans-serif;font-weight:900}
+body.solo .sheet-h button{background:#ffffff26;color:#fff}
+body.solo .say{background:#fff;color:#3b4a66}
+body.solo .confirm.show{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex}
