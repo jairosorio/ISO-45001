@@ -465,6 +465,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function onToggle(e) { const d = e.target; if (!d.matches) return; if (d.matches('.pn-fq')) { if (d.open) { openFreq = d.dataset.fq; root.querySelectorAll('.pn-fq[open]').forEach(x => { if (x !== d) x.open = false; }); } else if (openFreq === d.dataset.fq) openFreq = null; return; } if (d.matches('.pn-fase')) { if (d.open) { openFase = d.dataset.fase; root.querySelectorAll('.pn-fase[open]').forEach(x => { if (x !== d) x.open = false; }); } else if (openFase === d.dataset.fase) openFase = null; } if (d.matches('.pn-cap') && d.open) openCap = +d.dataset.cap; if (d.matches('.pn-it') && d.open) openItem = d.dataset.it; }
   return {
     MODS: MODS.map(m => m.id),
+    FMTS: FMTS.map(f => ({ id: f.id, t: f.t, it: f.it })),
     mount(el, id) {
       root = el; mod = MODS.some(m => m.id === id) ? id : null;
       el.innerHTML = mod ? modPage() : hub();
@@ -473,6 +474,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       const fx = sessionStorage.getItem('pn-focus'); sessionStorage.removeItem('pn-focus');
       if (fx && mod) requestAnimationFrame(() => { const n = root.querySelector(fx.startsWith('it-') ? `[data-it="${fx.slice(3)}"]` : `#${fx}`); n && n.scrollIntoView({ block: 'center' }); });
       if (!mod) { hlFmt = null; }
+      const vf = sessionStorage.getItem('pn-ver'); sessionStorage.removeItem('pn-ver');
+      if (vf && mod === 'documentos') { hlFmt = vf; setTimeout(() => { const f = FMTS.find(x => x.id === vf); f && verFmt(f); }, 120); }
     },
     unmount() { if (!root) return; closeOv(); X.hush(); X.V.onDict = null; root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); root.removeEventListener('change', onChange); root.removeEventListener('toggle', onToggle, true); root = null; }
   };

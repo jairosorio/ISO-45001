@@ -104,6 +104,7 @@ window.VIEWS.ruta = (() => {
       <summary><span class="rt-id">${it.id}</span><span class="rt-t"><b>${esc(it.t)}</b><small>ISO ${esc(it.iso)} · Dec. 1072 art. ${esc(it.dec)}</small></span><span class="rt-n">${n}/${tot}</span></summary>
       <ol class="rt-steps">${it.p.map((p, k) => `<li><label><input type="checkbox" data-k="${key(it.id, k)}"${done[key(it.id, k)] ? ' checked' : ''}><span>${esc(p)}</span></label></li>`).join('')}</ol>
       <p class="rt-ev"><b>Evidencia:</b> ${esc(it.ev)}${it.res !== '—' ? ` · <b>Res. 0312:</b> ${esc(it.res)}` : ''}</p>
+      ${(F => F.length ? `<div class="rt-docs"><b>📄 Documentos para estos pasos:</b>${F.map(d => `<a href="#documentos" data-rfmt="${d.id}">${d.id.replace('F', 'F-')} · ${esc(d.t)}</a>`).join('')}</div>` : '')(((window.VIEWS && VIEWS.panel && VIEWS.panel.FMTS) || []).filter(d => d.it === it.id || (({ V2: ['F04'], A2: ['F13', 'F03'], A1: ['F10'], V1: ['F03'] })[it.id] || []).includes(d.id)))}
       <button class="rt-say" data-say="${it.id}">🔊 Escuchar los pasos</button>
     </details>`;
   }
@@ -128,6 +129,8 @@ window.VIEWS.ruta = (() => {
     </div>`;
   }
   function onClick(e) {
+    const r = e.target.closest('[data-rfmt]');
+    if (r) { try { sessionStorage.setItem('pn-ver', r.dataset.rfmt); sessionStorage.setItem('pn-focus', 'fmt-' + r.dataset.rfmt); } catch { } return; }
     const t = e.target.closest('[data-tab]');
     if (t) { root.querySelectorAll('video').forEach(v => v.pause()); tab = t.dataset.tab; open = null; X.hush(); render(); root.querySelector('.rt-b').scrollTop = 0; return; }
     const s = e.target.closest('[data-say]');
