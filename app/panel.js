@@ -298,55 +298,82 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <p class="pn-cal-h">Este mes</p><ul class="pn-cal">${este.map(c => calRow(c, 0)).join('')}</ul>
       <p class="pn-acts" style="margin:10px 0 0"><button data-ov="cal">Ver el año completo</button></p></section>`;
   }
+  /* ---------- Actividades del año por frecuencia ---------- */
+  const LSA = 'sst-actividades-v1';
+  const ACTS = [
+    { f: 'd', id: 'd1', t: 'Charla de 5 minutos al inicio del turno', it: 'H1' },
+    { f: 'd', id: 'd2', t: 'Inspección preoperacional de equipos, herramientas y vehículos', it: 'H4', go: 'href="#usuario" data-pend="1"', gt: 'Mis tareas' },
+    { f: 'd', id: 'd3', t: 'Verificar el uso de los EPP en cada puesto', it: 'H4' },
+    { f: 'd', id: 'd4', t: 'Permisos de trabajo para tareas de alto riesgo (alturas, espacios confinados, en caliente)', it: 'H4' },
+    { f: 'd', id: 'd5', t: 'Revisar los reportes de actos y condiciones inseguras', it: 'H9', go: 'href="#usuario" data-card="rep"', gt: 'Reportes' },
+    { f: 'd', id: 'd6', t: 'Revisar las alertas y vencimientos del sistema', it: 'V1', go: 'href="#admin" data-adm="control"', gt: 'Alertas' },
+    { f: 's', id: 's1', t: 'Inspección de orden y aseo de las áreas', it: 'H4' },
+    { f: 's', id: 's2', t: 'Inspección del estado de los EPP', it: 'H4' },
+    { f: 's', id: 's3', t: 'Seguimiento a las acciones correctivas abiertas', it: 'A1' },
+    { f: 's', id: 's4', t: 'Revisar ausentismo, incapacidades y novedades de salud', it: 'H8' },
+    { f: 's', id: 's5', t: 'Aprobar documentos y cerrar reportes pendientes', it: 'H3', go: 'href="#admin" data-adm="aprobar"', gt: 'Aprobar' },
+    { f: 'm', id: 'm1', t: 'Reunión del COPASST y su acta', it: 'P6' },
+    { f: 'm', id: 'm2', t: 'Inspección de extintores, botiquines y camillas', it: 'H7' },
+    { f: 'm', id: 'm3', t: 'Inspección de instalaciones locativas y eléctricas', it: 'H4' },
+    { f: 'm', id: 'm4', t: 'Medir los indicadores del mes (accidentalidad, ausentismo, cumplimiento)', it: 'V1', go: 'href="#admin" data-adm="indicadores"', gt: 'Indicadores' },
+    { f: 'm', id: 'm5', t: 'Seguimiento al plan de trabajo anual y al cronograma de capacitación', it: 'P9' },
+    { f: 't', id: 't1', t: 'Reunión del Comité de Convivencia Laboral', it: 'P6' },
+    { f: 't', id: 't2', t: 'Seguimiento a contratistas y proveedores', it: 'H6' },
+    { f: 'e', id: 'e1', t: 'Revisar el plan de emergencias y entrenar a la brigada', it: 'H7' },
+    { f: 'e', id: 'e2', t: 'Evaluar el avance del plan de capacitación', it: 'H1' },
+    { f: 'e', id: 'e3', t: 'Revisar las recomendaciones médicas y el seguimiento a casos de salud', it: 'H8' },
+    { f: 'a', id: 'a1', m: 0, t: 'Objetivos, metas y plan de trabajo del año', it: 'P9' },
+    { f: 'a', id: 'a2', m: 0, t: 'Rendición de cuentas en SST', it: 'P5' },
+    { f: 'a', id: 'a3', m: 1, t: 'Programa de capacitación e inducción del año', it: 'H1' },
+    { f: 'a', id: 'a4', m: 2, t: 'Actualizar la matriz de peligros y riesgos', it: 'P7' },
+    { f: 'a', id: 'a5', m: 3, t: 'Exámenes médicos ocupacionales periódicos', it: 'H8' },
+    { f: 'a', id: 'a6', m: 5, t: 'Actualizar la matriz legal y evaluar su cumplimiento', it: 'V2' },
+    { f: 'a', id: 'a7', m: 6, t: 'Informe de avance a la ARL (si el puntaje fue 85% o menos)', it: 'A2' },
+    { f: 'a', id: 'a8', m: 8, t: 'Auditoría interna del SG-SST', it: 'V3' },
+    { f: 'a', id: 'a9', m: 9, t: 'Simulacro de emergencia', it: 'H7' },
+    { f: 'a', id: 'a10', m: 10, t: 'Revisión por la gerencia', it: 'V4' },
+    { f: 'a', id: 'a11', m: 11, t: 'Autoevaluación de estándares mínimos (Res. 0312)', it: 'V5' },
+    { f: 'a', id: 'a12', m: 11, t: 'Plan de mejoramiento para el año siguiente', it: 'A2' }
+  ];
+  const FREQ = [
+    { f: 'd', n: 'Diarias', e: '☀️', c: '#f26b1d' },
+    { f: 's', n: 'Semanales', e: '📆', c: '#e6261f' },
+    { f: 'm', n: 'Mensuales', e: '🗓️', c: '#1a8fd6' },
+    { f: 't', n: 'Trimestrales', e: '🔁', c: '#7a4fd6' },
+    { f: 'e', n: 'Semestrales', e: '🌓', c: '#00a05a' },
+    { f: 'a', n: 'Anuales', e: '📅', c: '#0b2f6b' }
+  ];
+  function periodo(f, d = new Date()) {
+    const y = d.getFullYear(), m = d.getMonth();
+    if (f === 'd') return `${y}-${m + 1}-${d.getDate()}`;
+    if (f === 's') { const t = new Date(Date.UTC(y, m, d.getDate())); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const y1 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return `${t.getUTCFullYear()}-S${Math.ceil(((t - y1) / 864e5 + 1) / 7)}`; }
+    if (f === 'm') return `${y}-${m + 1}`;
+    if (f === 't') return `${y}-T${Math.floor(m / 3) + 1}`;
+    if (f === 'e') return `${y}-E${m < 6 ? 1 : 2}`;
+    return `${y}`;
+  }
+  const PER_TXT = { d: () => 'hoy', s: () => 'esta semana', m: () => 'este mes', t: () => `trimestre ${Math.floor(new Date().getMonth() / 3) + 1}`, e: () => `semestre ${new Date().getMonth() < 6 ? 1 : 2}`, a: () => `año ${new Date().getFullYear()}` };
+  const hecha = (a, A) => A[a.id] === periodo(a.f);
+  let openFreq = 'd';
+  function actRow(a, A, c) {
+    const ok = hecha(a, A), hoyM = new Date().getMonth(), late = a.f === 'a' && !ok && a.m < hoyM, now = a.f === 'a' && a.m === hoyM;
+    return `<li class="${ok ? 'ok' : late ? 'late' : now ? 'now' : ''}"><label><input type="checkbox" data-ak="${a.id}"${ok ? ' checked' : ''}><span><b>${esc(a.t)}</b><small>${a.f === 'a' ? `${MESES[a.m]}${late ? ' · vencida' : now ? ' · este mes' : ''} · ` : ''}ISO ${esc((ITEMS().find(x => x.id === a.it) || {}).iso || '')} · ${a.it}</small></span></label><span class="pn-ac-b">${a.go ? `<a ${a.go}>${a.gt}</a>` : ''}<button data-ov="item:${a.it}" aria-label="Cómo se hace">ℹ️</button></span></li>`;
+  }
   function controlHtml() {
-    const a = avance(), sg = siguientes(), P = pasos();
-    const tile = x => { const tag = x.at.startsWith('href') ? 'a' : 'button'; return `<${tag} ${x.at} class="pn-tile">${x.i}<span>${x.t}</span>${x.n ? `<i class="pn-tile-n">${x.n}</i>` : ''}</${tag}>`; };
-    const LV = [
-      { n: 'Gestión operativa', s: 'Aplica controles en el trabajo diario', cl: 'Cláusulas 8 · 9 · 10', c: '#f26b1d', bg: '#fff4ec', ic: '👷', its: ['H7', 'H9', 'V1', 'V3', 'A1'], T: [
-        { e: '📋', t: 'Tareas e inspecciones', at: 'href="#usuario" data-pend="1"' },
-        { e: '⚠️', t: 'Reportar', at: 'href="#usuario" data-card="rep"' },
-        { e: '🦺', t: 'Mis EPP', at: 'data-clip="epp"' },
-        { e: '🚨', t: 'Emergencias', ids: ['H7'] },
-        { e: '⏱️', t: 'Alertas', at: 'href="#admin" data-adm="control"' },
-        { e: '📊', t: 'Indicadores', at: 'href="#admin" data-adm="indicadores"', cnt: ['V1'] },
-        { e: '🔍', t: 'Auditoría', ids: ['V3'] },
-        { e: '🛠️', t: 'Acciones correctivas', ids: ['A1', 'H9'] }] },
-      { n: 'Gestión táctica', s: 'Convierte la estrategia en procesos y controles', cl: 'Cláusulas 7 · 8', c: '#1a8fd6', bg: '#eef7fd', ic: '⚙️', its: ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H8'], T: [
-        { e: '🎓', t: 'Capacitación', ids: ['H1'] },
-        { e: '📢', t: 'Comunicación', ids: ['H2'] },
-        { e: '📁', t: 'Documentos', ids: ['H3'] },
-        { e: '🧰', t: 'Control operacional', ids: ['H4'] },
-        { e: '🔄', t: 'Gestión del cambio', ids: ['H5'] },
-        { e: '🤝', t: 'Contratistas', ids: ['H6'] },
-        { e: '❤️', t: 'Salud', ids: ['H8'] },
-        { e: '✅', t: 'Aprobar', at: 'href="#admin" data-adm="aprobar"' }] },
-      { n: 'Gestión estratégica', s: 'Define el rumbo, la política y los objetivos', cl: 'Cláusulas 4 · 5 · 6', c: '#0b2f6b', bg: '#eef2fa', ic: '🧭', its: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'V2', 'V4', 'V5', 'A2', 'A3'], T: [
-        { e: '🏢', t: 'Contexto y alcance', ids: ['P1', 'P2'] },
-        { e: '👔', t: 'Liderazgo y política', ids: ['P3', 'P4'] },
-        { e: '👥', t: 'COPASST y roles', ids: ['P5', 'P6'] },
-        { e: '⚠️', t: 'Peligros y requisitos legales', ids: ['P7', 'P8', 'V2'] },
-        { e: '🎯', t: 'Objetivos y plan anual', ids: ['P9'] },
-        { e: '🏛️', t: 'Revisión por la gerencia', ids: ['V4'] },
-        { e: '📝', t: 'Autoevaluación 0312', ids: ['V5'] },
-        { e: '📈', t: 'Plan de mejora', ids: ['A2', 'A3'] }] }
-    ];
-    const pct = ids => { let tot = 0, h = 0; ids.forEach(id => { const it = ITEMS().find(x => x.id === id); if (!it) return; tot += it.p.length; h += it.p.filter((_, j) => P[`${id}.${j}`]).length; }); return tot ? Math.round(h * 100 / tot) : 0; };
-    const lt = (x, L) => {
-      const n = (x.ids || x.cnt || []).reduce((m, id) => m + faltan(id), 0);
-      const at = x.ids ? `data-ov="item:${x.ids.join(',')}" data-tt="${esc(x.t)}"` : x.at, tag = at.startsWith('href') ? 'a' : 'button';
-      return `<${tag} ${at} class="pn-lt"><span class="pn-lt-e">${x.e}</span><span>${esc(x.t)}${x.ids ? `<small>${x.ids.join(' · ')}</small>` : ''}</span>${n ? `<i class="pn-tile-n">${n}</i>` : ''}</${tag}>`;
-    };
-    const arrow = '<div class="pn-lv-arr"><span>⬇ Implementación</span><span class="r">⬆ Resultados y mejora</span></div>';
-    const niveles = LV.map((L, i) => { const p = pct(L.its); return `<section class="pn-lv" style="--c:${L.c};--bg:${L.bg}"><header><span class="pn-lv-ic">${L.ic}</span><div><b>${i + 1} · ${L.n}</b><small>${L.s}</small></div><em>${p}%</em></header><p class="pn-lv-cl">${L.cl}</p><div class="pn-lv-bar"><i style="width:${p}%"></i></div><nav class="pn-lv-g">${L.T.map(x => lt(x, L)).join('')}</nav>${i === 2 ? '<p class="pn-acts" style="margin:0 10px 12px"><a href="#admin" data-adm="construir">✍️ Construir documentos con Norma</a></p>' : ''}</section>`; }).join(arrow);
-    return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-tareas="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · tu copiloto SST</span><span class="pn-hero-k">${a}% avance · ${sg.length} tareas</span><button class="pn-hero-pl" data-say-tareas="1">🔊 Escuchar</button></div>
-      <p class="pn-acts" style="margin:10px 0 0"><button data-ov="tareas">📋 Pasos del sistema (${sg.length})</button></p>
-      <h3 class="pn-sec">Sistema de gestión · de lo diario a lo estratégico</h3>
-      ${niveles}
-      ${calHtml()}
-      <div class="pn-part"><span>👷👷👷</span>La participación de los trabajadores atraviesa los tres niveles.</div>
-      <a class="pn-av" href="#seguimiento"><span>Avance total de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
+    const A = load(LSA, {});
+    const hoyAll = ACTS.filter(a => a.f === 'd'), hoyOk = hoyAll.filter(a => hecha(a, A)).length;
+    const sec = FREQ.map(F => {
+      const L = ACTS.filter(a => a.f === F.f), ok = L.filter(a => hecha(a, A)).length, pc = Math.round(ok * 100 / L.length);
+      const late = F.f === 'a' ? L.filter(a => !hecha(a, A) && a.m < new Date().getMonth()).length : 0;
+      return `<details class="pn-fq" style="--c:${F.c}" data-fq="${F.f}"${openFreq === F.f ? ' open' : ''}><summary><span class="pn-fq-e">${F.e}</span><span class="pn-fq-n">${F.n}<small>${PER_TXT[F.f]()} · ${ok} de ${L.length} hechas${late ? ` · <b style="color:#e6261f">${late} vencidas</b>` : ''}</small></span><span class="pn-fase-p"><i style="--p:${pc}%"></i><em>${pc}%</em></span></summary><ul class="pn-ac">${L.map(a => actRow(a, A, F.c)).join('')}</ul></details>`;
+    }).join('');
+    return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-hoy="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · actividades del sistema</span><span class="pn-hero-k">Hoy: ${hoyOk} de ${hoyAll.length} hechas</span><button class="pn-hero-pl" data-say-hoy="1">🔊 ¿Qué toca hoy?</button></div>
+      <h3 class="pn-sec">🗂️ Actividades del año</h3>
+      <p class="pn-ref" style="margin:-4px 0 10px">Marca cada actividad cuando la hagas. Se reinicia sola cada día, semana, mes, trimestre, semestre o año. Toca ℹ️ para ver cómo se hace.</p>
+      <div class="pn-phva">${sec}</div>
       <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Norma</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }
+
 
   function iaHtml() {
     const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Norma, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
@@ -417,6 +444,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.copy) { const f = FMTS.find(x => x.id === t.dataset.copy), o = fileOf(f); const txt = f.k === 'csv' ? o.body.slice(1) : root.querySelector('.pn-paper')?.innerText || ''; navigator.clipboard.writeText(txt).then(() => toast('Copiado'), () => toast('No se pudo copiar')); return; }
     if (t.dataset.say) { const it = ITEMS().find(i => i.id === t.dataset.say); X.hush(); X.say(`${it.t}. ` + it.p.map((p, k) => `Paso ${k + 1}: ${p}`).join(' ')); return; }
     if (t.dataset.q) return preguntar(t.dataset.q);
+    if (t.dataset.sayHoy) { const A = load(LSA, {}), L = ACTS.filter(a => a.f === 'd' && !hecha(a, A)), an = ACTS.filter(a => a.f === 'a' && !hecha(a, A) && a.m === new Date().getMonth()); X.hush(); X.say(L.length ? `Hoy te faltan ${L.length} actividades. ` + L.map((a, j) => `${j + 1}: ${a.t}.`).join(' ') + (an.length ? ` Y este mes toca: ${an.map(a => a.t).join(', ')}.` : '') : '¡Ya hiciste todas las actividades de hoy!'); return; }
     if (t.dataset.sayTareas) { const sg = siguientes(); X.hush(); X.say(sg.length ? `Tienes ${sg.length} tareas. ` + sg.map(({ it, k }, j) => `Tarea ${j + 1}: ${it.p[k]}`).join(' ') : 'No tienes tareas pendientes.'); return; }
     if (t.dataset.clear) { D.chat = []; save(); return renderMod(); }
   }
@@ -425,13 +453,14 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
   function onChange(e) {
     if (e.target.dataset.e) { if (e.target.dataset.e === 'riesgo' || e.target.dataset.e === 'trabajadores') renderMod(); return; }
+    if (e.target.dataset.ak) { const A = load(LSA, {}), a = ACTS.find(x => x.id === e.target.dataset.ak); if (e.target.checked) A[a.id] = periodo(a.f); else delete A[a.id]; store(LSA, A); openFreq = a.f; return setTimeout(renderMod, 250); }
     const k = e.target.dataset.k; if (!k) return;
     const P = pasos(); if (e.target.checked) P[k] = true; else delete P[k]; store(LSR, P);
     openItem = k.split('.')[0]; const it = ITEMS().find(i => i.id === openItem); openCap = it ? capOf(it) : openCap; renderMod();
     const ov = root.querySelector('#pn-ov'); if (ov && !ov.hidden && ovK === 'tareas') setTimeout(() => { root.querySelector('#pn-ov-c').innerHTML = tareasHtml(); }, 350);
     if (ov && !ov.hidden && ovK && ovK.startsWith('item:')) { const ids = ovK.slice(5).split(','); root.querySelector('#pn-ov-c').innerHTML = ids.length === 1 ? itemOvHtml(ids[0]) : multiOvHtml(ids); }
   }
-  function onToggle(e) { const d = e.target; if (!d.matches) return; if (d.matches('.pn-fase')) { if (d.open) { openFase = d.dataset.fase; root.querySelectorAll('.pn-fase[open]').forEach(x => { if (x !== d) x.open = false; }); } else if (openFase === d.dataset.fase) openFase = null; } if (d.matches('.pn-cap') && d.open) openCap = +d.dataset.cap; if (d.matches('.pn-it') && d.open) openItem = d.dataset.it; }
+  function onToggle(e) { const d = e.target; if (!d.matches) return; if (d.matches('.pn-fq')) { if (d.open) { openFreq = d.dataset.fq; root.querySelectorAll('.pn-fq[open]').forEach(x => { if (x !== d) x.open = false; }); } else if (openFreq === d.dataset.fq) openFreq = null; return; } if (d.matches('.pn-fase')) { if (d.open) { openFase = d.dataset.fase; root.querySelectorAll('.pn-fase[open]').forEach(x => { if (x !== d) x.open = false; }); } else if (openFase === d.dataset.fase) openFase = null; } if (d.matches('.pn-cap') && d.open) openCap = +d.dataset.cap; if (d.matches('.pn-it') && d.open) openItem = d.dataset.it; }
   return {
     MODS: MODS.map(m => m.id),
     mount(el, id) {
