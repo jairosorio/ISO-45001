@@ -1,5 +1,5 @@
 /* admin.js — ARCHIVO 2 · Vista Responsable SST / Gerencia / COPASST (ISO 45001)
-   Línea Nebrija: Norma a pantalla completa en marco de arco, subtítulo, tarjetas Construir · Aprobar · Control · Indicadores.
+   Línea Nebrija: Lina a pantalla completa en marco de arco, subtítulo, tarjetas Construir · Aprobar · Control · Indicadores.
    Construir el SG-SST (P), aprobarlo (cuatro ojos), controlarlo en el día a día (H-V) y mejorar con los reportes (A).
    Regla HITL: la voz y la IA preparan; solo el botón «Firmar» registra aprobaciones y cierres. */
 window.VIEWS = window.VIEWS || {};
@@ -62,7 +62,7 @@ window.VIEWS.admin = (() => {
   }
   function vControl() {
     const a = X.alertas();
-    const wa = a.filter(x => x.d <= 1 && ['tarea', 'accion', 'lectura'].includes(x.tipo)).slice(0, 2).map(x => `Norma SST · Recordatorio\n${x.que}\n${x.d < 0 ? `Atrasada ${-x.d} día(s)` : x.d === 0 ? 'Vence hoy' : 'Vence mañana'} (${X.fFecha(x.f)})\nRef: ${x.ref}\nRegístrala solo en la plataforma. Este canal no aprueba ni cierra nada.`);
+    const wa = a.filter(x => x.d <= 1 && ['tarea', 'accion', 'lectura'].includes(x.tipo)).slice(0, 2).map(x => `Lina SST · Recordatorio\n${x.que}\n${x.d < 0 ? `Atrasada ${-x.d} día(s)` : x.d === 0 ? 'Vence hoy' : 'Vence mañana'} (${X.fFecha(x.f)})\nRef: ${x.ref}\nRegístrala solo en la plataforma. Este canal no aprueba ni cierra nada.`);
     return `<p class="muted small" style="margin-top:0">Agente 4 · cálculo determinista sobre las fechas del libro mayor (sin IA). Crítico: vence hoy o mañana.</p>
       <div class="scroll"><table class="stack"><thead><tr><th>Nivel</th><th>Qué</th><th>Quién</th><th class="num">Fecha</th><th></th></tr></thead><tbody>
       ${a.map(x => `<tr><td><span class="sla ${x.d < 0 ? 'late' : x.d <= 1 ? 'soon' : 'ok'}">${x.nivel}${x.d < 0 ? ` · ${-x.d} d` : ''}</span></td><td>${esc(x.que)}<br><code class="small">${esc(x.ref)}</code></td><td>${esc(corto(x.quien))}</td><td class="num">${esc(X.fFecha(x.f))}</td><td>${x.tipo === 'revision' ? `<button class="chip" data-act="vencer" data-id="${esc(x.ref)}">Abrir revisión</button>` : x.ref.startsWith('REP') ? `<button class="chip" data-rep="${esc(x.ref)}">Ver</button>` : x.tipo === 'meta' || x.tipo === 'aprobacion' ? `<button class="chip" data-el="${esc(x.ref)}">Ver</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5">Sin alertas.</td></tr>'}</tbody></table></div>
@@ -94,7 +94,7 @@ window.VIEWS.admin = (() => {
     return `<label for="a-actor">Firmo como</label><select id="a-actor">${X.GESTION.map(a => `<option${a === actor ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select>
       <p class="small muted">Cuatro ojos: quien envía un documento no puede aprobarlo, y cada documento solo lo aprueba su aprobador (gerencia o COPASST).</p>
       <div class="chk" style="margin-top:12px"><label><input type="checkbox" data-voz ${X.V.on ? 'checked' : ''}> Respuestas habladas</label></div>
-      <div class="box"><h4>Cómo hablar con Norma</h4><ul><li>«¿Cómo va el sistema?»</li><li>«Redacta la política» o «borrador del 6.2»</li><li>«¿Qué hay por aprobar?»</li><li>«Alertas de hoy»</li><li>«Investiga el REP-002»</li><li>«Verificar libro mayor»</li></ul><p class="small muted" style="margin:0">Norma redacta y contrasta. Aprobar y cerrar solo se firma con el botón.</p></div>
+      <div class="box"><h4>Cómo hablar con Lina</h4><ul><li>«¿Cómo va el sistema?»</li><li>«Redacta la política» o «borrador del 6.2»</li><li>«¿Qué hay por aprobar?»</li><li>«Alertas de hoy»</li><li>«Investiga el REP-002»</li><li>«Verificar libro mayor»</li></ul><p class="small muted" style="margin:0">Lina redacta y contrasta. Aprobar y cerrar solo se firma con el botón.</p></div>
       <p class="small muted">${S.mode === 'nube' ? 'Conectado al libro mayor compartido' : 'Modo demo local'} · ${S.ledger.length} eventos. ${esc(X.ORG.nombre)}: datos de ejemplo ficticios.</p>`;
   }
   function renderSheet() {
@@ -268,7 +268,7 @@ window.VIEWS.admin = (() => {
     if (S.ready && !greeted) {
       greeted = true;
       const m = X.indicadores(), ap = porAprobar().filter(puedeAprobar).length + repNuevos().length, late = X.alertas().filter(a => a.d < 0).length;
-      st.quiet(S.items.length ? `Hola, ${corto(actor).split(' ')[0]}. Soy Norma, tu copiloto del sistema de gestión ISO 45001. El sistema va en ${m.pImpl}%. Tienes ${ap} pendiente${ap !== 1 ? 's' : ''} por atender y ${late} alerta${late !== 1 ? 's' : ''} vencida${late !== 1 ? 's' : ''}. Yo redacto y vigilo; tú apruebas y firmas.` : 'Hola, soy Norma. Aún no hay un sistema de gestión cargado.', late ? 'alertar' : 'guiar');
+      st.quiet(S.items.length ? `Hola, ${corto(actor).split(' ')[0]}. Soy Lina, tu copiloto del sistema de gestión ISO 45001. El sistema va en ${m.pImpl}%. Tienes ${ap} pendiente${ap !== 1 ? 's' : ''} por atender y ${late} alerta${late !== 1 ? 's' : ''} vencida${late !== 1 ? 's' : ''}. Yo redacto y vigilo; tú apruebas y firmas.` : 'Hola, soy Lina. Aún no hay un sistema de gestión cargado.', late ? 'alertar' : 'guiar');
       let ab = null; try { ab = sessionStorage.getItem('abrir-admin'); sessionStorage.removeItem('abrir-admin'); } catch { }
       if (ab && S.items.length) openCard(ab, false);
     }
@@ -276,8 +276,8 @@ window.VIEWS.admin = (() => {
   return {
     mount(el) {
       root = el; greeted = false; ctx = null;
-      st = Stage.build(el, { key: 'a', theme: 'lina', name: 'NORMA', role: 'Copiloto SG-SST', logo: LOGO, picture: Stage.picture('teo', 'app/img/asistente.jpg'), voiceConfirm: false, yes: 'Firmar', voice: 'rounded',
-        placeholder: 'Escribe a Norma…', cards: [{ id: 'construir', label: 'Construir', icon: ICON.construir }, { id: 'aprobar', label: 'Aprobar', icon: ICON.aprobar }, { id: 'control', label: 'Control', icon: ICON.control }, { id: 'indicadores', label: 'Indicadores', icon: ICON.indicadores }],
+      st = Stage.build(el, { key: 'a', theme: 'lina', name: 'LINA', role: 'Copiloto SG-SST', logo: LOGO, picture: Stage.picture('teo', 'app/img/asistente.jpg'), voiceConfirm: false, yes: 'Firmar', voice: 'rounded',
+        placeholder: 'Escribe a Lina…', cards: [{ id: 'construir', label: 'Construir', icon: ICON.construir }, { id: 'aprobar', label: 'Aprobar', icon: ICON.aprobar }, { id: 'control', label: 'Control', icon: ICON.control }, { id: 'indicadores', label: 'Indicadores', icon: ICON.indicadores }],
         onText: handle, onMessages: () => { ctx = { kind: 'ledger' }; renderSheet(); }, onSettings: () => { ctx = { kind: 'set' }; renderSheet(); }, onClose: () => { ctx = null; } });
       onStore = () => refreshAll(); X.subs.add(onStore);
       el.addEventListener('click', onClick); el.addEventListener('input', onInput); el.addEventListener('change', onChange);

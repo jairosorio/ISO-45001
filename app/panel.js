@@ -198,7 +198,7 @@ window.VIEWS.panel = (() => {
 
   /* ---------- 6 · Asistente IA ---------- */
   const SUG = ['¿Qué es la ISO 45001?', '¿Cómo elaboro la matriz de peligros?', '¿Qué estándares mínimos me aplican?', '¿Cómo investigo un accidente?', '¿Qué EPP debo usar?', '¿Cómo conformo el COPASST?'];
-  if (X.P && !X.P.asesor) X.P.asesor = (q, ctx) => `Eres Norma, copiloto de seguridad y salud en el trabajo para empresas en Colombia. Ayudas a implementar el SG-SST según ISO 45001:2018, el Decreto 1072 de 2015 y la Resolución 0312 de 2019.
+  if (X.P && !X.P.asesor) X.P.asesor = (q, ctx) => `Eres Lina, copiloto de seguridad y salud en el trabajo para empresas en Colombia. Ayudas a implementar el SG-SST según ISO 45001:2018, el Decreto 1072 de 2015 y la Resolución 0312 de 2019.
 Reglas: lenguaje sencillo y frases cortas; no inventes normas, artículos ni cifras; si no estás seguro, dilo y recomienda confirmar con la ARL. La decisión final la toma la empresa y su responsable SST.
 EMPRESA: ${JSON.stringify(ctx.empresa)}
 PASOS DE REFERENCIA DE LA PLATAFORMA: ${JSON.stringify(ctx.ref)}
@@ -256,7 +256,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   };
   function tareasHtml() {
     const sg = siguientes();
-    return `<p class="pn-acts" style="margin:0 0 12px"><a href="#usuario" data-pend="1">👷 Tareas de los trabajadores (inspecciones, charlas, lecturas)</a></p><h4 style="margin:4px 0 8px">Pasos para implementar el sistema</h4>` + (sg.length ? `<ul class="pn-td">${sg.map(({ it, k }) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"><span><b>${esc(it.p[k])}</b><small>${it.id} · ${esc(it.t)} · paso ${k + 1} de ${it.p.length}</small></span></label></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><button data-say-tareas="1">🔊 Que Norma me las lea</button><a href="#requisitos">Ver todos los pasos</a></p>` : '<p>¡No hay tareas pendientes! El sistema está al día.</p>');
+    return `<p class="pn-acts" style="margin:0 0 12px"><a href="#usuario" data-pend="1">👷 Tareas de los trabajadores (inspecciones, charlas, lecturas)</a></p><h4 style="margin:4px 0 8px">Pasos para implementar el sistema</h4>` + (sg.length ? `<ul class="pn-td">${sg.map(({ it, k }) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"><span><b>${esc(it.p[k])}</b><small>${it.id} · ${esc(it.t)} · paso ${k + 1} de ${it.p.length}</small></span></label></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><button data-say-tareas="1">🔊 Que Lina me las lea</button><a href="#requisitos">Ver todos los pasos</a></p>` : '<p>¡No hay tareas pendientes! El sistema está al día.</p>');
   }
   function itemOvHtml(id) {
     const it = ITEMS().find(x => x.id === id), P = pasos(), f = FMT_DE[id], hechos = it.p.filter((_, j) => P[`${id}.${j}`]).length;
@@ -264,7 +264,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <p style="margin:6px 0 10px"><b>Evidencia:</b> ${esc(it.ev)}</p>
       <p class="pn-cnt"><b>${hechos} de ${it.p.length}</b> pasos cumplidos</p>
       <ol class="pn-steps">${it.p.map((p, k) => `<li><label><input type="checkbox" data-k="${id}.${k}"${P[`${id}.${k}`] ? ' checked' : ''}><span>${esc(p)}</span></label></li>`).join('')}</ol>
-      <p class="pn-acts" style="margin:10px 0 0"><button data-say="${id}">🔊 Que Norma lo lea</button>${f ? `<a href="#documentos" data-fmt="${f}">📄 Formato ${f.replace('F', 'F-')}</a>` : ''}<a href="#requisitos" data-item="${id}">Ver en la ruta</a></p>`;
+      <p class="pn-acts" style="margin:10px 0 0"><button data-say="${id}">🔊 Que Lina lo lea</button>${f ? `<a href="#documentos" data-fmt="${f}">📄 Formato ${f.replace('F', 'F-')}</a>` : ''}<a href="#requisitos" data-item="${id}">Ver en la ruta</a></p>`;
   }
   function multiOvHtml(ids) { return ids.map(id => { const it = ITEMS().find(x => x.id === id); return `<section class="pn-multi"><h3><span class="pn-tile-id" style="background:${it.f.c}">${id}</span>${esc(it.t)}</h3>${itemOvHtml(id)}</section>`; }).join(''); }
   function planHtml() {
@@ -294,7 +294,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const hoy = new Date().getMonth();
     if (full) return MESES.map((n, i) => { const L = CAL.filter(c => c.m === i); return `<h4 class="pn-cal-m${i === hoy ? ' now' : ''}">${n}${i === hoy ? ' · este mes' : ''}</h4>${L.length ? `<ul class="pn-cal">${L.map(c => calRow(c, i < hoy ? -1 : 0)).join('')}</ul>` : '<p class="pn-ref" style="margin:0 0 6px">Sin actividades fijas: sigue con los pendientes.</p>'}`; }).join('') + `<h4 class="pn-cal-m">Todos los meses</h4><ul class="pn-cal">${CAL.filter(c => c.m < 0).map(c => calRow(c, 0)).join('')}</ul>`;
     const este = CAL.filter(c => c.m === hoy || c.m < 0), venc = CAL.filter(c => c.m >= 0 && c.m < hoy && faltan(c.it));
-    return `<section class="pn-box pn-calbox"><h3>📅 Calendario con Norma · ${MESES[hoy]}</h3>
+    return `<section class="pn-box pn-calbox"><h3>📅 Calendario con Lina · ${MESES[hoy]}</h3>
       ${venc.length ? `<p class="pn-cal-h late">Vencido (${venc.length})</p><ul class="pn-cal">${venc.slice(-3).map(c => calRow(c, -1)).join('')}</ul>${venc.length > 3 ? `<p class="pn-ref" style="margin:0 0 6px">y ${venc.length - 3} más en el año completo</p>` : ''}` : ''}
       <p class="pn-cal-h">Este mes</p><ul class="pn-cal">${este.map(c => calRow(c, 0)).join('')}</ul>
       <p class="pn-acts" style="margin:10px 0 0"><button data-ov="cal">Ver el año completo</button></p></section>`;
@@ -366,21 +366,21 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const sec = FREQ.map(F => {
       const L = ACTS.filter(a => a.f === F.f), ok = L.filter(a => hecha(a, A)).length, pc = Math.round(ok * 100 / L.length);
       const late = F.f === 'a' ? L.filter(a => !hecha(a, A) && a.m < new Date().getMonth()).length : 0;
-      return `<details class="pn-fq" style="--c:${F.c}" data-fq="${F.f}"${openFreq === F.f ? ' open' : ''}><summary><span class="pn-fq-e">${F.e}</span><span class="pn-fq-n">${F.n}<small>${PER_TXT[F.f]()} · ${ok} de ${L.length} hechas${late ? ` · <b style="color:#e6261f">${late} vencidas</b>` : ''}</small></span><span class="pn-fase-p"><i style="--p:${pc}%"></i><em>${pc}%</em></span></summary><ul class="pn-ac">${L.map(a => actRow(a, A, F.c)).join('')}</ul><button class="pn-fq-mic" data-say-fq="${F.f}"><span>${ic.mic}</span>Norma, ¿qué actividades ${F.f === 'd' ? 'tengo hoy' : 'son'}?</button></details>`;
+      return `<details class="pn-fq" style="--c:${F.c}" data-fq="${F.f}"${openFreq === F.f ? ' open' : ''}><summary><span class="pn-fq-e">${F.e}</span><span class="pn-fq-n">${F.n}<small>${PER_TXT[F.f]()} · ${ok} de ${L.length} hechas${late ? ` · <b style="color:#e6261f">${late} vencidas</b>` : ''}</small></span><span class="pn-fase-p"><i style="--p:${pc}%"></i><em>${pc}%</em></span></summary><ul class="pn-ac">${L.map(a => actRow(a, A, F.c)).join('')}</ul><button class="pn-fq-mic" data-say-fq="${F.f}"><span>${ic.mic}</span>Lina, ¿qué actividades ${F.f === 'd' ? 'tengo hoy' : 'son'}?</button></details>`;
     }).join('');
-    return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-hoy="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · actividades del sistema</span><span class="pn-hero-k pn-hk2">Hoy: ${hoyOk} de ${hoyAll.length} hechas</span><span class="pn-hero-bt"><span class="pn-hb-row"><a href="#admin" data-adm="indicadores">📊 Indicadores</a><a href="#usuario" data-card="rep">📝 Reporte</a></span><button data-chat="1">💬 Preguntar a Norma</button></span></div>
+    return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-hoy="1" aria-label="Escuchar a Lina"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Lina, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Lina</b> · actividades del sistema</span><span class="pn-hero-k pn-hk2">Hoy: ${hoyOk} de ${hoyAll.length} hechas</span><span class="pn-hero-bt"><span class="pn-hb-row"><a href="#admin" data-adm="indicadores">📊 Indicadores</a><a href="#usuario" data-card="rep">📝 Reporte</a></span><button data-chat="1">💬 Preguntar a Lina</button></span></div>
       <h3 class="pn-sec">🗂️ Actividades del año</h3>
       <p class="pn-ref" style="margin:-4px 0 10px">Marca cada actividad cuando la hagas. Se reinicia sola cada día, semana, mes, trimestre, semestre o año. A la derecha: 📄 el formato que necesitas (o 📋 la evidencia) y 📖 lo que pide la norma.</p>
       <div class="pn-phva">${sec}</div>
-      <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Norma</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
+      <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Lina</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }
 
 
   function iaHtml() {
-    const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Norma, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
+    const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Lina, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
     return controlHtml() + `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/asistente-cara.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go || m.clip ? `<p class="pn-acts">${m.clip ? `<button data-clip="${m.clip}">▶ Ver videoclip</button>` : ''}${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${m.f.replace('F', 'F-')}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
       <div class="pn-sug">${SUG.map(s => /45001\?$/.test(s) ? `<button data-clip="imp">▶ ${esc(s)}</button>` : `<button data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      <form class="pn-ask" id="pn-ask"><input id="pn-q" type="text" placeholder="Escribe tu consulta…" autocomplete="off" aria-label="Pregunta para Norma">${X.V.dict ? `<button type="button" class="pn-mic" id="pn-mic" aria-label="Preguntar por voz">${ic.mic}</button>` : ''}<button class="pn-send" aria-label="Enviar">${ic.send}</button></form>
+      <form class="pn-ask" id="pn-ask"><input id="pn-q" type="text" placeholder="Escribe tu consulta…" autocomplete="off" aria-label="Pregunta para Lina">${X.V.dict ? `<button type="button" class="pn-mic" id="pn-mic" aria-label="Preguntar por voz">${ic.mic}</button>` : ''}<button class="pn-send" aria-label="Enviar">${ic.send}</button></form>
       ${D.chat.length ? '<p class="pn-help"><button class="pn-link" data-clear="1">Borrar conversación</button></p>' : ''}`;
   }
 
