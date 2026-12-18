@@ -265,6 +265,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <ol class="pn-steps">${it.p.map((p, k) => `<li><label><input type="checkbox" data-k="${id}.${k}"${P[`${id}.${k}`] ? ' checked' : ''}><span>${esc(p)}</span></label></li>`).join('')}</ol>
       <p class="pn-acts" style="margin:10px 0 0"><button data-say="${id}">🔊 Que Norma lo lea</button>${f ? `<a href="#documentos" data-fmt="${f}">📄 Formato ${f.replace('F', 'F-')}</a>` : ''}<a href="#requisitos" data-item="${id}">Ver en la ruta</a></p>`;
   }
+  function multiOvHtml(ids) { return ids.map(id => { const it = ITEMS().find(x => x.id === id); return `<section class="pn-multi"><h3><span class="pn-tile-id" style="background:${it.f.c}">${id}</span>${esc(it.t)}</h3>${itemOvHtml(id)}</section>`; }).join(''); }
   function planHtml() {
     return `<ul class="pn-plan">${plan().map(([n, p]) => `<li class="${p >= 100 ? 'ok' : ''}"><span class="pn-ck">${p >= 100 ? '✓' : ''}</span><b>${n}</b><i style="--p:${p}%"></i><em>${p}%</em></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><a href="#seguimiento">Ver seguimiento completo</a></p>`;
   }
@@ -300,32 +301,49 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function controlHtml() {
     const a = avance(), sg = siguientes(), P = pasos();
     const tile = x => { const tag = x.at.startsWith('href') ? 'a' : 'button'; return `<${tag} ${x.at} class="pn-tile">${x.i}<span>${x.t}</span>${x.n ? `<i class="pn-tile-n">${x.n}</i>` : ''}</${tag}>`; };
-    const HOY = [
-      { t: 'Tareas e inspecciones', i: IC2.pet, at: 'href="#usuario" data-pend="1"' },
-      { t: 'Reportar', i: IC2.rep, at: 'href="#usuario" data-card="rep"' },
-      { t: 'Mis EPP', i: IC2.epp, at: 'data-clip="epp"' },
-      { t: 'Consultar a Norma', i: IC2.chat, at: 'data-chat="1"' },
-      { t: 'Alertas', i: IC2.ctl, at: 'href="#admin" data-adm="control"' },
-      { t: 'Aprobar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' },
-      { t: 'Indicadores', i: IC2.ind, at: 'href="#admin" data-adm="indicadores"' },
-      { t: 'Pasos del sistema', i: IC2.tar, at: 'data-ov="tareas"', n: sg.length }
+    const LV = [
+      { n: 'Gestión operativa', s: 'Aplica controles en el trabajo diario', cl: 'Cláusulas 8 · 9 · 10', c: '#f26b1d', bg: '#fff4ec', ic: '👷', its: ['H7', 'H9', 'V1', 'V3', 'A1'], T: [
+        { e: '📋', t: 'Tareas e inspecciones', at: 'href="#usuario" data-pend="1"' },
+        { e: '⚠️', t: 'Reportar', at: 'href="#usuario" data-card="rep"' },
+        { e: '🦺', t: 'Mis EPP', at: 'data-clip="epp"' },
+        { e: '🚨', t: 'Emergencias', ids: ['H7'] },
+        { e: '⏱️', t: 'Alertas', at: 'href="#admin" data-adm="control"' },
+        { e: '📊', t: 'Indicadores', at: 'href="#admin" data-adm="indicadores"', cnt: ['V1'] },
+        { e: '🔍', t: 'Auditoría', ids: ['V3'] },
+        { e: '🛠️', t: 'Acciones correctivas', ids: ['A1', 'H9'] }] },
+      { n: 'Gestión táctica', s: 'Convierte la estrategia en procesos y controles', cl: 'Cláusulas 7 · 8', c: '#1a8fd6', bg: '#eef7fd', ic: '⚙️', its: ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H8'], T: [
+        { e: '🎓', t: 'Capacitación', ids: ['H1'] },
+        { e: '📢', t: 'Comunicación', ids: ['H2'] },
+        { e: '📁', t: 'Documentos', ids: ['H3'] },
+        { e: '🧰', t: 'Control operacional', ids: ['H4'] },
+        { e: '🔄', t: 'Gestión del cambio', ids: ['H5'] },
+        { e: '🤝', t: 'Contratistas', ids: ['H6'] },
+        { e: '❤️', t: 'Salud', ids: ['H8'] },
+        { e: '✅', t: 'Aprobar', at: 'href="#admin" data-adm="aprobar"' }] },
+      { n: 'Gestión estratégica', s: 'Define el rumbo, la política y los objetivos', cl: 'Cláusulas 4 · 5 · 6', c: '#0b2f6b', bg: '#eef2fa', ic: '🧭', its: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'V2', 'V4', 'V5', 'A2', 'A3'], T: [
+        { e: '🏢', t: 'Contexto y alcance', ids: ['P1', 'P2'] },
+        { e: '👔', t: 'Liderazgo y política', ids: ['P3', 'P4'] },
+        { e: '👥', t: 'COPASST y roles', ids: ['P5', 'P6'] },
+        { e: '⚠️', t: 'Peligros y requisitos legales', ids: ['P7', 'P8', 'V2'] },
+        { e: '🎯', t: 'Objetivos y plan anual', ids: ['P9'] },
+        { e: '🏛️', t: 'Revisión por la gerencia', ids: ['V4'] },
+        { e: '📝', t: 'Autoevaluación 0312', ids: ['V5'] },
+        { e: '📈', t: 'Plan de mejora', ids: ['A2', 'A3'] }] }
     ];
-    const DESC = { P: 'Preparar el sistema', H: 'Ponerlo en marcha', V: 'Medir y revisar', A: 'Corregir y mejorar' };
-    const faseHtml = f => {
-      const tot = f.items.reduce((n, it) => n + it.p.length, 0), hech = f.items.reduce((n, it) => n + it.p.filter((_, j) => P[`${it.id}.${j}`]).length, 0), pc = tot ? Math.round(hech * 100 / tot) : 0;
-      return `<details class="pn-fase" style="--c:${f.c}"${openFase === f.k ? ' open' : ''} data-fase="${f.k}"><summary><b class="pn-fase-l">${f.k}</b><span class="pn-fase-n">${f.n}<small>${DESC[f.k] || ''} · ${f.items.length} actividades</small></span><span class="pn-fase-p"><i style="--p:${pc}%"></i><em>${pc}%</em></span></summary>
-        <ul class="pn-acts-l">${f.items.map(it => { const n = it.p.filter((_, j) => !P[`${it.id}.${j}`]).length; return `<li><button data-ov="item:${it.id}" class="${n ? '' : 'ok'}"><span class="pn-tile-id" style="background:${f.c}">${it.id}</span><span class="pn-al-t">${esc(it.t)}<small>ISO ${esc(it.iso)}</small></span>${n ? `<i class="pn-tile-n">${n}</i>` : '<i class="pn-al-ok">✓</i>'}</button></li>`; }).join('')}</ul>
-        ${f.k === 'P' ? '<p class="pn-acts" style="margin:0 10px 12px"><a href="#admin" data-adm="construir">✍️ Construir documentos con Norma</a></p>' : ''}</details>`;
+    const pct = ids => { let tot = 0, h = 0; ids.forEach(id => { const it = ITEMS().find(x => x.id === id); if (!it) return; tot += it.p.length; h += it.p.filter((_, j) => P[`${id}.${j}`]).length; }); return tot ? Math.round(h * 100 / tot) : 0; };
+    const lt = (x, L) => {
+      const n = (x.ids || x.cnt || []).reduce((m, id) => m + faltan(id), 0);
+      const at = x.ids ? `data-ov="item:${x.ids.join(',')}" data-tt="${esc(x.t)}"` : x.at, tag = at.startsWith('href') ? 'a' : 'button';
+      return `<${tag} ${at} class="pn-lt"><span class="pn-lt-e">${x.e}</span><span>${esc(x.t)}${x.ids ? `<small>${x.ids.join(' · ')}</small>` : ''}</span>${n ? `<i class="pn-tile-n">${n}</i>` : ''}</${tag}>`;
     };
-    const F = k => faseHtml(R().FASES.find(f => f.k === k));
+    const arrow = '<div class="pn-lv-arr"><span>⬇ Implementación</span><span class="r">⬆ Resultados y mejora</span></div>';
+    const niveles = LV.map((L, i) => { const p = pct(L.its); return `<section class="pn-lv" style="--c:${L.c};--bg:${L.bg}"><header><span class="pn-lv-ic">${L.ic}</span><div><b>${i + 1} · ${L.n}</b><small>${L.s}</small></div><em>${p}%</em></header><p class="pn-lv-cl">${L.cl}</p><div class="pn-lv-bar"><i style="width:${p}%"></i></div><nav class="pn-lv-g">${L.T.map(x => lt(x, L)).join('')}</nav>${i === 2 ? '<p class="pn-acts" style="margin:0 10px 12px"><a href="#admin" data-adm="construir">✍️ Construir documentos con Norma</a></p>' : ''}</section>`; }).join(arrow);
     return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-tareas="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · tu copiloto SST</span><span class="pn-hero-k">${a}% avance · ${sg.length} tareas</span><button class="pn-hero-pl" data-say-tareas="1">🔊 Escuchar</button></div>
-      <h3 class="pn-sec">☀️ Lo de hoy</h3>
-      <nav class="pn-grid pn-hoy">${HOY.map(tile).join('')}</nav>
-      <h3 class="pn-sec">🔧 Hacer, revisar y mejorar</h3>
-      <div class="pn-phva">${['H', 'V', 'A'].map(F).join('')}</div>
+      <p class="pn-acts" style="margin:10px 0 0"><button data-ov="tareas">📋 Pasos del sistema (${sg.length})</button></p>
+      <h3 class="pn-sec">Sistema de gestión · de lo diario a lo estratégico</h3>
+      ${niveles}
       ${calHtml()}
-      <h3 class="pn-sec">🗂️ Planeación del sistema</h3>
-      <div class="pn-phva">${F('P')}</div>
+      <div class="pn-part"><span>👷👷👷</span>La participación de los trabajadores atraviesa los tres niveles.</div>
       <a class="pn-av" href="#seguimiento"><span>Avance total de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
       <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Norma</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }
@@ -383,7 +401,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.pend) { try { sessionStorage.setItem('abrir-pendientes', '1'); } catch { } }
     if (t.dataset.adm) { try { sessionStorage.setItem('abrir-admin', t.dataset.adm); } catch { } }
     if (t.dataset.card) { try { sessionStorage.setItem('abrir-card', t.dataset.card); } catch { } }
-    if (t.dataset.ov && t.dataset.ov.startsWith('item:')) { ovK = t.dataset.ov; const it = ITEMS().find(x => x.id === ovK.slice(5)); return sheet(`${it.id} · ${it.t}`, itemOvHtml(it.id)); }
+    if (t.dataset.ov && t.dataset.ov.startsWith('item:')) { ovK = t.dataset.ov; const ids = ovK.slice(5).split(','); if (ids.length === 1) { const it = ITEMS().find(x => x.id === ids[0]); return sheet(`${it.id} · ${it.t}`, itemOvHtml(it.id)); } return sheet(t.dataset.tt || ids.join(' · '), multiOvHtml(ids)); }
     if (t.dataset.ov === 'cal') { ovK = 'cal'; return sheet('📅 Calendario del año', calHtml(true)); }
     if (t.dataset.ov) { ovK = t.dataset.ov; return ovK === 'tareas' ? sheet('📋 Pendientes', tareasHtml()) : sheet('📈 Seguimiento de procesos', planHtml()); }
     if (t.dataset.chat) { const q = root.querySelector('#pn-q'); root.querySelector('#pn-sec-chat')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); q && setTimeout(() => q.focus({ preventScroll: true }), 400); return; }
@@ -411,7 +429,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const P = pasos(); if (e.target.checked) P[k] = true; else delete P[k]; store(LSR, P);
     openItem = k.split('.')[0]; const it = ITEMS().find(i => i.id === openItem); openCap = it ? capOf(it) : openCap; renderMod();
     const ov = root.querySelector('#pn-ov'); if (ov && !ov.hidden && ovK === 'tareas') setTimeout(() => { root.querySelector('#pn-ov-c').innerHTML = tareasHtml(); }, 350);
-    if (ov && !ov.hidden && ovK && ovK.startsWith('item:')) root.querySelector('#pn-ov-c').innerHTML = itemOvHtml(ovK.slice(5));
+    if (ov && !ov.hidden && ovK && ovK.startsWith('item:')) { const ids = ovK.slice(5).split(','); root.querySelector('#pn-ov-c').innerHTML = ids.length === 1 ? itemOvHtml(ids[0]) : multiOvHtml(ids); }
   }
   function onToggle(e) { const d = e.target; if (!d.matches) return; if (d.matches('.pn-fase')) { if (d.open) { openFase = d.dataset.fase; root.querySelectorAll('.pn-fase[open]').forEach(x => { if (x !== d) x.open = false; }); } else if (openFase === d.dataset.fase) openFase = null; } if (d.matches('.pn-cap') && d.open) openCap = +d.dataset.cap; if (d.matches('.pn-it') && d.open) openItem = d.dataset.it; }
   return {
