@@ -257,6 +257,14 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const sg = siguientes();
     return `<p class="pn-acts" style="margin:0 0 12px"><a href="#usuario" data-pend="1">👷 Tareas de los trabajadores (inspecciones, charlas, lecturas)</a></p><h4 style="margin:4px 0 8px">Pasos para implementar el sistema</h4>` + (sg.length ? `<ul class="pn-td">${sg.map(({ it, k }) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"><span><b>${esc(it.p[k])}</b><small>${it.id} · ${esc(it.t)} · paso ${k + 1} de ${it.p.length}</small></span></label></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><button data-say-tareas="1">🔊 Que Norma me las lea</button><a href="#requisitos">Ver todos los pasos</a></p>` : '<p>¡No hay tareas pendientes! El sistema está al día.</p>');
   }
+  function itemOvHtml(id) {
+    const it = ITEMS().find(x => x.id === id), P = pasos(), f = FMT_DE[id], hechos = it.p.filter((_, j) => P[`${id}.${j}`]).length;
+    return `<p class="pn-ref">ISO 45001 · ${esc(it.iso)} · Decreto 1072 art. ${esc(it.dec)}</p>
+      <p style="margin:6px 0 10px"><b>Evidencia:</b> ${esc(it.ev)}</p>
+      <p class="pn-cnt"><b>${hechos} de ${it.p.length}</b> pasos cumplidos</p>
+      <ol class="pn-steps">${it.p.map((p, k) => `<li><label><input type="checkbox" data-k="${id}.${k}"${P[`${id}.${k}`] ? ' checked' : ''}><span>${esc(p)}</span></label></li>`).join('')}</ol>
+      <p class="pn-acts" style="margin:10px 0 0"><button data-say="${id}">🔊 Que Norma lo lea</button>${f ? `<a href="#documentos" data-fmt="${f}">📄 Formato ${f.replace('F', 'F-')}</a>` : ''}<a href="#requisitos" data-item="${id}">Ver en la ruta</a></p>`;
+  }
   function planHtml() {
     return `<ul class="pn-plan">${plan().map(([n, p]) => `<li class="${p >= 100 ? 'ok' : ''}"><span class="pn-ck">${p >= 100 ? '✓' : ''}</span><b>${n}</b><i style="--p:${p}%"></i><em>${p}%</em></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><a href="#seguimiento">Ver seguimiento completo</a></p>`;
   }
@@ -276,7 +284,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
         { t: 'Control y alertas', i: IC2.ctl, at: 'href="#admin" data-adm="control"' },
         { t: 'Indicadores', i: IC2.ind, at: 'href="#admin" data-adm="indicadores"' }] },
       { k: 'A', n: 'Actuar', c: '#00a05a', d: 'Decidir y mejorar', T: [
-        { t: 'Aprobar y cerrar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' }] }
+        { t: 'Aprobar y cerrar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' },
+        ...['A1', 'A2', 'A3'].map(id => { const it = ITEMS().find(x => x.id === id); const P = pasos(); const f = it ? it.p.filter((_, j) => !P[`${id}.${j}`]).length : 0; return { t: it ? it.t : id, i: `<span class="pn-tile-id">${id}</span>`, at: `data-ov="item:${id}"`, n: f }; })] }
     ];
     return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-tareas="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · tu copiloto SST</span><span class="pn-hero-k">${a}% avance · ${sg.length} tareas</span><button class="pn-hero-pl" data-say-tareas="1">🔊 Escuchar</button></div>
       <div class="pn-phva">${G.map(g => `<section class="pn-fase" style="--c:${g.c}"><h4><b>${g.k}</b>${g.n}<small>${g.d}</small></h4><nav class="pn-grid pn-g${g.T.length}">${g.T.map(tile).join('')}</nav></section>`).join('')}</div>
@@ -336,6 +345,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.pend) { try { sessionStorage.setItem('abrir-pendientes', '1'); } catch { } }
     if (t.dataset.adm) { try { sessionStorage.setItem('abrir-admin', t.dataset.adm); } catch { } }
     if (t.dataset.card) { try { sessionStorage.setItem('abrir-card', t.dataset.card); } catch { } }
+    if (t.dataset.ov && t.dataset.ov.startsWith('item:')) { ovK = t.dataset.ov; const it = ITEMS().find(x => x.id === ovK.slice(5)); return sheet(`${it.id} · ${it.t}`, itemOvHtml(it.id)); }
     if (t.dataset.ov) { ovK = t.dataset.ov; return ovK === 'tareas' ? sheet('📋 Pendientes', tareasHtml()) : sheet('📈 Seguimiento de procesos', planHtml()); }
     if (t.dataset.chat) { const q = root.querySelector('#pn-q'); root.querySelector('#pn-sec-chat')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); q && setTimeout(() => q.focus({ preventScroll: true }), 400); return; }
     if (t.dataset.menu) { root.querySelector('#pn-drw').hidden = false; return; }
@@ -362,6 +372,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const P = pasos(); if (e.target.checked) P[k] = true; else delete P[k]; store(LSR, P);
     openItem = k.split('.')[0]; const it = ITEMS().find(i => i.id === openItem); openCap = it ? capOf(it) : openCap; renderMod();
     const ov = root.querySelector('#pn-ov'); if (ov && !ov.hidden && ovK === 'tareas') setTimeout(() => { root.querySelector('#pn-ov-c').innerHTML = tareasHtml(); }, 350);
+    if (ov && !ov.hidden && ovK && ovK.startsWith('item:')) root.querySelector('#pn-ov-c').innerHTML = itemOvHtml(ovK.slice(5));
   }
   function onToggle(e) { const d = e.target; if (!d.matches) return; if (d.matches('.pn-cap') && d.open) openCap = +d.dataset.cap; if (d.matches('.pn-it') && d.open) openItem = d.dataset.it; }
   return {

@@ -727,3 +727,14 @@ body.solo .confirm.show{position:fixed;left:0;right:0;bottom:0;z-index:30;displa
 .pn-fase .pn-g1 .pn-tile{flex-direction:row;min-height:64px;gap:12px}
 .pn-fase .pn-tile{min-height:92px;background:#f7f9fe}
 @media(min-width:900px){.pn-fase .pn-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 20261218g: actividades A1-A3 en Actuar */
+.pn-fase .pn-g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pn-tile-id{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#00a05a;color:#fff;font:900 18px Nunito,sans-serif}
+.pn-fase .pn-g4 .pn-tile span:not(.pn-tile-id){font-size:13px}
+.pn-ref{margin:0;color:#51607c;font:700 13px Nunito,sans-serif}
+.pn-cnt{margin:0 0 8px;color:#0a2a8a}
+.pn-steps{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.pn-steps label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#f3f6fc;font:700 14.5px/1.35 Nunito,sans-serif}
+.pn-steps input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#00a05a}
+.pn-steps input:checked+span{text-decoration:line-through;color:#6b7891}
