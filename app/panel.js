@@ -268,30 +268,65 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function planHtml() {
     return `<ul class="pn-plan">${plan().map(([n, p]) => `<li class="${p >= 100 ? 'ok' : ''}"><span class="pn-ck">${p >= 100 ? '✓' : ''}</span><b>${n}</b><i style="--p:${p}%"></i><em>${p}%</em></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><a href="#seguimiento">Ver seguimiento completo</a></p>`;
   }
+  const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  /* Calendario sugerido del año (meses de 0 a 11; m: -1 = todos los meses) */
+  const CAL = [
+    { m: -1, it: 'P6', t: 'Reunión mensual del COPASST' },
+    { m: -1, it: 'V1', t: 'Medir los indicadores del mes' },
+    { m: 0, it: 'P9', t: 'Aprobar objetivos y plan de trabajo anual' },
+    { m: 0, it: 'P5', t: 'Rendición de cuentas en SST' },
+    { m: 1, it: 'H1', t: 'Arrancar el programa de capacitación' },
+    { m: 2, it: 'P7', t: 'Actualizar la matriz de peligros' },
+    { m: 3, it: 'H8', t: 'Exámenes médicos periódicos' },
+    { m: 5, it: 'V2', t: 'Evaluar el cumplimiento legal' },
+    { m: 6, it: 'A2', t: 'Informe de avance a la ARL (si el puntaje fue 85% o menos)' },
+    { m: 8, it: 'V3', t: 'Auditoría interna' },
+    { m: 9, it: 'H7', t: 'Simulacro de emergencia' },
+    { m: 10, it: 'V4', t: 'Revisión por la gerencia' },
+    { m: 11, it: 'V5', t: 'Autoevaluación de estándares mínimos' },
+    { m: 11, it: 'A2', t: 'Plan de mejoramiento del año siguiente' }
+  ];
+  const faltan = id => { const it = ITEMS().find(x => x.id === id), P = pasos(); return it ? it.p.filter((_, j) => !P[`${id}.${j}`]).length : 0; };
+  function calRow(c, mes) { const ok = !faltan(c.it); return `<li class="${ok ? 'ok' : mes < 0 ? 'late' : ''}"><button data-ov="item:${c.it}"><span class="pn-cal-st">${ok ? '✓' : mes < 0 ? '!' : ''}</span><span><b>${esc(c.t)}</b><small>${c.it} · ${mes < 0 ? 'venció en ' + MESES[c.m] : c.m < 0 ? 'cada mes' : MESES[c.m]}</small></span></button></li>`; }
+  function calHtml(full) {
+    const hoy = new Date().getMonth();
+    if (full) return MESES.map((n, i) => { const L = CAL.filter(c => c.m === i); return `<h4 class="pn-cal-m${i === hoy ? ' now' : ''}">${n}${i === hoy ? ' · este mes' : ''}</h4>${L.length ? `<ul class="pn-cal">${L.map(c => calRow(c, i < hoy ? -1 : 0)).join('')}</ul>` : '<p class="pn-ref" style="margin:0 0 6px">Sin actividades fijas: sigue con los pendientes.</p>'}`; }).join('') + `<h4 class="pn-cal-m">Todos los meses</h4><ul class="pn-cal">${CAL.filter(c => c.m < 0).map(c => calRow(c, 0)).join('')}</ul>`;
+    const este = CAL.filter(c => c.m === hoy || c.m < 0), venc = CAL.filter(c => c.m >= 0 && c.m < hoy && faltan(c.it));
+    return `<section class="pn-box pn-calbox"><h3>📅 Calendario con Norma · ${MESES[hoy]}</h3>
+      ${venc.length ? `<p class="pn-cal-h late">Vencido (${venc.length})</p><ul class="pn-cal">${venc.slice(-3).map(c => calRow(c, -1)).join('')}</ul>${venc.length > 3 ? `<p class="pn-ref" style="margin:0 0 6px">y ${venc.length - 3} más en el año completo</p>` : ''}` : ''}
+      <p class="pn-cal-h">Este mes</p><ul class="pn-cal">${este.map(c => calRow(c, 0)).join('')}</ul>
+      <p class="pn-acts" style="margin:10px 0 0"><button data-ov="cal">Ver el año completo</button></p></section>`;
+  }
   function controlHtml() {
-    const a = avance(), sg = siguientes();
+    const a = avance(), sg = siguientes(), P = pasos();
     const tile = x => { const tag = x.at.startsWith('href') ? 'a' : 'button'; return `<${tag} ${x.at} class="pn-tile">${x.i}<span>${x.t}</span>${x.n ? `<i class="pn-tile-n">${x.n}</i>` : ''}</${tag}>`; };
-    const G = [
-      { k: 'P', n: 'Planear', c: '#0a5cff', d: 'Preparar el sistema', T: [
-        { t: 'Construir documentos', i: IC2.cons, at: 'href="#admin" data-adm="construir"' },
-        { t: 'Ruta ISO 45001', i: ic.req, at: 'href="#ruta"' },
-        { t: 'Consultar a Norma', i: IC2.chat, at: 'data-chat="1"' }] },
-      { k: 'H', n: 'Hacer', c: '#e6261f', d: 'Trabajo del día a día', T: [
-        { t: 'Pendientes', i: IC2.tar, at: 'data-ov="tareas"', n: sg.length },
-        { t: 'Reportes', i: IC2.rep, at: 'href="#usuario" data-card="rep"' },
-        { t: 'Mis EPP', i: IC2.epp, at: 'data-clip="epp"' }] },
-      { k: 'V', n: 'Verificar', c: '#ffb400', d: 'Medir y vigilar', T: [
-        { t: 'Control y alertas', i: IC2.ctl, at: 'href="#admin" data-adm="control"' },
-        { t: 'Indicadores', i: IC2.ind, at: 'href="#admin" data-adm="indicadores"' }] },
-      { k: 'A', n: 'Actuar', c: '#00a05a', d: 'Decidir y mejorar', T: [
-        { t: 'Aprobar y cerrar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' },
-        ...['A1', 'A2', 'A3'].map(id => { const it = ITEMS().find(x => x.id === id); const P = pasos(); const f = it ? it.p.filter((_, j) => !P[`${id}.${j}`]).length : 0; return { t: it ? it.t : id, i: `<span class="pn-tile-id">${id}</span>`, at: `data-ov="item:${id}"`, n: f }; })] }
+    const HOY = [
+      { t: 'Pendientes', i: IC2.tar, at: 'data-ov="tareas"', n: sg.length },
+      { t: 'Reportes', i: IC2.rep, at: 'href="#usuario" data-card="rep"' },
+      { t: 'Aprobar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' },
+      { t: 'Alertas', i: IC2.ctl, at: 'href="#admin" data-adm="control"' },
+      { t: 'Construir', i: IC2.cons, at: 'href="#admin" data-adm="construir"' },
+      { t: 'Indicadores', i: IC2.ind, at: 'href="#admin" data-adm="indicadores"' },
+      { t: 'Mis EPP', i: IC2.epp, at: 'data-clip="epp"' },
+      { t: 'Consultar a Norma', i: IC2.chat, at: 'data-chat="1"' }
     ];
+    const DESC = { P: 'Preparar el sistema', H: 'Ponerlo en marcha', V: 'Medir y revisar', A: 'Corregir y mejorar' };
+    const fases = R().FASES.map(f => {
+      const tot = f.items.reduce((n, it) => n + it.p.length, 0), hech = f.items.reduce((n, it) => n + it.p.filter((_, j) => P[`${it.id}.${j}`]).length, 0), pc = tot ? Math.round(hech * 100 / tot) : 0;
+      return `<details class="pn-fase" style="--c:${f.c}"${openFase === f.k ? ' open' : ''} data-fase="${f.k}"><summary><b class="pn-fase-l">${f.k}</b><span class="pn-fase-n">${f.n}<small>${DESC[f.k] || ''} · ${f.items.length} actividades</small></span><span class="pn-fase-p"><i style="--p:${pc}%"></i><em>${pc}%</em></span></summary>
+        <ul class="pn-acts-l">${f.items.map(it => { const n = it.p.filter((_, j) => !P[`${it.id}.${j}`]).length; return `<li><button data-ov="item:${it.id}" class="${n ? '' : 'ok'}"><span class="pn-tile-id" style="background:${f.c}">${it.id}</span><span class="pn-al-t">${esc(it.t)}<small>ISO ${esc(it.iso)}</small></span>${n ? `<i class="pn-tile-n">${n}</i>` : '<i class="pn-al-ok">✓</i>'}</button></li>`; }).join('')}</ul>
+        ${f.k === 'A' ? '' : ''}</details>`;
+    }).join('');
     return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-tareas="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · tu copiloto SST</span><span class="pn-hero-k">${a}% avance · ${sg.length} tareas</span><button class="pn-hero-pl" data-say-tareas="1">🔊 Escuchar</button></div>
-      <div class="pn-phva">${G.map(g => `<section class="pn-fase" style="--c:${g.c}"><h4><b>${g.k}</b>${g.n}<small>${g.d}</small></h4><nav class="pn-grid pn-g${g.T.length}">${g.T.map(tile).join('')}</nav></section>`).join('')}</div>
-      <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
+      <h3 class="pn-sec">☀️ Día a día</h3>
+      <nav class="pn-grid pn-hoy">${HOY.map(tile).join('')}</nav>
+      <h3 class="pn-sec">🔄 Ruta PHVA de la empresa</h3>
+      <div class="pn-phva">${fases}</div>
+      ${calHtml()}
+      <a class="pn-av" href="#seguimiento"><span>Avance total de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
       <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Norma</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }
+
   function iaHtml() {
     const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Norma, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
     return controlHtml() + `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/asistente-cara.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go ? `<p class="pn-acts">${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${m.f.replace('F', 'F-')}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
@@ -301,7 +336,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
 
   /* ---------- armado ---------- */
-  let root = null, mod = null, ovK = null;
+  let root = null, mod = null, ovK = null, openFase = null;
   const MODHTML = { empresa: empresaHtml, diagnostico: diagHtml, requisitos: reqHtml, documentos: docsHtml, seguimiento: segHtml, asistente: iaHtml };
   function hub() {
     const a = avance(), al = pendientes().length;
@@ -346,6 +381,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.adm) { try { sessionStorage.setItem('abrir-admin', t.dataset.adm); } catch { } }
     if (t.dataset.card) { try { sessionStorage.setItem('abrir-card', t.dataset.card); } catch { } }
     if (t.dataset.ov && t.dataset.ov.startsWith('item:')) { ovK = t.dataset.ov; const it = ITEMS().find(x => x.id === ovK.slice(5)); return sheet(`${it.id} · ${it.t}`, itemOvHtml(it.id)); }
+    if (t.dataset.ov === 'cal') { ovK = 'cal'; return sheet('📅 Calendario del año', calHtml(true)); }
     if (t.dataset.ov) { ovK = t.dataset.ov; return ovK === 'tareas' ? sheet('📋 Pendientes', tareasHtml()) : sheet('📈 Seguimiento de procesos', planHtml()); }
     if (t.dataset.chat) { const q = root.querySelector('#pn-q'); root.querySelector('#pn-sec-chat')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); q && setTimeout(() => q.focus({ preventScroll: true }), 400); return; }
     if (t.dataset.menu) { root.querySelector('#pn-drw').hidden = false; return; }
@@ -374,7 +410,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const ov = root.querySelector('#pn-ov'); if (ov && !ov.hidden && ovK === 'tareas') setTimeout(() => { root.querySelector('#pn-ov-c').innerHTML = tareasHtml(); }, 350);
     if (ov && !ov.hidden && ovK && ovK.startsWith('item:')) root.querySelector('#pn-ov-c').innerHTML = itemOvHtml(ovK.slice(5));
   }
-  function onToggle(e) { const d = e.target; if (!d.matches) return; if (d.matches('.pn-cap') && d.open) openCap = +d.dataset.cap; if (d.matches('.pn-it') && d.open) openItem = d.dataset.it; }
+  function onToggle(e) { const d = e.target; if (!d.matches) return; if (d.matches('.pn-fase')) { if (d.open) { openFase = d.dataset.fase; root.querySelectorAll('.pn-fase[open]').forEach(x => { if (x !== d) x.open = false; }); } else if (openFase === d.dataset.fase) openFase = null; } if (d.matches('.pn-cap') && d.open) openCap = +d.dataset.cap; if (d.matches('.pn-it') && d.open) openItem = d.dataset.it; }
   return {
     MODS: MODS.map(m => m.id),
     mount(el, id) {
