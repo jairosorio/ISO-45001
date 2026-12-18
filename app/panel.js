@@ -301,28 +301,31 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const a = avance(), sg = siguientes(), P = pasos();
     const tile = x => { const tag = x.at.startsWith('href') ? 'a' : 'button'; return `<${tag} ${x.at} class="pn-tile">${x.i}<span>${x.t}</span>${x.n ? `<i class="pn-tile-n">${x.n}</i>` : ''}</${tag}>`; };
     const HOY = [
-      { t: 'Pendientes', i: IC2.tar, at: 'data-ov="tareas"', n: sg.length },
-      { t: 'Reportes', i: IC2.rep, at: 'href="#usuario" data-card="rep"' },
-      { t: 'Aprobar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' },
-      { t: 'Alertas', i: IC2.ctl, at: 'href="#admin" data-adm="control"' },
-      { t: 'Construir', i: IC2.cons, at: 'href="#admin" data-adm="construir"' },
-      { t: 'Indicadores', i: IC2.ind, at: 'href="#admin" data-adm="indicadores"' },
+      { t: 'Tareas e inspecciones', i: IC2.pet, at: 'href="#usuario" data-pend="1"' },
+      { t: 'Reportar', i: IC2.rep, at: 'href="#usuario" data-card="rep"' },
       { t: 'Mis EPP', i: IC2.epp, at: 'data-clip="epp"' },
-      { t: 'Consultar a Norma', i: IC2.chat, at: 'data-chat="1"' }
+      { t: 'Consultar a Norma', i: IC2.chat, at: 'data-chat="1"' },
+      { t: 'Alertas', i: IC2.ctl, at: 'href="#admin" data-adm="control"' },
+      { t: 'Aprobar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' },
+      { t: 'Indicadores', i: IC2.ind, at: 'href="#admin" data-adm="indicadores"' },
+      { t: 'Pasos del sistema', i: IC2.tar, at: 'data-ov="tareas"', n: sg.length }
     ];
     const DESC = { P: 'Preparar el sistema', H: 'Ponerlo en marcha', V: 'Medir y revisar', A: 'Corregir y mejorar' };
-    const fases = R().FASES.map(f => {
+    const faseHtml = f => {
       const tot = f.items.reduce((n, it) => n + it.p.length, 0), hech = f.items.reduce((n, it) => n + it.p.filter((_, j) => P[`${it.id}.${j}`]).length, 0), pc = tot ? Math.round(hech * 100 / tot) : 0;
       return `<details class="pn-fase" style="--c:${f.c}"${openFase === f.k ? ' open' : ''} data-fase="${f.k}"><summary><b class="pn-fase-l">${f.k}</b><span class="pn-fase-n">${f.n}<small>${DESC[f.k] || ''} · ${f.items.length} actividades</small></span><span class="pn-fase-p"><i style="--p:${pc}%"></i><em>${pc}%</em></span></summary>
         <ul class="pn-acts-l">${f.items.map(it => { const n = it.p.filter((_, j) => !P[`${it.id}.${j}`]).length; return `<li><button data-ov="item:${it.id}" class="${n ? '' : 'ok'}"><span class="pn-tile-id" style="background:${f.c}">${it.id}</span><span class="pn-al-t">${esc(it.t)}<small>ISO ${esc(it.iso)}</small></span>${n ? `<i class="pn-tile-n">${n}</i>` : '<i class="pn-al-ok">✓</i>'}</button></li>`; }).join('')}</ul>
-        ${f.k === 'A' ? '' : ''}</details>`;
-    }).join('');
+        ${f.k === 'P' ? '<p class="pn-acts" style="margin:0 10px 12px"><a href="#admin" data-adm="construir">✍️ Construir documentos con Norma</a></p>' : ''}</details>`;
+    };
+    const F = k => faseHtml(R().FASES.find(f => f.k === k));
     return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-tareas="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · tu copiloto SST</span><span class="pn-hero-k">${a}% avance · ${sg.length} tareas</span><button class="pn-hero-pl" data-say-tareas="1">🔊 Escuchar</button></div>
-      <h3 class="pn-sec">☀️ Día a día</h3>
+      <h3 class="pn-sec">☀️ Lo de hoy</h3>
       <nav class="pn-grid pn-hoy">${HOY.map(tile).join('')}</nav>
-      <h3 class="pn-sec">🔄 Ruta PHVA de la empresa</h3>
-      <div class="pn-phva">${fases}</div>
+      <h3 class="pn-sec">🔧 Hacer, revisar y mejorar</h3>
+      <div class="pn-phva">${['H', 'V', 'A'].map(F).join('')}</div>
       ${calHtml()}
+      <h3 class="pn-sec">🗂️ Planeación del sistema</h3>
+      <div class="pn-phva">${F('P')}</div>
       <a class="pn-av" href="#seguimiento"><span>Avance total de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
       <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Norma</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }
