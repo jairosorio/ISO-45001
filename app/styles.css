@@ -714,3 +714,16 @@ body.solo .confirm.show{position:fixed;left:0;right:0;bottom:0;z-index:30;displa
 .pn-mh .pn-back{width:36px;height:36px;font-size:24px}
 .pn-mh .pn-salir{color:#fff}
 @media(max-width:380px){.pn-mh-c b{font-size:16px}.pn-mh-i{width:30px;height:30px}.pn-mh .pn-back{display:none}}
+
+/* 20261218f: tablero de Norma por PHVA */
+.pn-phva{display:flex;flex-direction:column;gap:12px;margin:14px 0}
+.pn-fase{background:#fff;border-radius:18px;border:2px solid #dce5f5;border-top:5px solid var(--c);padding:10px 10px 12px;box-shadow:0 3px 10px rgba(0,40,120,.06)}
+.pn-fase h4{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font:900 17px Nunito,sans-serif;color:#0a2a8a}
+.pn-fase h4 b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:16px}
+.pn-fase h4 small{margin-left:auto;font:700 12.5px Nunito,sans-serif;color:#6b7891}
+.pn-fase .pn-grid{margin:0;gap:8px}
+.pn-fase .pn-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pn-fase .pn-g1{grid-template-columns:minmax(0,1fr)}
+.pn-fase .pn-g1 .pn-tile{flex-direction:row;min-height:64px;gap:12px}
+.pn-fase .pn-tile{min-height:92px;background:#f7f9fe}
+@media(min-width:900px){.pn-fase .pn-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -255,26 +255,31 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   };
   function tareasHtml() {
     const sg = siguientes();
-    return sg.length ? `<ul class="pn-td">${sg.map(({ it, k }) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"><span><b>${esc(it.p[k])}</b><small>${it.id} · ${esc(it.t)} · paso ${k + 1} de ${it.p.length}</small></span></label></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><button data-say-tareas="1">🔊 Que Norma me las lea</button><a href="#requisitos">Ver todos los pasos</a></p>` : '<p>¡No hay tareas pendientes! El sistema está al día.</p>';
+    return `<p class="pn-acts" style="margin:0 0 12px"><a href="#usuario" data-pend="1">👷 Tareas de los trabajadores (inspecciones, charlas, lecturas)</a></p><h4 style="margin:4px 0 8px">Pasos para implementar el sistema</h4>` + (sg.length ? `<ul class="pn-td">${sg.map(({ it, k }) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"><span><b>${esc(it.p[k])}</b><small>${it.id} · ${esc(it.t)} · paso ${k + 1} de ${it.p.length}</small></span></label></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><button data-say-tareas="1">🔊 Que Norma me las lea</button><a href="#requisitos">Ver todos los pasos</a></p>` : '<p>¡No hay tareas pendientes! El sistema está al día.</p>');
   }
   function planHtml() {
     return `<ul class="pn-plan">${plan().map(([n, p]) => `<li class="${p >= 100 ? 'ok' : ''}"><span class="pn-ck">${p >= 100 ? '✓' : ''}</span><b>${n}</b><i style="--p:${p}%"></i><em>${p}%</em></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><a href="#seguimiento">Ver seguimiento completo</a></p>`;
   }
   function controlHtml() {
     const a = avance(), sg = siguientes();
-    const T = [
-      { t: 'Mis tareas', i: IC2.tar, at: 'data-ov="tareas"', n: sg.length },
-      { t: 'Pendientes trabajadores', i: IC2.pet, at: 'href="#usuario" data-pend="1"' },
-      { t: 'Reportes', i: IC2.rep, at: 'href="#usuario" data-card="rep"' },
-      { t: 'Mis EPP', i: IC2.epp, at: 'data-clip="epp"' },
-      { t: 'Construir', i: IC2.cons, at: 'href="#admin" data-adm="construir"' },
-      { t: 'Aprobar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' },
-      { t: 'Control', i: IC2.ctl, at: 'href="#admin" data-adm="control"' },
-      { t: 'Indicadores', i: IC2.ind, at: 'href="#admin" data-adm="indicadores"' },
-      { t: 'Consultar a Norma', i: IC2.chat, at: 'data-chat="1"' }
+    const tile = x => { const tag = x.at.startsWith('href') ? 'a' : 'button'; return `<${tag} ${x.at} class="pn-tile">${x.i}<span>${x.t}</span>${x.n ? `<i class="pn-tile-n">${x.n}</i>` : ''}</${tag}>`; };
+    const G = [
+      { k: 'P', n: 'Planear', c: '#0a5cff', d: 'Preparar el sistema', T: [
+        { t: 'Construir documentos', i: IC2.cons, at: 'href="#admin" data-adm="construir"' },
+        { t: 'Ruta ISO 45001', i: ic.req, at: 'href="#ruta"' },
+        { t: 'Consultar a Norma', i: IC2.chat, at: 'data-chat="1"' }] },
+      { k: 'H', n: 'Hacer', c: '#e6261f', d: 'Trabajo del día a día', T: [
+        { t: 'Pendientes', i: IC2.tar, at: 'data-ov="tareas"', n: sg.length },
+        { t: 'Reportes', i: IC2.rep, at: 'href="#usuario" data-card="rep"' },
+        { t: 'Mis EPP', i: IC2.epp, at: 'data-clip="epp"' }] },
+      { k: 'V', n: 'Verificar', c: '#ffb400', d: 'Medir y vigilar', T: [
+        { t: 'Control y alertas', i: IC2.ctl, at: 'href="#admin" data-adm="control"' },
+        { t: 'Indicadores', i: IC2.ind, at: 'href="#admin" data-adm="indicadores"' }] },
+      { k: 'A', n: 'Actuar', c: '#00a05a', d: 'Decidir y mejorar', T: [
+        { t: 'Aprobar y cerrar', i: IC2.apr, at: 'href="#admin" data-adm="aprobar"' }] }
     ];
     return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-tareas="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · tu copiloto SST</span><span class="pn-hero-k">${a}% avance · ${sg.length} tareas</span><button class="pn-hero-pl" data-say-tareas="1">🔊 Escuchar</button></div>
-      <nav class="pn-grid">${T.map(x => `<${x.at.startsWith('href') ? 'a' : 'button'} ${x.at} class="pn-tile">${x.i}<span>${x.t}</span>${x.n ? `<i class="pn-tile-n">${x.n}</i>` : ''}</${x.at.startsWith('href') ? 'a' : 'button'}>`).join('')}</nav>
+      <div class="pn-phva">${G.map(g => `<section class="pn-fase" style="--c:${g.c}"><h4><b>${g.k}</b>${g.n}<small>${g.d}</small></h4><nav class="pn-grid pn-g${g.T.length}">${g.T.map(tile).join('')}</nav></section>`).join('')}</div>
       <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
       <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Norma</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }
@@ -331,7 +336,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.pend) { try { sessionStorage.setItem('abrir-pendientes', '1'); } catch { } }
     if (t.dataset.adm) { try { sessionStorage.setItem('abrir-admin', t.dataset.adm); } catch { } }
     if (t.dataset.card) { try { sessionStorage.setItem('abrir-card', t.dataset.card); } catch { } }
-    if (t.dataset.ov) { ovK = t.dataset.ov; return ovK === 'tareas' ? sheet('📋 Tus próximas tareas', tareasHtml()) : sheet('📈 Seguimiento de procesos', planHtml()); }
+    if (t.dataset.ov) { ovK = t.dataset.ov; return ovK === 'tareas' ? sheet('📋 Pendientes', tareasHtml()) : sheet('📈 Seguimiento de procesos', planHtml()); }
     if (t.dataset.chat) { const q = root.querySelector('#pn-q'); root.querySelector('#pn-sec-chat')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); q && setTimeout(() => q.focus({ preventScroll: true }), 400); return; }
     if (t.dataset.menu) { root.querySelector('#pn-drw').hidden = false; return; }
     if (t.closest('#pn-drw') && t.tagName === 'A') root.querySelector('#pn-drw').hidden = true;
