@@ -302,38 +302,38 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   const LSA = 'sst-actividades-v1';
   const ACTS = [
     { f: 'd', id: 'd1', t: 'Charla de 5 minutos al inicio del turno', it: 'H1' },
-    { f: 'd', id: 'd2', t: 'Inspección preoperacional de equipos, herramientas y vehículos', it: 'H4', go: 'href="#usuario" data-pend="1"', gt: 'Mis tareas' },
-    { f: 'd', id: 'd3', t: 'Verificar el uso de los EPP en cada puesto', it: 'H4' },
+    { f: 'd', id: 'd2', fm: 'F09', t: 'Inspección preoperacional de equipos, herramientas y vehículos', it: 'H4', go: 'href="#usuario" data-pend="1"', gt: 'Mis tareas' },
+    { f: 'd', id: 'd3', fm: 'F11', t: 'Verificar el uso de los EPP en cada puesto', it: 'H4' },
     { f: 'd', id: 'd4', t: 'Permisos de trabajo para tareas de alto riesgo (alturas, espacios confinados, en caliente)', it: 'H4' },
-    { f: 'd', id: 'd5', t: 'Revisar los reportes de actos y condiciones inseguras', it: 'H9', go: 'href="#usuario" data-card="rep"', gt: 'Reportes' },
+    { f: 'd', id: 'd5', fm: 'F10', t: 'Revisar los reportes de actos y condiciones inseguras', it: 'H9', go: 'href="#usuario" data-card="rep"', gt: 'Reportes' },
     { f: 'd', id: 'd6', t: 'Revisar las alertas y vencimientos del sistema', it: 'V1', go: 'href="#admin" data-adm="control"', gt: 'Alertas' },
-    { f: 's', id: 's1', t: 'Inspección de orden y aseo de las áreas', it: 'H4' },
-    { f: 's', id: 's2', t: 'Inspección del estado de los EPP', it: 'H4' },
+    { f: 's', id: 's1', fm: 'F09', t: 'Inspección de orden y aseo de las áreas', it: 'H4' },
+    { f: 's', id: 's2', fm: 'F11', t: 'Inspección del estado de los EPP', it: 'H4' },
     { f: 's', id: 's3', t: 'Seguimiento a las acciones correctivas abiertas', it: 'A1' },
-    { f: 's', id: 's4', t: 'Revisar ausentismo, incapacidades y novedades de salud', it: 'H8' },
+    { f: 's', id: 's4', fm: 'F06', t: 'Revisar ausentismo, incapacidades y novedades de salud', it: 'H8' },
     { f: 's', id: 's5', t: 'Aprobar documentos y cerrar reportes pendientes', it: 'H3', go: 'href="#admin" data-adm="aprobar"', gt: 'Aprobar' },
-    { f: 'm', id: 'm1', t: 'Reunión del COPASST y su acta', it: 'P6' },
-    { f: 'm', id: 'm2', t: 'Inspección de extintores, botiquines y camillas', it: 'H7' },
-    { f: 'm', id: 'm3', t: 'Inspección de instalaciones locativas y eléctricas', it: 'H4' },
+    { f: 'm', id: 'm1', fm: 'F07', t: 'Reunión del COPASST y su acta', it: 'P6' },
+    { f: 'm', id: 'm2', fm: 'F09', t: 'Inspección de extintores, botiquines y camillas', it: 'H7' },
+    { f: 'm', id: 'm3', fm: 'F09', t: 'Inspección de instalaciones locativas y eléctricas', it: 'H4' },
     { f: 'm', id: 'm4', t: 'Medir los indicadores del mes (accidentalidad, ausentismo, cumplimiento)', it: 'V1', go: 'href="#admin" data-adm="indicadores"', gt: 'Indicadores' },
-    { f: 'm', id: 'm5', t: 'Seguimiento al plan de trabajo anual y al cronograma de capacitación', it: 'P9' },
+    { f: 'm', id: 'm5', fm: 'F03', t: 'Seguimiento al plan de trabajo anual y al cronograma de capacitación', it: 'P9' },
     { f: 't', id: 't1', t: 'Reunión del Comité de Convivencia Laboral', it: 'P6' },
     { f: 't', id: 't2', t: 'Seguimiento a contratistas y proveedores', it: 'H6' },
-    { f: 'e', id: 'e1', t: 'Revisar el plan de emergencias y entrenar a la brigada', it: 'H7' },
-    { f: 'e', id: 'e2', t: 'Evaluar el avance del plan de capacitación', it: 'H1' },
-    { f: 'e', id: 'e3', t: 'Revisar las recomendaciones médicas y el seguimiento a casos de salud', it: 'H8' },
-    { f: 'a', id: 'a1', m: 0, t: 'Objetivos, metas y plan de trabajo del año', it: 'P9' },
+    { f: 'e', id: 'e1', fm: 'F08', t: 'Revisar el plan de emergencias y entrenar a la brigada', it: 'H7' },
+    { f: 'e', id: 'e2', fm: 'F12', t: 'Evaluar el avance del plan de capacitación', it: 'H1' },
+    { f: 'e', id: 'e3', fm: 'F06', t: 'Revisar las recomendaciones médicas y el seguimiento a casos de salud', it: 'H8' },
+    { f: 'a', id: 'a1', fm: 'F03', m: 0, t: 'Objetivos, metas y plan de trabajo del año', it: 'P9' },
     { f: 'a', id: 'a2', m: 0, t: 'Rendición de cuentas en SST', it: 'P5' },
-    { f: 'a', id: 'a3', m: 1, t: 'Programa de capacitación e inducción del año', it: 'H1' },
-    { f: 'a', id: 'a4', m: 2, t: 'Actualizar la matriz de peligros y riesgos', it: 'P7' },
-    { f: 'a', id: 'a5', m: 3, t: 'Exámenes médicos ocupacionales periódicos', it: 'H8' },
-    { f: 'a', id: 'a6', m: 5, t: 'Actualizar la matriz legal y evaluar su cumplimiento', it: 'V2' },
+    { f: 'a', id: 'a3', fm: 'F12', m: 1, t: 'Programa de capacitación e inducción del año', it: 'H1' },
+    { f: 'a', id: 'a4', fm: 'F05', m: 2, t: 'Actualizar la matriz de peligros y riesgos', it: 'P7' },
+    { f: 'a', id: 'a5', fm: 'F06', m: 3, t: 'Exámenes médicos ocupacionales periódicos', it: 'H8' },
+    { f: 'a', id: 'a6', fm: 'F04', m: 5, t: 'Actualizar la matriz legal y evaluar su cumplimiento', it: 'V2' },
     { f: 'a', id: 'a7', m: 6, t: 'Informe de avance a la ARL (si el puntaje fue 85% o menos)', it: 'A2' },
     { f: 'a', id: 'a8', m: 8, t: 'Auditoría interna del SG-SST', it: 'V3' },
-    { f: 'a', id: 'a9', m: 9, t: 'Simulacro de emergencia', it: 'H7' },
-    { f: 'a', id: 'a10', m: 10, t: 'Revisión por la gerencia', it: 'V4' },
-    { f: 'a', id: 'a11', m: 11, t: 'Autoevaluación de estándares mínimos (Res. 0312)', it: 'V5' },
-    { f: 'a', id: 'a12', m: 11, t: 'Plan de mejoramiento para el año siguiente', it: 'A2' }
+    { f: 'a', id: 'a9', fm: 'F08', m: 9, t: 'Simulacro de emergencia', it: 'H7' },
+    { f: 'a', id: 'a10', fm: 'F14', m: 10, t: 'Revisión por la gerencia', it: 'V4' },
+    { f: 'a', id: 'a11', fm: 'F13', m: 11, t: 'Autoevaluación de estándares mínimos (Res. 0312)', it: 'V5' },
+    { f: 'a', id: 'a12', fm: 'F03', m: 11, t: 'Plan de mejoramiento para el año siguiente', it: 'A2' }
   ];
   const FREQ = [
     { f: 'd', n: 'Diarias', e: '☀️', c: '#f26b1d' },
@@ -357,7 +357,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   let openFreq = 'd';
   function actRow(a, A, c) {
     const ok = hecha(a, A), hoyM = new Date().getMonth(), late = a.f === 'a' && !ok && a.m < hoyM, now = a.f === 'a' && a.m === hoyM;
-    return `<li class="${ok ? 'ok' : late ? 'late' : now ? 'now' : ''}"><label><input type="checkbox" data-ak="${a.id}"${ok ? ' checked' : ''}><span><b>${esc(a.t)}</b><small>${a.f === 'a' ? `${MESES[a.m]}${late ? ' · vencida' : now ? ' · este mes' : ''} · ` : ''}ISO ${esc((ITEMS().find(x => x.id === a.it) || {}).iso || '')} · ${a.it}</small></span></label><span class="pn-ac-b">${a.go ? `<a ${a.go}>${a.gt}</a>` : ''}<button data-ov="item:${a.it}" aria-label="Cómo se hace">ℹ️</button></span></li>`;
+    return `<li class="${ok ? 'ok' : late ? 'late' : now ? 'now' : ''}"><label><input type="checkbox" data-ak="${a.id}"${ok ? ' checked' : ''}><span><b>${esc(a.t)}</b><small>${a.f === 'a' ? `${MESES[a.m]}${late ? ' · vencida' : now ? ' · este mes' : ''} · ` : ''}ISO ${esc((ITEMS().find(x => x.id === a.it) || {}).iso || '')} · ${a.it}</small></span></label><span class="pn-ac-b">${a.go ? `<a ${a.go}>${a.gt}</a>` : ''}${a.fm ? `<button class="doc" data-ver="${a.fm}" title="${esc((FMTS.find(f => f.id === a.fm) || {}).t || '')}">📄 ${a.fm.replace('F', 'F-')}</button>` : `<button class="doc ev" data-ov="item:${a.it}">📋 Evidencia</button>`}<button class="iso" data-ov="item:${a.it}">📖 Norma</button></span></li>`;
   }
   function controlHtml() {
     const A = load(LSA, {});
@@ -367,9 +367,9 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       const late = F.f === 'a' ? L.filter(a => !hecha(a, A) && a.m < new Date().getMonth()).length : 0;
       return `<details class="pn-fq" style="--c:${F.c}" data-fq="${F.f}"${openFreq === F.f ? ' open' : ''}><summary><span class="pn-fq-e">${F.e}</span><span class="pn-fq-n">${F.n}<small>${PER_TXT[F.f]()} · ${ok} de ${L.length} hechas${late ? ` · <b style="color:#e6261f">${late} vencidas</b>` : ''}</small></span><span class="pn-fase-p"><i style="--p:${pc}%"></i><em>${pc}%</em></span></summary><ul class="pn-ac">${L.map(a => actRow(a, A, F.c)).join('')}</ul><button class="pn-fq-mic" data-say-fq="${F.f}"><span>${ic.mic}</span>Norma, ¿qué actividades ${F.f === 'd' ? 'tengo hoy' : 'son'}?</button></details>`;
     }).join('');
-    return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-hoy="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · actividades del sistema</span><span class="pn-hero-k pn-hk2">Hoy: ${hoyOk} de ${hoyAll.length} hechas</span><span class="pn-hero-bt"><a href="#admin" data-adm="indicadores">📊 Indicadores</a><button data-chat="1">💬 Preguntar a Norma</button></span></div>
+    return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-hoy="1" aria-label="Escuchar a Norma"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Norma, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Norma</b> · actividades del sistema</span><span class="pn-hero-k pn-hk2">Hoy: ${hoyOk} de ${hoyAll.length} hechas</span><span class="pn-hero-bt"><span class="pn-hb-row"><a href="#admin" data-adm="indicadores">📊 Indicadores</a><a href="#usuario" data-card="rep">📝 Reporte</a></span><button data-chat="1">💬 Preguntar a Norma</button></span></div>
       <h3 class="pn-sec">🗂️ Actividades del año</h3>
-      <p class="pn-ref" style="margin:-4px 0 10px">Marca cada actividad cuando la hagas. Se reinicia sola cada día, semana, mes, trimestre, semestre o año. Toca ℹ️ para ver cómo se hace.</p>
+      <p class="pn-ref" style="margin:-4px 0 10px">Marca cada actividad cuando la hagas. Se reinicia sola cada día, semana, mes, trimestre, semestre o año. A la derecha: 📄 el formato que necesitas (o 📋 la evidencia) y 📖 lo que pide la norma.</p>
       <div class="pn-phva">${sec}</div>
       <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Norma</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }

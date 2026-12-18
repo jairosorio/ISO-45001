@@ -833,3 +833,11 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 .pn-fq-mic span{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;flex:none}
 .pn-fq-mic span svg{width:20px;height:20px}
 .pn-fq-mic.on span{animation:lpulse 1.2s infinite}
+
+/* 20261218m: botón de documento/evidencia y norma por actividad; Reporte junto a Indicadores */
+.pn-hb-row{display:flex;gap:6px}
+.pn-ac-b button.doc,.pn-ac-b button.iso{font:900 11.5px Nunito,sans-serif;border-radius:99px;padding:4px 9px;white-space:nowrap;font-size:11.5px}
+.pn-ac-b button.doc{background:#fff4e0;color:#8a5a00;border:1.5px solid #ffb400}
+.pn-ac-b button.doc.ev{background:#eef3fb;color:#0a2a8a;border-color:#9ab3e8}
+.pn-ac-b button.iso{background:#fff;color:#0a3fd1;border:1.5px solid #0a3fd1}
+.pn-hero-norma{height:196px}.pn-hk2{top:58px}.pn-hero-bt{gap:5px}.pn-hero-bt a,.pn-hero-bt button{padding:6px 11px;font-size:12.5px}
