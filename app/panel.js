@@ -483,7 +483,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
   /* ---------- Actividades del año por frecuencia ---------- */
   const LSA = 'sst-actividades-v1';
-  const ACTS = [
+  const ACTS_BASE = [
     { f: 'd', id: 'd1', fm: 'F28', t: 'Charla de 5 minutos al inicio del turno', it: 'H1' },
     { f: 'd', id: 'd2', fm: 'F09', t: 'Inspección preoperacional de equipos, herramientas y vehículos', it: 'H4', go: 'href="#usuario" data-pend="1"', gt: 'Mis tareas' },
     { f: 'd', id: 'd3', fm: 'F11', t: 'Verificar el uso de los EPP en cada puesto', it: 'H4' },
@@ -518,6 +518,34 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     { f: 'a', id: 'a11', fm: 'F13', m: 11, t: 'Autoevaluación de estándares mínimos (Res. 0312)', it: 'V5' },
     { f: 'a', id: 'a12', fm: 'F25', m: 11, t: 'Plan de mejoramiento para el año siguiente', it: 'A2' }
   ];
+  /* Actividades propias de cada sector (se suman a las generales) */
+  const ACTS_SECTOR = {
+    'Construcción y obras civiles': [['d', 'Verificar líneas de vida, andamios y escaleras antes de trabajar en alturas', 'F27', 'H4'], ['d', 'Inspeccionar excavaciones, señalización y cerramiento de la obra', 'F09', 'H4'], ['s', 'Inspeccionar arneses, eslingas y equipos contra caídas', 'F09', 'H4']],
+    'Industria manufacturera y metalmecánica': [['d', 'Verificar guardas y paradas de emergencia de las máquinas', 'F09', 'H4'], ['s', 'Revisar etiquetas y hojas de seguridad de los químicos (SGA)', 'F09', 'H4'], ['e', 'Mediciones de ruido y seguimiento a audiometrías', 'F06', 'H8']],
+    'Comercio al por mayor y al por menor': [['d', 'Pausas activas y control del levantamiento de cargas', 'F28', 'H8'], ['s', 'Inspeccionar estanterías, bodegas y rutas de evacuación', 'F09', 'H4']],
+    'Servicios profesionales, oficinas y tecnología': [['d', 'Pausas activas frente al computador', 'F28', 'H8'], ['m', 'Revisar puestos de trabajo con computador (silla, pantalla, iluminación)', 'F09', 'H4'], ['e', 'Seguimiento a trabajo en casa y teletrabajo', 'F09', 'H8'], ['a', 'Aplicar la batería de riesgo psicosocial', 'F06', 'H8', 4]],
+    'Transporte, logística y almacenamiento': [['d', 'Inspección preoperacional del vehículo y control de alcohol', 'F09', 'H4'], ['d', 'Controlar jornada y descansos de los conductores', '', 'H8'], ['m', 'Seguimiento a comparendos, siniestros e indicadores del PESV', 'F22', 'V1']],
+    'Salud y asistencia social': [['d', 'Verificar el protocolo de bioseguridad y la separación de residuos', 'F09', 'H4'], ['m', 'Seguimiento al esquema de vacunación del personal', 'F06', 'H8'], ['a', 'Aplicar la batería de riesgo psicosocial', 'F06', 'H8', 4]],
+    'Agricultura, ganadería y pesca': [['d', 'Controlar la aplicación de plaguicidas y el EPP para químicos', 'F11', 'H4'], ['s', 'Inspeccionar la bodega de agroquímicos', 'F09', 'H4']],
+    'Minería y canteras': [['d', 'Medir gases antes de ingresar a la labor', 'F27', 'H4'], ['d', 'Inspeccionar el sostenimiento y la ventilación', 'F09', 'H4'], ['m', 'Simulacro de evacuación de la mina', 'F08', 'H7']],
+    'Hoteles, restaurantes y alimentos': [['d', 'Verificar la higiene y manipulación de alimentos', 'F09', 'H4'], ['d', 'Revisar estufas, gas y extintores de la cocina', 'F09', 'H7']],
+    'Educación': [['d', 'Pausas activas y cuidado de la voz', 'F28', 'H8'], ['a', 'Aplicar la batería de riesgo psicosocial', 'F06', 'H8', 4]],
+    'Electricidad, gas y agua': [['d', 'Aplicar las 5 reglas de oro antes de trabajos eléctricos', 'F27', 'H4'], ['s', 'Inspeccionar herramientas dieléctricas y EPP eléctrico', 'F09', 'H4']],
+    'Vigilancia y seguridad privada': [['d', 'Verificar dotación, comunicación y estado de los puestos', 'F09', 'H4'], ['m', 'Seguimiento a turnos, fatiga y descansos', 'F06', 'H8']]
+  };
+  /* Actividades de la empresa según su clasificación: sector, riesgo, trabajadores y vehículos */
+  function actsEmp() {
+    const sc = sectorDe(), r = D.empresa.riesgo || '', n = parseInt(D.empresa.trabajadores, 10) || 0, veh = parseInt(D.empresa.vehiculos, 10) || 0;
+    const bajo = (r === 'I' || r === 'II') && (!sc || /Servicios|Educación|Comercio/.test(sc.n));
+    const L = ACTS_BASE.filter(a => !(bajo && (a.id === 'd4' || a.id === 'd3'))).map(a => {
+      if (a.id === 'd2' && !veh) return { ...a, t: 'Inspección preoperacional de equipos y herramientas' };
+      if (a.id === 'm1' && n && n < 10) return { ...a, t: 'Revisión mensual del Vigía de SST y su registro' };
+      return a;
+    });
+    (ACTS_SECTOR[sc && sc.n] || []).forEach(([f, t, fm, it, m], i) => L.push({ f, id: 'x' + SECTORES.indexOf(sc) + '-' + i, fm: fm || undefined, t, it, m }));
+    if (veh >= 10 && !(sc && /Transporte/.test(sc.n))) L.push({ f: 'm', id: 'xv-1', fm: 'F22', t: 'Seguimiento al Plan Estratégico de Seguridad Vial', it: 'H4' });
+    const ord = 'dsmtea'; return L.sort((x, y) => ord.indexOf(x.f) - ord.indexOf(y.f));
+  }
   const FREQ = [
     { f: 'd', n: 'Diarias', e: '☀️', c: '#f26b1d' },
     { f: 's', n: 'Semanales', e: '📆', c: '#e6261f' },
@@ -544,9 +572,9 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
   function controlHtml() {
     const A = load(LSA, {});
-    const hoyAll = ACTS.filter(a => a.f === 'd'), hoyOk = hoyAll.filter(a => hecha(a, A)).length;
+    const hoyAll = actsEmp().filter(a => a.f === 'd'), hoyOk = hoyAll.filter(a => hecha(a, A)).length;
     const sec = FREQ.map(F => {
-      const L = ACTS.filter(a => a.f === F.f), ok = L.filter(a => hecha(a, A)).length, pc = Math.round(ok * 100 / L.length);
+      const L = actsEmp().filter(a => a.f === F.f), ok = L.filter(a => hecha(a, A)).length, pc = Math.round(ok * 100 / L.length);
       const late = F.f === 'a' ? L.filter(a => !hecha(a, A) && a.m < new Date().getMonth()).length : 0;
       return `<details class="pn-fq" style="--c:${F.c}" data-fq="${F.f}"${openFreq === F.f ? ' open' : ''}><summary><span class="pn-fq-e">${F.e}</span><span class="pn-fq-n">${F.n}<small>${PER_TXT[F.f]()} · ${ok} de ${L.length} hechas${late ? ` · <b style="color:#e6261f">${late} vencidas</b>` : ''}</small></span><span class="pn-fase-p"><i style="--p:${pc}%"></i><em>${pc}%</em></span></summary><ul class="pn-ac">${L.map(a => actRow(a, A, F.c)).join('')}</ul><button class="pn-fq-mic" data-say-fq="${F.f}"><span>${ic.mic}</span>Lina, ¿qué actividades ${F.f === 'd' ? 'tengo hoy' : 'son'}?</button></details>`;
     }).join('');
@@ -638,8 +666,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.copy) { const f = FMTS.find(x => x.id === t.dataset.copy), o = fileOf(f); const txt = f.k === 'csv' ? o.body.slice(1) : root.querySelector('.pn-paper')?.innerText || ''; navigator.clipboard.writeText(txt).then(() => toast('Copiado'), () => toast('No se pudo copiar')); return; }
     if (t.dataset.say) { const it = ITEMS().find(i => i.id === t.dataset.say); X.hush(); X.say(`${it.t}. ` + it.p.map((p, k) => `Paso ${k + 1}: ${p}`).join(' ')); return; }
     if (t.dataset.q) return preguntar(t.dataset.q);
-    if (t.dataset.sayFq) { const F = FREQ.find(x => x.f === t.dataset.sayFq), A = load(LSA, {}), L = ACTS.filter(a => a.f === F.f), P = L.filter(a => !hecha(a, A)); X.hush(); X.say(`Actividades ${F.n.toLowerCase()}, ${PER_TXT[F.f]()}. ` + (P.length ? `Te faltan ${P.length} de ${L.length}. ` + P.map((a, j) => `${j + 1}: ${a.t}${a.f === 'a' ? ', en ' + MESES[a.m] : ''}.`).join(' ') : `Ya hiciste las ${L.length}. ¡Muy bien!`)); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); return; }
-    if (t.dataset.sayHoy) { const A = load(LSA, {}), L = ACTS.filter(a => a.f === 'd' && !hecha(a, A)), an = ACTS.filter(a => a.f === 'a' && !hecha(a, A) && a.m === new Date().getMonth()); X.hush(); X.say(L.length ? `Hoy te faltan ${L.length} actividades. ` + L.map((a, j) => `${j + 1}: ${a.t}.`).join(' ') + (an.length ? ` Y este mes toca: ${an.map(a => a.t).join(', ')}.` : '') : '¡Ya hiciste todas las actividades de hoy!'); return; }
+    if (t.dataset.sayFq) { const F = FREQ.find(x => x.f === t.dataset.sayFq), A = load(LSA, {}), L = actsEmp().filter(a => a.f === F.f), P = L.filter(a => !hecha(a, A)); X.hush(); X.say(`Actividades ${F.n.toLowerCase()}, ${PER_TXT[F.f]()}. ` + (P.length ? `Te faltan ${P.length} de ${L.length}. ` + P.map((a, j) => `${j + 1}: ${a.t}${a.f === 'a' ? ', en ' + MESES[a.m] : ''}.`).join(' ') : `Ya hiciste las ${L.length}. ¡Muy bien!`)); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); return; }
+    if (t.dataset.sayHoy) { const A = load(LSA, {}), L = actsEmp().filter(a => a.f === 'd' && !hecha(a, A)), an = actsEmp().filter(a => a.f === 'a' && !hecha(a, A) && a.m === new Date().getMonth()); X.hush(); X.say(L.length ? `Hoy te faltan ${L.length} actividades. ` + L.map((a, j) => `${j + 1}: ${a.t}.`).join(' ') + (an.length ? ` Y este mes toca: ${an.map(a => a.t).join(', ')}.` : '') : '¡Ya hiciste todas las actividades de hoy!'); return; }
     if (t.dataset.sayTareas) { const sg = siguientes(); X.hush(); X.say(sg.length ? `Tienes ${sg.length} tareas. ` + sg.map(({ it, k }, j) => `Tarea ${j + 1}: ${it.p[k]}`).join(' ') : 'No tienes tareas pendientes.'); return; }
     if (t.dataset.clear) { D.chat = []; save(); return renderMod(); }
   }
@@ -649,7 +677,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function onChange(e) {
     if (e.target.dataset.e) { if (['riesgo', 'trabajadores', 'sector', 'vehiculos', 'nombre', 'comercial', 'eslogan'].includes(e.target.dataset.e)) renderMod(); return; }
     if (e.target.dataset.logo) return cargarLogo(e.target.files[0]);
-    if (e.target.dataset.ak) { const A = load(LSA, {}), a = ACTS.find(x => x.id === e.target.dataset.ak); if (e.target.checked) A[a.id] = periodo(a.f); else delete A[a.id]; store(LSA, A); openFreq = a.f; return setTimeout(renderMod, 250); }
+    if (e.target.dataset.ak) { const A = load(LSA, {}), a = actsEmp().find(x => x.id === e.target.dataset.ak); if (e.target.checked) A[a.id] = periodo(a.f); else delete A[a.id]; store(LSA, A); openFreq = a.f; return setTimeout(renderMod, 250); }
     const k = e.target.dataset.k; if (!k) return;
     const P = pasos(); if (e.target.checked) P[k] = true; else delete P[k]; store(LSR, P);
     openItem = k.split('.')[0]; const it = ITEMS().find(i => i.id === openItem); openCap = it ? capOf(it) : openCap; renderMod();
