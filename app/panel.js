@@ -91,7 +91,7 @@ window.VIEWS.panel = (() => {
       out.push(['📏 Tamaño', n <= 10 ? 'Microempresa (hasta 10 trabajadores)' : n <= 50 ? 'Pequeña empresa (11 a 50 trabajadores)' : n <= 200 ? 'Mediana empresa (51 a 200 trabajadores)' : 'Gran empresa (más de 200 trabajadores)']);
       const rep = n < 50 ? 1 : n < 500 ? 2 : n < 1000 ? 3 : 4;
       out.push(['🤝 Comité', n < 10 ? 'Vigía de SST (menos de 10 trabajadores) en vez de COPASST.' : `COPASST con ${rep} representante${rep > 1 ? 's' : ''} del empleador y ${rep} de los trabajadores, con sus suplentes (Resolución 2013 de 1986).`]);
-      out.push(['⚖️ Convivencia', 'Comité de Convivencia Laboral (Ley 1010 de 2006 y Resoluciones 652 y 1356 de 2012).']);
+      out.push(['⚖️ Convivencia', 'Comité de Convivencia Laboral (Ley 1010 de 2006 y Resolución 3461 de 2025, que derogó las 652 y 1356 de 2012). Se reúne cada mes.']);
     }
     if (sc && sc.r) out.push(['⚠️ Riesgo típico del sector', `Clase ${sc.r}. Confírmalo con el certificado de afiliación a tu ARL.`]);
     if (veh >= 10) out.push(['🚚 Seguridad vial', `Con ${veh} vehículos debes tener Plan Estratégico de Seguridad Vial (Ley 1503 de 2011, Resolución 40595 de 2022).`]);
@@ -513,7 +513,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     { f: 'm', id: 'm3', fm: 'F09', t: 'Inspección de instalaciones locativas y eléctricas', it: 'H4' },
     { f: 'm', id: 'm4', fm: 'F22', t: 'Medir los indicadores del mes (accidentalidad, ausentismo, cumplimiento)', it: 'V1', go: 'href="#admin" data-adm="indicadores"', gt: 'Indicadores' },
     { f: 'm', id: 'm5', fm: 'F03', t: 'Seguimiento al plan de trabajo anual y al cronograma de capacitación', it: 'P9' },
-    { f: 't', id: 't1', fm: 'F29', t: 'Reunión del Comité de Convivencia Laboral', it: 'P6' },
+    { f: 'm', id: 't1', fm: 'F29', t: 'Reunión del Comité de Convivencia Laboral', it: 'P6' },
     { f: 't', id: 't2', fm: 'F21', t: 'Seguimiento a contratistas y proveedores', it: 'H6' },
     { f: 'e', id: 'e1', fm: 'F08', t: 'Revisar el plan de emergencias y entrenar a la brigada', it: 'H7' },
     { f: 'e', id: 'e2', fm: 'F12', t: 'Evaluar el avance del plan de capacitación', it: 'H1' },
@@ -546,6 +546,71 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     'Electricidad, gas y agua': [['d', 'Aplicar las 5 reglas de oro antes de trabajos eléctricos', 'F27', 'H4'], ['s', 'Inspeccionar herramientas dieléctricas y EPP eléctrico', 'F09', 'H4']],
     'Vigilancia y seguridad privada': [['d', 'Verificar dotación, comunicación y estado de los puestos', 'F09', 'H4'], ['m', 'Seguimiento a turnos, fatiga y descansos', 'F06', 'H8']]
   };
+  /* Qué tan obligatoria es cada actividad y de dónde sale.
+     ob = la ley fija la frecuencia o la fecha · oe = la ley la exige pero la frecuencia la define la empresa · rec = buena práctica */
+  const LEY = {
+    d1: ['rec', 'Buena práctica. Apoya el programa de capacitación (Decreto 1072 de 2015, art. 2.2.4.6.11)', 'Tú defines la frecuencia'],
+    d2: ['oe', 'Decreto 1072 de 2015, art. 2.2.4.6.24 (inspección y mantenimiento de equipos). Con vehículos: Res. 40595 de 2022 (PESV)', 'Antes de usar el equipo o el vehículo'],
+    d3: ['oe', 'Ley 9 de 1979, art. 122 y Decreto 1072 de 2015, art. 2.2.4.6.24 (EPP)', 'Tú defines la frecuencia'],
+    d4: ['ob', 'Res. 4272 de 2021 (trabajo en alturas) y Res. 491 de 2020 (espacios confinados)', 'Antes de cada tarea de alto riesgo'],
+    d5: ['rec', 'Buena práctica. Los trabajadores deben reportar peligros (Decreto 1072 de 2015, art. 2.2.4.6.10)', 'Tú defines la frecuencia'],
+    d6: ['rec', 'Buena práctica de seguimiento del sistema', 'Tú defines la frecuencia'],
+    s1: ['oe', 'Decreto 1072 de 2015, art. 2.2.4.6.24 (inspecciones sistemáticas)', 'Tú defines la frecuencia'],
+    s2: ['oe', 'Decreto 1072 de 2015, art. 2.2.4.6.24 (mantenimiento y reposición de EPP)', 'Tú defines la frecuencia'],
+    s3: ['oe', 'Decreto 1072 de 2015, art. 2.2.4.6.33 (acciones preventivas y correctivas)', 'Hasta cerrar cada acción'],
+    s4: ['oe', 'Res. 0312 de 2019, art. 30 (indicador de ausentismo)', 'El indicador se mide cada mes'],
+    s5: ['rec', 'Buena práctica de control de documentos (Decreto 1072 de 2015, art. 2.2.4.6.12)', 'Tú defines la frecuencia'],
+    m1: ['ob', 'Res. 2013 de 1986, art. 7 (COPASST o Vigía de SST)', 'Al menos una vez al mes'],
+    m2: ['oe', 'Decreto 1072 de 2015, art. 2.2.4.6.25 (emergencias). La NTC 2885 recomienda revisar extintores cada mes', 'Tú defines la frecuencia (sugerida mensual)'],
+    m3: ['oe', 'Decreto 1072 de 2015, art. 2.2.4.6.24 (inspecciones sistemáticas)', 'Tú defines la frecuencia'],
+    m4: ['ob', 'Res. 0312 de 2019, art. 30 (indicadores mínimos)', 'Accidentalidad y ausentismo cada mes; mortalidad y enfermedad laboral cada año'],
+    m5: ['oe', 'Decreto 1072 de 2015, art. 2.2.4.6.8 y Res. 0312 de 2019 (plan anual de trabajo)', 'Tú defines la frecuencia'],
+    t1: ['ob', 'Ley 1010 de 2006 y Res. 3461 de 2025 (derogó las 652 y 1356 de 2012)', 'Una reunión ordinaria cada mes y otra cada vez que llegue una queja'],
+    t2: ['oe', 'Decreto 1072 de 2015, art. 2.2.4.6.28 (contratación)', 'Tú defines la frecuencia'],
+    e1: ['oe', 'Decreto 1072 de 2015, art. 2.2.4.6.25 (plan de emergencias y brigada)', 'Tú defines la frecuencia'],
+    e2: ['oe', 'Decreto 1072 de 2015, art. 2.2.4.6.11 (capacitación)', 'El programa se revisa al menos una vez al año'],
+    e3: ['oe', 'Res. 1843 de 2025 (evaluaciones médicas ocupacionales)', 'Tú defines la frecuencia'],
+    a1: ['ob', 'Decreto 1072 de 2015, art. 2.2.4.6.8 y Res. 0312 de 2019 (plan anual firmado)', 'Al empezar el año'],
+    a2: ['ob', 'Decreto 1072 de 2015, art. 2.2.4.6.8 (rendición de cuentas)', 'Al menos una vez al año'],
+    a3: ['ob', 'Decreto 1072 de 2015, art. 2.2.4.6.11 (inducción, reinducción y capacitación)', 'Inducción antes de empezar a trabajar; el programa, cada año'],
+    a4: ['ob', 'Decreto 1072 de 2015, art. 2.2.4.6.15 (matriz de peligros)', 'Al menos cada año, y cuando haya un accidente mortal o un cambio'],
+    a5: ['ob', 'Res. 1843 de 2025, que derogó la 2346 de 2007 (exámenes de ingreso, periódicos y de retiro)', 'Periódicos según el riesgo; confirma la periodicidad con tu médico laboral'],
+    a6: ['oe', 'Decreto 1072 de 2015 (requisitos legales) y Res. 0312 de 2019 (matriz legal actualizada)', 'Mantenerla al día; sugerido revisarla cada año'],
+    a7: ['ob', 'Res. 0312 de 2019, art. 28 (si el puntaje fue 85% o menos)', 'En julio'],
+    a8: ['ob', 'Decreto 1072 de 2015, art. 2.2.4.6.29 (auditoría, con el COPASST)', 'Al menos una vez al año'],
+    a9: ['ob', 'Decreto 1072 de 2015, art. 2.2.4.6.25 (simulacros)', 'Al menos una vez al año'],
+    a10: ['ob', 'Decreto 1072 de 2015, art. 2.2.4.6.31 (revisión por la alta dirección)', 'Al menos una vez al año'],
+    a11: ['ob', 'Res. 0312 de 2019, arts. 27 y 28 (registrar en la plataforma del Ministerio del Trabajo)', 'En diciembre'],
+    a12: ['ob', 'Res. 0312 de 2019, art. 28 (plan de mejoramiento)', 'En diciembre, con la autoevaluación'],
+    'xv-1': ['ob', 'Ley 2050 de 2020 y Res. 40595 de 2022 (PESV)', 'Según el nivel del PESV']
+  };
+  const LEY_TXT = [
+    [/alturas|arneses/i, 'oe', 'Res. 4272 de 2021 (trabajo en alturas)', 'Antes de cada uso'],
+    [/químicos \(SGA\)/i, 'oe', 'Decreto 1496 de 2018 (SGA)', 'Tú defines la frecuencia'],
+    [/Pausas activas/i, 'oe', 'Ley 1355 de 2009 (las empresas deben promover las pausas activas)', 'Tú defines la frecuencia'],
+    [/psicosocial/i, 'ob', 'Res. 2764 de 2022 (batería de riesgo psicosocial)', 'Cada año si el riesgo es alto; cada 2 años si es medio o bajo'],
+    [/vehículo|conductores|PESV/i, 'oe', 'Ley 2050 de 2020 y Res. 40595 de 2022 (PESV)', 'Tú defines la frecuencia'],
+    [/residuos/i, 'oe', 'Decreto 351 de 2014 (residuos en salud)', 'Tú defines la frecuencia'],
+    [/gases|sostenimiento|mina/i, 'ob', 'Decreto 1886 de 2015 (seguridad en minería subterránea)', 'Antes de cada ingreso y según el reglamento minero'],
+    [/alimentos/i, 'oe', 'Res. 2674 de 2013 (manipulación de alimentos)', 'Tú defines la frecuencia'],
+    [/reglas de oro|dieléctricas/i, 'oe', 'Reglamento Técnico de Instalaciones Eléctricas (RETIE)', 'Antes de cada trabajo eléctrico']
+  ];
+  const LEY_K = { ob: '⚖️ Obligatoria por ley', oe: '⚖️ Obligatoria', rec: '💡 Recomendada' };
+  function leyDe(a) {
+    const b = LEY[a.id]; if (b) return { k: b[0], ley: b[1], pl: b[2] };
+    const t = LEY_TXT.find(x => x[0].test(a.t)); return t ? { k: t[1], ley: t[2], pl: t[3] } : { k: 'rec', ley: 'Buena práctica para el sector', pl: 'Tú defines la frecuencia' };
+  }
+  const leyHtml = a => { const l = leyDe(a); return `<small class="pn-ley ${l.k}" title="${esc(l.ley)}">${LEY_K[l.k]} · ${esc(l.pl)}</small><small class="pn-ley-f">${esc(l.ley)}</small>`; };
+  /* Obligaciones que no tienen fecha fija: se hacen cuando pasa algo o cada 2 años */
+  const EVENTOS = [
+    ['🚑', 'Reportar el accidente o la enfermedad laboral a la ARL y a la EPS', 'Dentro de los 2 días hábiles siguientes', 'Res. 156 de 2005 y Decreto 1295 de 1994, art. 62'],
+    ['🔎', 'Investigar el accidente o incidente de trabajo', 'Dentro de los 15 días siguientes', 'Res. 1401 de 2007', 'F07'],
+    ['🗳️', 'Elegir el COPASST o el Vigía de SST', 'Cada 2 años', 'Res. 2013 de 1986 y Decreto 1295 de 1994, art. 63'],
+    ['🤝', 'Elegir el Comité de Convivencia Laboral', 'Cada 2 años', 'Res. 3461 de 2025'],
+    ['🩺', 'Examen médico de ingreso y de retiro', 'Antes de empezar y al terminar el contrato', 'Res. 1843 de 2025'],
+    ['🎓', 'Inducción en SST a cada trabajador nuevo', 'Antes de empezar a trabajar', 'Decreto 1072 de 2015, art. 2.2.4.6.11']
+  ];
+  const eventosHtml = () => `<details class="pn-fq" style="--c:#c0392b"><summary><span class="pn-fq-e">📌</span><span class="pn-fq-n">Cuando ocurra y cada 2 años<small>Obligaciones con plazo de ley que no van en el calendario</small></span></summary><ul class="pn-ac">${EVENTOS.map(([e, t, pl, ley, fm]) => `<li class="pn-prog-li"><span><b>${e} ${esc(t)}</b><small class="pn-ley ob">⚖️ ${esc(pl)}</small><small class="pn-ley-f">${esc(ley)}</small></span>${fm && FMTS.some(f => f.id === fm) ? `<span class="pn-ac-b"><button class="doc" data-ver="${fm}">📄 ${fm.replace('F', 'F-')}</button></span>` : ''}</li>`).join('')}</ul></details>`;
   /* Actividades de la empresa según su clasificación: sector, riesgo, trabajadores y vehículos */
   function actsEmp(todas) {
     const sc = sectorDe(), r = D.empresa.riesgo || '', n = parseInt(D.empresa.trabajadores, 10) || 0, veh = parseInt(D.empresa.vehiculos, 10) || 0;
@@ -583,8 +648,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   let openFreq = 'd', progFq = false;
   function actRow(a, A, c) {
     const ok = hecha(a, A), hoyM = new Date().getMonth(), late = a.f === 'a' && !ok && a.m < hoyM, now = a.f === 'a' && a.m === hoyM;
-    if (progFq) return `<li class="pn-prog-li"><span><b>${esc(a.t)}</b><small>${a.base ? 'Cambiada por ti · antes ' + FREQ.find(x => x.f === a.base).n.toLowerCase() : 'Frecuencia sugerida'}</small></span><select data-fq-set="${a.id}" aria-label="Frecuencia de ${esc(a.t)}">${[...FREQ.map(x => [x.f, x.n.replace(/s$/, '').replace(/le$/, 'l')]), ['x', 'No aplica']].map(([v, n]) => `<option value="${v}"${a.f === v ? ' selected' : ''}>${n}</option>`).join('')}</select></li>`;
-    return `<li class="${ok ? 'ok' : late ? 'late' : now ? 'now' : ''}"><label><input type="checkbox" data-ak="${a.id}"${ok ? ' checked' : ''}><span><b>${esc(a.t)}</b><small>${a.f === 'a' ? `${MESES[a.m]}${late ? ' · vencida' : now ? ' · este mes' : ''} · ` : ''}ISO ${esc((ITEMS().find(x => x.id === a.it) || {}).iso || '')} · ${a.it}</small></span></label><span class="pn-ac-b">${a.go ? `<a ${a.go}>${a.gt}</a>` : ''}${a.fm ? `<button class="doc" data-ver="${a.fm}" data-act="${esc(a.t)}" title="${esc((FMTS.find(f => f.id === a.fm) || {}).t || '')}">📄 ${a.fm.replace('F', 'F-')}</button>` : `<button class="doc ev" data-ov="item:${a.it}">📋 Evidencia</button>`}<button class="iso" data-ov="item:${a.it}">📖 Norma</button></span></li>`;
+    if (progFq) return `<li class="pn-prog-li"><span><b>${esc(a.t)}</b><small>${a.base ? 'Cambiada por ti · antes ' + FREQ.find(x => x.f === a.base).n.toLowerCase() : 'Frecuencia sugerida'}</small>${leyHtml(a)}</span><select data-fq-set="${a.id}" aria-label="Frecuencia de ${esc(a.t)}">${[...FREQ.map(x => [x.f, x.n.replace(/s$/, '').replace(/le$/, 'l')]), ['x', 'No aplica']].map(([v, n]) => `<option value="${v}"${a.f === v ? ' selected' : ''}>${n}</option>`).join('')}</select></li>`;
+    return `<li class="${ok ? 'ok' : late ? 'late' : now ? 'now' : ''}"><label><input type="checkbox" data-ak="${a.id}"${ok ? ' checked' : ''}><span><b>${esc(a.t)}</b><small>${a.f === 'a' ? `${MESES[a.m]}${late ? ' · vencida' : now ? ' · este mes' : ''} · ` : ''}ISO ${esc((ITEMS().find(x => x.id === a.it) || {}).iso || '')} · ${a.it}</small>${leyHtml(a)}</span></label><span class="pn-ac-b">${a.go ? `<a ${a.go}>${a.gt}</a>` : ''}${a.fm ? `<button class="doc" data-ver="${a.fm}" data-act="${esc(a.t)}" title="${esc((FMTS.find(f => f.id === a.fm) || {}).t || '')}">📄 ${a.fm.replace('F', 'F-')}</button>` : `<button class="doc ev" data-ov="item:${a.it}">📋 Evidencia</button>`}<button class="iso" data-ov="item:${a.it}">📖 Norma</button></span></li>`;
   }
   function controlHtml() {
     const A = load(LSA, {});
@@ -596,10 +661,10 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     }).join('');
     return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-hoy="1" aria-label="Escuchar a Lina"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Lina, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Lina</b> · actividades del sistema</span><span class="pn-hero-k pn-hk2">Hoy: ${hoyOk} de ${hoyAll.length} hechas</span><span class="pn-hero-bt"><span class="pn-hb-row"><a href="#admin" data-adm="indicadores">📊 Indicadores</a><a href="#usuario" data-card="rep">📝 Reporte</a></span><button data-chat="1">💬 Preguntar a Lina</button></span></div>
       <h3 class="pn-sec">🗂️ Actividades del año</h3>
-      <p class="pn-ref" style="margin:-4px 0 10px">Marca cada actividad cuando la hagas. Se reinicia sola cada día, semana, mes, trimestre, semestre o año. A la derecha: 📄 el formato que necesitas (o 📋 la evidencia) y 📖 lo que pide la norma.</p>
+      <p class="pn-ref" style="margin:-4px 0 10px"><span class="pn-ley ob">⚖️ Obligatoria por ley</span> la norma fija el plazo. <span class="pn-ley oe">⚖️ Obligatoria</span> la ley la exige y tú defines cada cuánto. <span class="pn-ley rec">💡 Recomendada</span> buena práctica. Debajo de cada actividad va la norma que la pide. Marca cada actividad cuando la hagas. Se reinicia sola cada día, semana, mes, trimestre, semestre o año. A la derecha: 📄 el formato que necesitas (o 📋 la evidencia) y 📖 lo que pide la norma.</p>
       <p class="pn-acts" style="margin:0 0 10px"><button class="${progFq ? 'pn-save' : ''}" data-prog-fq="1">⏱️ ${progFq ? 'Listo, guardar frecuencias' : 'Programar frecuencias'}</button>${progFq && Object.keys(D.freqs || {}).length ? '<button data-fq-reset="1">Volver a las sugeridas</button>' : ''}</p>
       ${progFq ? '<p class="pn-help" style="margin:-4px 0 10px">Elige cada cuánto haces cada actividad. Si no aplica a tu empresa, elige «No aplica». Puedes cambiarlo cuando quieras.</p>' : ''}
-      <div class="pn-phva">${sec}${progFq ? (() => { const X = actsEmp(true).filter(a => a.f === 'x'); return X.length ? `<details class="pn-fq" open style="--c:#8a94a8"><summary><span class="pn-fq-e">🚫</span><span class="pn-fq-n">No aplican<small>${X.length} actividad${X.length > 1 ? 'es' : ''}</small></span></summary><ul class="pn-ac">${X.map(a => actRow(a, A, '#8a94a8')).join('')}</ul></details>` : ''; })() : ''}</div>
+      <div class="pn-phva">${sec}${eventosHtml()}${progFq ? (() => { const X = actsEmp(true).filter(a => a.f === 'x'); return X.length ? `<details class="pn-fq" open style="--c:#8a94a8"><summary><span class="pn-fq-e">🚫</span><span class="pn-fq-n">No aplican<small>${X.length} actividad${X.length > 1 ? 'es' : ''}</small></span></summary><ul class="pn-ac">${X.map(a => actRow(a, A, '#8a94a8')).join('')}</ul></details>` : ''; })() : ''}</div>
       <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Lina</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }
 
@@ -697,7 +762,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function onChange(e) {
     if (e.target.dataset.e) { if (['riesgo', 'trabajadores', 'sector', 'vehiculos', 'nombre', 'comercial', 'eslogan'].includes(e.target.dataset.e)) renderMod(); return; }
     if (e.target.dataset.logo) return cargarLogo(e.target.files[0]);
-    if (e.target.dataset.fqSet) { const id = e.target.dataset.fqSet, base = actsEmp(true).find(a => a.id === id), orig = base.base || base.f; D.freqs = D.freqs || {}; if (e.target.value === orig) delete D.freqs[id]; else D.freqs[id] = e.target.value; save(); toast(e.target.value === 'x' ? 'Marcada como «No aplica»' : 'Frecuencia cambiada'); return renderMod(); }
+    if (e.target.dataset.fqSet) { const id = e.target.dataset.fqSet, base = actsEmp(true).find(a => a.id === id), orig = base.base || base.f; D.freqs = D.freqs || {}; if (e.target.value === orig) delete D.freqs[id]; else D.freqs[id] = e.target.value; save(); const l = leyDe(base), v = e.target.value, ord = 'dsmtea'; toast(v === 'x' && l.k !== 'rec' ? 'Ojo: esta actividad es obligatoria por ley. Déjala en «No aplica» solo si de verdad no aplica a tu empresa.' : l.k === 'ob' && ord.indexOf(v) > ord.indexOf(orig) ? 'Ojo: la ley pide ' + l.pl.toLowerCase() + '.' : v === 'x' ? 'Marcada como «No aplica»' : 'Frecuencia cambiada'); return renderMod(); }
     if (e.target.dataset.ak) { const A = load(LSA, {}), a = actsEmp().find(x => x.id === e.target.dataset.ak); if (e.target.checked) A[a.id] = periodo(a.f); else delete A[a.id]; store(LSA, A); openFreq = a.f; return setTimeout(renderMod, 250); }
     const k = e.target.dataset.k; if (!k) return;
     const P = pasos(); if (e.target.checked) P[k] = true; else delete P[k]; store(LSR, P);
