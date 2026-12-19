@@ -541,7 +541,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     'Vigilancia y seguridad privada': [['d', 'Verificar dotación, comunicación y estado de los puestos', 'F09', 'H4'], ['m', 'Seguimiento a turnos, fatiga y descansos', 'F06', 'H8']]
   };
   /* Actividades de la empresa según su clasificación: sector, riesgo, trabajadores y vehículos */
-  function actsEmp() {
+  function actsEmp(todas) {
     const sc = sectorDe(), r = D.empresa.riesgo || '', n = parseInt(D.empresa.trabajadores, 10) || 0, veh = parseInt(D.empresa.vehiculos, 10) || 0;
     const bajo = (r === 'I' || r === 'II') && (!sc || /Servicios|Educación|Comercio/.test(sc.n));
     const L = ACTS_BASE.filter(a => !(bajo && (a.id === 'd4' || a.id === 'd3'))).map(a => {
@@ -551,7 +551,9 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     });
     (ACTS_SECTOR[sc && sc.n] || []).forEach(([f, t, fm, it, m], i) => L.push({ f, id: 'x' + SECTORES.indexOf(sc) + '-' + i, fm: fm || undefined, t, it, m }));
     if (veh >= 10 && !(sc && /Transporte/.test(sc.n))) L.push({ f: 'm', id: 'xv-1', fm: 'F22', t: 'Seguimiento al Plan Estratégico de Seguridad Vial', it: 'H4' });
-    const ord = 'dsmtea'; return L.sort((x, y) => ord.indexOf(x.f) - ord.indexOf(y.f));
+    const FQ = D.freqs || {}, hoyM = new Date().getMonth();
+    const L2 = L.map(a => FQ[a.id] && FQ[a.id] !== a.f ? { ...a, f: FQ[a.id], base: a.f, m: FQ[a.id] === 'a' ? (a.m ?? hoyM) : a.m } : a).filter(a => a.f !== 'x' || todas);
+    const ord = 'dsmteax'; return L2.sort((x, y) => ord.indexOf(x.f) - ord.indexOf(y.f));
   }
   const FREQ = [
     { f: 'd', n: 'Diarias', e: '☀️', c: '#f26b1d' },
@@ -572,23 +574,26 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
   const PER_TXT = { d: () => 'hoy', s: () => 'esta semana', m: () => 'este mes', t: () => `trimestre ${Math.floor(new Date().getMonth() / 3) + 1}`, e: () => `semestre ${new Date().getMonth() < 6 ? 1 : 2}`, a: () => `año ${new Date().getFullYear()}` };
   const hecha = (a, A) => A[a.id] === periodo(a.f);
-  let openFreq = 'd';
+  let openFreq = 'd', progFq = false;
   function actRow(a, A, c) {
     const ok = hecha(a, A), hoyM = new Date().getMonth(), late = a.f === 'a' && !ok && a.m < hoyM, now = a.f === 'a' && a.m === hoyM;
+    if (progFq) return `<li class="pn-prog-li"><span><b>${esc(a.t)}</b><small>${a.base ? 'Cambiada por ti · antes ' + FREQ.find(x => x.f === a.base).n.toLowerCase() : 'Frecuencia sugerida'}</small></span><select data-fq-set="${a.id}" aria-label="Frecuencia de ${esc(a.t)}">${[...FREQ.map(x => [x.f, x.n.replace(/s$/, '').replace(/le$/, 'l')]), ['x', 'No aplica']].map(([v, n]) => `<option value="${v}"${a.f === v ? ' selected' : ''}>${n}</option>`).join('')}</select></li>`;
     return `<li class="${ok ? 'ok' : late ? 'late' : now ? 'now' : ''}"><label><input type="checkbox" data-ak="${a.id}"${ok ? ' checked' : ''}><span><b>${esc(a.t)}</b><small>${a.f === 'a' ? `${MESES[a.m]}${late ? ' · vencida' : now ? ' · este mes' : ''} · ` : ''}ISO ${esc((ITEMS().find(x => x.id === a.it) || {}).iso || '')} · ${a.it}</small></span></label><span class="pn-ac-b">${a.go ? `<a ${a.go}>${a.gt}</a>` : ''}${a.fm ? `<button class="doc" data-ver="${a.fm}" data-act="${esc(a.t)}" title="${esc((FMTS.find(f => f.id === a.fm) || {}).t || '')}">📄 ${a.fm.replace('F', 'F-')}</button>` : `<button class="doc ev" data-ov="item:${a.it}">📋 Evidencia</button>`}<button class="iso" data-ov="item:${a.it}">📖 Norma</button></span></li>`;
   }
   function controlHtml() {
     const A = load(LSA, {});
     const hoyAll = actsEmp().filter(a => a.f === 'd'), hoyOk = hoyAll.filter(a => hecha(a, A)).length;
     const sec = FREQ.map(F => {
-      const L = actsEmp().filter(a => a.f === F.f), ok = L.filter(a => hecha(a, A)).length, pc = Math.round(ok * 100 / L.length);
+      const L = actsEmp().filter(a => a.f === F.f), ok = L.filter(a => hecha(a, A)).length, pc = L.length ? Math.round(ok * 100 / L.length) : 100;
       const late = F.f === 'a' ? L.filter(a => !hecha(a, A) && a.m < new Date().getMonth()).length : 0;
-      return `<details class="pn-fq" style="--c:${F.c}" data-fq="${F.f}"${openFreq === F.f ? ' open' : ''}><summary><span class="pn-fq-e">${F.e}</span><span class="pn-fq-n">${F.n}<small>${PER_TXT[F.f]()} · ${ok} de ${L.length} hechas${late ? ` · <b style="color:#e6261f">${late} vencidas</b>` : ''}</small></span><span class="pn-fase-p"><i style="--p:${pc}%"></i><em>${pc}%</em></span></summary><ul class="pn-ac">${L.map(a => actRow(a, A, F.c)).join('')}</ul><button class="pn-fq-mic" data-say-fq="${F.f}"><span>${ic.mic}</span>Lina, ¿qué actividades ${F.f === 'd' ? 'tengo hoy' : 'son'}?</button></details>`;
+      return `<details class="pn-fq" style="--c:${F.c}" data-fq="${F.f}"${openFreq === F.f ? ' open' : ''}><summary><span class="pn-fq-e">${F.e}</span><span class="pn-fq-n">${F.n}<small>${PER_TXT[F.f]()} · ${ok} de ${L.length} hechas${late ? ` · <b style="color:#e6261f">${late} vencidas</b>` : ''}</small></span><span class="pn-fase-p"><i style="--p:${pc}%"></i><em>${pc}%</em></span></summary><ul class="pn-ac">${L.map(a => actRow(a, A, F.c)).join('') || '<li class="pn-prog-li"><span><small>No tienes actividades con esta frecuencia.</small></span></li>'}</ul><button class="pn-fq-mic" data-say-fq="${F.f}"><span>${ic.mic}</span>Lina, ¿qué actividades ${F.f === 'd' ? 'tengo hoy' : 'son'}?</button></details>`;
     }).join('');
     return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-hoy="1" aria-label="Escuchar a Lina"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Lina, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Lina</b> · actividades del sistema</span><span class="pn-hero-k pn-hk2">Hoy: ${hoyOk} de ${hoyAll.length} hechas</span><span class="pn-hero-bt"><span class="pn-hb-row"><a href="#admin" data-adm="indicadores">📊 Indicadores</a><a href="#usuario" data-card="rep">📝 Reporte</a></span><button data-chat="1">💬 Preguntar a Lina</button></span></div>
       <h3 class="pn-sec">🗂️ Actividades del año</h3>
       <p class="pn-ref" style="margin:-4px 0 10px">Marca cada actividad cuando la hagas. Se reinicia sola cada día, semana, mes, trimestre, semestre o año. A la derecha: 📄 el formato que necesitas (o 📋 la evidencia) y 📖 lo que pide la norma.</p>
-      <div class="pn-phva">${sec}</div>
+      <p class="pn-acts" style="margin:0 0 10px"><button class="${progFq ? 'pn-save' : ''}" data-prog-fq="1">⏱️ ${progFq ? 'Listo, guardar frecuencias' : 'Programar frecuencias'}</button>${progFq && Object.keys(D.freqs || {}).length ? '<button data-fq-reset="1">Volver a las sugeridas</button>' : ''}</p>
+      ${progFq ? '<p class="pn-help" style="margin:-4px 0 10px">Elige cada cuánto haces cada actividad. Si no aplica a tu empresa, elige «No aplica». Puedes cambiarlo cuando quieras.</p>' : ''}
+      <div class="pn-phva">${sec}${progFq ? (() => { const X = actsEmp(true).filter(a => a.f === 'x'); return X.length ? `<details class="pn-fq" open style="--c:#8a94a8"><summary><span class="pn-fq-e">🚫</span><span class="pn-fq-n">No aplican<small>${X.length} actividad${X.length > 1 ? 'es' : ''}</small></span></summary><ul class="pn-ac">${X.map(a => actRow(a, A, '#8a94a8')).join('')}</ul></details>` : ''; })() : ''}</div>
       <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Lina</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }
 
@@ -660,6 +665,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.ver) { f28Pre = t.dataset.act || ''; return verFmt(FMTS.find(f => f.id === t.dataset.ver)); }
     if (t.dataset.dl) return bajar(FMTS.find(f => f.id === t.dataset.dl));
     if (t.dataset.subir) { const inp = root.querySelector('#pn-up-file'); inp.value = ''; inp.onchange = () => { const fl = inp.files[0]; if (fl) subirPC(FMTS.find(x => x.id === t.dataset.subir), fl); }; inp.click(); return; }
+    if (t.dataset.progFq) { progFq = !progFq; if (progFq) openFreq = openFreq || 'd'; else toast('Frecuencias guardadas'); return renderMod(); }
+    if (t.dataset.fqReset) { D.freqs = {}; save(); toast('Volvimos a las frecuencias sugeridas'); return renderMod(); }
     if (t.dataset.firmar) return firmarFmt(t.dataset.firmar);
     if (t.dataset.f28firma) { const [i, j] = t.dataset.f28firma.split('.').map(Number); return firmarAsist(i, j); }
     if (t.dataset.firmaDel) { const [fid, i] = t.dataset.firmaDel.split('.'); D.firmas[fid].splice(+i, 1); save(); return verFmt(FMTS.find(f => f.id === fid)); }
@@ -684,6 +691,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function onChange(e) {
     if (e.target.dataset.e) { if (['riesgo', 'trabajadores', 'sector', 'vehiculos', 'nombre', 'comercial', 'eslogan'].includes(e.target.dataset.e)) renderMod(); return; }
     if (e.target.dataset.logo) return cargarLogo(e.target.files[0]);
+    if (e.target.dataset.fqSet) { const id = e.target.dataset.fqSet, base = actsEmp(true).find(a => a.id === id), orig = base.base || base.f; D.freqs = D.freqs || {}; if (e.target.value === orig) delete D.freqs[id]; else D.freqs[id] = e.target.value; save(); toast(e.target.value === 'x' ? 'Marcada como «No aplica»' : 'Frecuencia cambiada'); return renderMod(); }
     if (e.target.dataset.ak) { const A = load(LSA, {}), a = actsEmp().find(x => x.id === e.target.dataset.ak); if (e.target.checked) A[a.id] = periodo(a.f); else delete A[a.id]; store(LSA, A); openFreq = a.f; return setTimeout(renderMod, 250); }
     const k = e.target.dataset.k; if (!k) return;
     const P = pasos(); if (e.target.checked) P[k] = true; else delete P[k]; store(LSR, P);
