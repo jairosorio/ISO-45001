@@ -11,38 +11,61 @@
   const RV = 'sst-sync-rev', PEND = 'sst-sync-pend';
   const pend = () => { try { return JSON.parse(get0.call(ls, PEND) || '[]') || []; } catch { return []; } };
   const conPanel = get0.call(ls, 'sst-panel-v1') != null, rv0 = conPanel ? get0.call(ls, RV) : null;
-  let srv = null;
-  try { const x = new XMLHttpRequest(); x.open('GET', 'api/datos' + (rv0 ? '?rev=' + encodeURIComponent(rv0) : ''), false); x.send(); if (x.status === 200) srv = JSON.parse(x.responseText); } catch { }
-  if (!srv) return;
-  const igual = !srv.datos && srv.rev != null && String(srv.rev) === rv0;
-  if (!igual && !srv.datos) return;
-
-  let rev = srv.rev || 0, dirty = {}, timer = null;
+  /* Equipo sin datos: espera los del PC antes de mostrar la app (así no aparece la empresa de ejemplo).
+     Equipo que ya tiene datos: la app abre de una vez con lo que tiene y revisa el PC por detrás. */
+  let rev = 0, dirty = {}, timer = null, listo = false;
   const saveTs = () => set0.call(ls, TS, JSON.stringify(ts));
   const aplicar = (k, s) => { if (s.v == null) rem0.call(ls, k); else set0.call(ls, k, s.v); ts[k] = s.ts; };
   const marcarPend = () => set0.call(ls, PEND, JSON.stringify(Object.keys(dirty)));
-  const subir = k => { dirty[k] = (dirty[k] || 0) + 1; marcarPend(); clearTimeout(timer); timer = setTimeout(enviar, 600); };
+  const subir = k => { dirty[k] = (dirty[k] || 0) + 1; marcarPend(); if (!listo) return; clearTimeout(timer); timer = setTimeout(enviar, 600); };
   const saveRev = () => set0.call(ls, RV, String(rev));
+  const url = 'api/datos' + (rv0 ? '?rev=' + encodeURIComponent(rv0) : '');
 
   /* Datos de ejemplo (Metalmecanica Andina) o vacíos nunca reemplazan a una empresa real */
   const nombre = v => { try { return String((JSON.parse(v || '{}').empresa || {}).nombre || '').trim(); } catch { return ''; } };
   const real = v => { const n = nombre(v); return !!n && !/metalmec[aá]nica andina/i.test(n); };
-  /* 1 · Al abrir: tomar lo más nuevo. Datos de antes de la sincronización: gana el que tenga más información */
-  /* Dispositivo nuevo o con datos de ejemplo y PC con empresa real: todo se toma del PC, sin subir nada */
-  if (igual) pend().forEach(k => { if (KEYS.includes(k)) subir(k); });   /* lo que quedó sin enviar la última vez */
-  else {
-  const sp = srv.datos['sst-panel-v1'], equipoNuevo = !!(sp && real(sp.v)) && !real(get0.call(ls, 'sst-panel-v1'));
-  if (equipoNuevo) { KEYS.forEach(k => { const s = srv.datos[k]; if (s) aplicar(k, s); else rem0.call(ls, k); }); }
-  else KEYS.forEach(k => {
-    const s = srv.datos[k], l = get0.call(ls, k), lt = ts[k] || 0;
-    if (!s) { if (l != null) subir(k); return; }
-    if (k === 'sst-panel-v1' && real(s.v) !== real(l)) { if (real(s.v)) aplicar(k, s); else subir(k); return; }
-    if (lt === 0 && l != null) { if (l.length > String(s.v || '').length) subir(k); else aplicar(k, s); return; }
-    if (s.ts > lt) aplicar(k, s); else if (lt > s.ts) subir(k);
-  });
-  saveTs();
+  /* 1 · Al abrir: tomar lo más nuevo. Devuelve true si cambió algo en este equipo */
+  function inicio(srv) {
+    if (!srv) return false;
+    const igual = !srv.datos && srv.rev != null && String(srv.rev) === rv0;
+    if (!igual && !srv.datos) return false;
+    rev = srv.rev || 0; let cambio = false;
+    const tomar = (k, s) => { if (get0.call(ls, k) !== (s.v == null ? null : s.v)) cambio = true; aplicar(k, s); };
+    if (igual) pend().forEach(k => { if (KEYS.includes(k)) subir(k); });   /* lo que quedó sin enviar la última vez */
+    else {
+      /* Dispositivo nuevo o con datos de ejemplo y PC con empresa real: todo se toma del PC, sin subir nada */
+      const sp = srv.datos['sst-panel-v1'], equipoNuevo = !!(sp && real(sp.v)) && !real(get0.call(ls, 'sst-panel-v1'));
+      if (equipoNuevo) { KEYS.forEach(k => { const s = srv.datos[k]; if (s) tomar(k, s); else if (get0.call(ls, k) != null) { cambio = true; rem0.call(ls, k); } }); dirty = {}; }
+      else KEYS.forEach(k => {
+        if (dirty[k]) return;   /* lo tocaste mientras abría: gana lo tuyo */
+        const s = srv.datos[k], l = get0.call(ls, k), lt = ts[k] || 0;
+        if (!s) { if (l != null) subir(k); return; }
+        if (k === 'sst-panel-v1' && real(s.v) !== real(l)) { if (real(s.v)) tomar(k, s); else subir(k); return; }
+        if (lt === 0 && l != null) { if (l.length > String(s.v || '').length) subir(k); else tomar(k, s); return; }
+        if (s.ts > lt) tomar(k, s); else if (lt > s.ts) subir(k);
+      });
+      saveTs();
+    }
+    if (!Object.keys(dirty).length) { set0.call(ls, PEND, '[]'); saveRev(); }
+    return cambio;
   }
-  if (!Object.keys(dirty).length) { set0.call(ls, PEND, '[]'); saveRev(); }
+  const arrancar = () => { listo = true; if (Object.keys(dirty).length) { clearTimeout(timer); timer = setTimeout(enviar, 600); } };
+  if (!conPanel) {
+    let srv = null;
+    try { const x = new XMLHttpRequest(); x.open('GET', url, false); x.send(); if (x.status === 200) srv = JSON.parse(x.responseText); } catch { }
+    inicio(srv); arrancar();
+  } else {
+    const ctl = window.AbortController ? new AbortController() : null, to = setTimeout(() => ctl && ctl.abort(), 30000);
+    fetch(url, { cache: 'no-store', signal: ctl && ctl.signal }).then(r => r.ok ? r.json() : null).then(srv => {
+      clearTimeout(to);
+      if (inicio(srv)) {   /* llegaron cambios del PC: recarga cuando no estés escribiendo */
+        sessionStorage.setItem('sync-msg', '1');
+        const recargar = () => { if (ocupado()) return setTimeout(recargar, 1500); location.reload(); };
+        recargar();
+      }
+      arrancar();
+    }).catch(() => { clearTimeout(to); arrancar(); });
+  }
 
   /* 2 · Cada cambio en este dispositivo se envía al computador */
   P.setItem = function (k, v) { set0.call(this, k, v); if (this === ls && KEYS.includes(k)) subir(k); };
@@ -61,7 +84,7 @@
   const ocupado = () => { const a = document.activeElement; return (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('.sheet.open, #pn-ov:not([hidden]), .pn-pad'); };
   let nuevo = null;
   function revisar() {
-    if (document.hidden) return;
+    if (document.hidden || !listo) return;
     if (nuevo) {
       if (ocupado()) return;
       let cambio = false;
