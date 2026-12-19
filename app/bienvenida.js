@@ -57,7 +57,7 @@ window.Bienvenida = (() => {
     const b = BLOQUES[n], stg = q('.pb-stage');
     if (!stg) return;
     stg.dataset.g = b ? b.g : '';
-    q('.pb-sub').textContent = b ? b.t : '¡Hola! Pulsa «Escuchar a Peter» para empezar la bienvenida.';
+    q('.pb-sub').textContent = b ? b.t : (window.NORMA && NORMA.cfg() === 'ambas' ? '¡Hola! Somos Peter, tu guía en seguridad y salud (ISO 45001), y Lina, tu guía en calidad (ISO 9001). Pulsa «Escuchar a Peter» para empezar.' : window.NORMA && NORMA.cfg() === '9001' ? '¡Hola! Soy Lina, tu guía en calidad con la ISO 9001. Entra a Gestión para ver la ruta de la norma.' : '¡Hola! Pulsa «Escuchar a Peter» para empezar la bienvenida.');
     root.querySelectorAll('.pb-dots i').forEach((d, k) => { d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); });
     q('#pb-go').classList.toggle('hot', n === BLOQUES.length - 1);
   }
@@ -94,18 +94,19 @@ window.Bienvenida = (() => {
   }
 
   function html() {
+    const cfg = window.NORMA ? NORMA.cfg() : '45001', NM = { '45001': 'ISO 45001', '9001': 'ISO 9001', ambas: 'ISO 45001 · ISO 9001' }[cfg], solo9 = cfg === '9001';
     return `<div class="pb pb-phone">
       <header class="pb-hd">
-        <span class="pb-logo"><b>Norma SST</b><em>ISO 45001</em></span>
+        <span class="pb-logo"><b>EmiLink</b><em>${NM}</em></span>
         <a class="pb-adm" href="#ruta" aria-label="Gestión: documentación y ruta de la norma">${GEAR}<span>Gestión</span></a>
       </header>
       <section class="pb-stage" data-g="">
         <img src="app/img/fondo-planta.jpg" alt="" class="pb-bg" aria-hidden="true">
-        <img src="app/img/peter.jpg" alt="Peter, guía ISO 45001, con casco, gafas, protección auditiva, respirador y arnés" class="pb-photo">
+        ${solo9 ? '<img src="app/img/asistente.jpg" alt="Lina, guía ISO 9001" class="pb-photo">' : '<img src="app/img/peter.jpg" alt="Peter, guía ISO 45001, con casco, gafas, protección auditiva, respirador y arnés" class="pb-photo">'}${cfg === 'ambas' ? '<figure class="pb-duo"><img src="app/img/asistente.jpg" alt="Lina, guía ISO 9001"><figcaption><b>Lina</b>Calidad · ISO 9001</figcaption></figure>' : ''}
         <video class="pb-video" playsinline preload="none" hidden></video>
         <button class="pb-play" id="pb-play">Escuchar a Peter</button>
         <span hidden><button id="pb-prev"></button><button id="pb-next"></button></span>
-        <span class="pb-state"><i></i>Peter · Guía ISO 45001</span>
+        <span class="pb-state"><i></i>${solo9 ? 'Lina · Guía ISO 9001' : cfg === 'ambas' ? 'Peter · SST · ISO 45001' : 'Peter · Guía ISO 45001'}</span>
       </section>
       <section class="pb-card">
         <div class="pb-dots" aria-hidden="true">${BLOQUES.map(() => '<i></i>').join('')}</div>
