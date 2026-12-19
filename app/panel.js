@@ -47,14 +47,34 @@ window.VIEWS.panel = (() => {
   };
 
   /* ---------- 1 · Empresa ---------- */
+  /* Sectores económicos: riesgo típico, normas propias del sector y peligros frecuentes.
+     El riesgo real es el que aparece en el certificado de afiliación a la ARL (Decreto 768 de 2022). */
+  const SECTORES = [
+    { n: 'Construcción y obras civiles', ciiu: 'F 41-43', r: 'IV o V', nm: [['Resolución 4272 de 2021', 'Trabajo seguro en alturas'], ['Resolución 0491 de 2020', 'Trabajo en espacios confinados'], ['Resolución 2413 de 1979', 'Higiene y seguridad en la construcción']], pg: [['Trabajo en alturas', 'Condiciones de seguridad · locativo'], ['Caída de objetos y golpes', 'Condiciones de seguridad · mecánico'], ['Contacto eléctrico', 'Condiciones de seguridad · eléctrico'], ['Material particulado (cemento, sílice)', 'Químico'], ['Ruido y vibración de equipos', 'Físico'], ['Manipulación de cargas', 'Biomecánico']] },
+    { n: 'Industria manufacturera y metalmecánica', ciiu: 'C 10-33', r: 'III o IV', nm: [['Resolución 4272 de 2021', 'Trabajo seguro en alturas'], ['Resolución 0491 de 2020', 'Espacios confinados'], ['Decreto 1496 de 2018 (SGA)', 'Clasificación y etiquetado de productos químicos']], pg: [['Máquinas y herramientas en movimiento', 'Condiciones de seguridad · mecánico'], ['Ruido industrial', 'Físico'], ['Humos de soldadura y vapores', 'Químico'], ['Trabajo en caliente (soldadura, corte)', 'Condiciones de seguridad · incendio'], ['Posturas y movimientos repetitivos', 'Biomecánico'], ['Manipulación de cargas', 'Biomecánico']] },
+    { n: 'Comercio al por mayor y al por menor', ciiu: 'G 45-47', r: 'I o II', nm: [['Resolución 2764 de 2022', 'Batería de riesgo psicosocial'], ['Ley 1503 de 2011 y Res. 40595 de 2022', 'Plan Estratégico de Seguridad Vial, si hay flota o domicilios']], pg: [['Manipulación de cargas y bodegaje', 'Biomecánico'], ['Atención al público', 'Psicosocial'], ['Caídas al mismo nivel', 'Condiciones de seguridad · locativo'], ['Atracos y robos', 'Condiciones de seguridad · público'], ['Desplazamientos en vía', 'Condiciones de seguridad · tránsito']] },
+    { n: 'Servicios profesionales, oficinas y tecnología', ciiu: 'J, K, M, N', r: 'I', nm: [['Resolución 2764 de 2022', 'Batería de riesgo psicosocial'], ['Ley 1221 de 2008 y Ley 2088 de 2021', 'Teletrabajo y trabajo en casa'], ['Ley 1010 de 2006', 'Acoso laboral y Comité de Convivencia']], pg: [['Uso prolongado de computador', 'Biomecánico'], ['Carga mental y estrés', 'Psicosocial'], ['Iluminación deficiente', 'Físico'], ['Caídas al mismo nivel', 'Condiciones de seguridad · locativo']] },
+    { n: 'Transporte, logística y almacenamiento', ciiu: 'H 49-53', r: 'IV', nm: [['Ley 1503 de 2011 y Res. 40595 de 2022', 'Plan Estratégico de Seguridad Vial (PESV)'], ['Decreto 1079 de 2015', 'Reglamento del sector transporte'], ['Resolución 4272 de 2021', 'Alturas (cargue y descargue en plataformas)']], pg: [['Accidentes de tránsito', 'Condiciones de seguridad · tránsito'], ['Jornadas largas de conducción', 'Psicosocial'], ['Cargue y descargue', 'Biomecánico'], ['Vibración del vehículo', 'Físico'], ['Atracos en ruta', 'Condiciones de seguridad · público']] },
+    { n: 'Salud y asistencia social', ciiu: 'Q 86-88', r: 'III', nm: [['Decreto 780 de 2016', 'Reglamento del sector salud'], ['Decreto 351 de 2014', 'Residuos de la atención en salud'], ['Resolución 2764 de 2022', 'Batería de riesgo psicosocial']], pg: [['Contacto con fluidos y agentes biológicos', 'Biológico'], ['Pinchazos con cortopunzantes', 'Biológico'], ['Movilización de pacientes', 'Biomecánico'], ['Turnos y carga emocional', 'Psicosocial'], ['Radiaciones ionizantes (si aplica)', 'Físico']] },
+    { n: 'Agricultura, ganadería y pesca', ciiu: 'A 01-03', r: 'III o IV', nm: [['Decreto 1843 de 1991', 'Uso y manejo de plaguicidas'], ['Decreto 1496 de 2018 (SGA)', 'Etiquetado de químicos'], ['Resolución 4272 de 2021', 'Alturas (cosecha en árboles, silos)']], pg: [['Aplicación de plaguicidas', 'Químico'], ['Herramientas cortantes', 'Condiciones de seguridad · mecánico'], ['Exposición al sol y calor', 'Físico'], ['Mordeduras y picaduras', 'Biológico'], ['Posturas y cargas en campo', 'Biomecánico']] },
+    { n: 'Minería y canteras', ciiu: 'B 05-09', r: 'V', nm: [['Decreto 1886 de 2015', 'Seguridad en labores mineras subterráneas'], ['Decreto 2222 de 1993', 'Seguridad en minería a cielo abierto'], ['Resolución 0491 de 2020', 'Espacios confinados']], pg: [['Derrumbes y caída de rocas', 'Condiciones de seguridad · locativo'], ['Atmósferas peligrosas y gases', 'Químico'], ['Explosivos', 'Condiciones de seguridad · explosión'], ['Polvo de sílice', 'Químico'], ['Ruido y vibración', 'Físico']] },
+    { n: 'Hoteles, restaurantes y alimentos', ciiu: 'I 55-56', r: 'II', nm: [['Resolución 2674 de 2013', 'Manipulación de alimentos'], ['Resolución 2764 de 2022', 'Batería de riesgo psicosocial']], pg: [['Quemaduras con superficies calientes', 'Condiciones de seguridad · térmico'], ['Cortes con cuchillos', 'Condiciones de seguridad · mecánico'], ['Pisos mojados', 'Condiciones de seguridad · locativo'], ['Gas y riesgo de incendio', 'Condiciones de seguridad · incendio'], ['Turnos y atención al público', 'Psicosocial']] },
+    { n: 'Educación', ciiu: 'P 85', r: 'I', nm: [['Resolución 2764 de 2022', 'Batería de riesgo psicosocial'], ['Ley 1010 de 2006', 'Acoso laboral y Comité de Convivencia']], pg: [['Uso de la voz', 'Biomecánico'], ['Carga mental', 'Psicosocial'], ['Caídas en escaleras', 'Condiciones de seguridad · locativo'], ['Atención de grupos', 'Psicosocial']] },
+    { n: 'Electricidad, gas y agua', ciiu: 'D 35 · E 36-39', r: 'IV o V', nm: [['RETIE', 'Reglamento Técnico de Instalaciones Eléctricas'], ['Resolución 4272 de 2021', 'Trabajo seguro en alturas'], ['Resolución 0491 de 2020', 'Espacios confinados']], pg: [['Contacto eléctrico y arco eléctrico', 'Condiciones de seguridad · eléctrico'], ['Trabajo en alturas en postes y torres', 'Condiciones de seguridad · locativo'], ['Espacios confinados (tanques, redes)', 'Condiciones de seguridad · locativo'], ['Agentes biológicos en aguas residuales', 'Biológico']] },
+    { n: 'Vigilancia y seguridad privada', ciiu: 'N 80', r: 'IV', nm: [['Decreto Ley 356 de 1994', 'Estatuto de vigilancia y seguridad privada'], ['Resolución 2764 de 2022', 'Batería de riesgo psicosocial']], pg: [['Atracos y agresiones', 'Condiciones de seguridad · público'], ['Turnos nocturnos', 'Psicosocial'], ['Bipedestación prolongada', 'Biomecánico'], ['Manejo de armas', 'Condiciones de seguridad · mecánico']] },
+    { n: 'Otro sector', ciiu: '', r: 'según la ARL', nm: [], pg: [] }
+  ];
+  const sectorDe = () => SECTORES.find(x => x.n === D.empresa.sector) || null;
   const CAMPOS = [
-    ['nombre', 'Razón social', 'text', 'g'], ['nit', 'NIT', 'text', 'g'], ['actividad', 'Actividad económica', 'text', 'g'],
-    ['riesgo', 'Clase de riesgo ante la ARL', 'riesgo', 'g'], ['arl', 'ARL', 'text', 'g'], ['ciudad', 'Ciudad', 'text', 'g'],
+    ['nombre', 'Razón social', 'text', 'i'], ['comercial', 'Nombre comercial (opcional)', 'text', 'i'], ['eslogan', 'Eslogan', 'text', 'i'],
+    ['sector', 'Sector económico', 'sector', 'c'], ['ciiu', 'Código CIIU de la actividad principal', 'text', 'c'], ['riesgo', 'Clase de riesgo ante la ARL', 'riesgo', 'c'], ['trabajadores', 'Número de trabajadores directos', 'number', 'c'],
+    ['nit', 'NIT', 'text', 'g'], ['actividad', 'Actividad económica (en palabras)', 'text', 'g'],
+    ['arl', 'ARL', 'text', 'g'], ['ciudad', 'Ciudad', 'text', 'g'],
     ['representante', 'Representante legal', 'text', 'g'], ['responsable', 'Responsable del SG-SST', 'text', 'g'],
-    ['trabajadores', 'Número de trabajadores directos', 'number', 't'], ['contratistas', 'Contratistas o trabajadores en misión', 'number', 't'], ['vehiculos', 'Vehículos o flota (cantidad y tipo)', 'text', 't'],
+    ['contratistas', 'Contratistas o trabajadores en misión', 'number', 't'], ['vehiculos', 'Vehículos o flota (cantidad y tipo)', 'text', 't'],
     ['sedes', 'Sedes (una por línea)', 'area', 'p'], ['procesos', 'Procesos y actividades (uno por línea)', 'area', 'p']
   ];
-  const REQ = ['nombre', 'nit', 'actividad', 'riesgo', 'arl', 'ciudad', 'representante', 'responsable', 'trabajadores', 'sedes', 'procesos'];
+  const REQ = ['nombre', 'sector', 'nit', 'actividad', 'riesgo', 'arl', 'ciudad', 'representante', 'responsable', 'trabajadores', 'sedes', 'procesos'];
   const pEmp = () => Math.round(REQ.filter(k => String(D.empresa[k] || '').trim()).length / REQ.length * 100);
   function estandares() {
     const n = parseInt(D.empresa.trabajadores, 10), r = D.empresa.riesgo;
@@ -64,17 +84,53 @@ window.VIEWS.panel = (() => {
     if (n <= 50 && !alto) return { n: 21, cap: 'Capítulo II', d: 'Empresas de 11 a 50 trabajadores, riesgo I, II o III.' };
     return { n: 60, cap: 'Capítulo III', d: n > 50 ? 'Empresas de más de 50 trabajadores.' : 'Empresas de 50 o menos trabajadores con riesgo IV o V.' };
   }
+  /* Lo que cambia según la clasificación de la empresa */
+  function clasif() {
+    const n = parseInt(D.empresa.trabajadores, 10), sc = sectorDe(), veh = parseInt(D.empresa.vehiculos, 10), out = [];
+    if (n) {
+      out.push(['📏 Tamaño', n <= 10 ? 'Microempresa (hasta 10 trabajadores)' : n <= 50 ? 'Pequeña empresa (11 a 50 trabajadores)' : n <= 200 ? 'Mediana empresa (51 a 200 trabajadores)' : 'Gran empresa (más de 200 trabajadores)']);
+      const rep = n < 50 ? 1 : n < 500 ? 2 : n < 1000 ? 3 : 4;
+      out.push(['🤝 Comité', n < 10 ? 'Vigía de SST (menos de 10 trabajadores) en vez de COPASST.' : `COPASST con ${rep} representante${rep > 1 ? 's' : ''} del empleador y ${rep} de los trabajadores, con sus suplentes (Resolución 2013 de 1986).`]);
+      out.push(['⚖️ Convivencia', 'Comité de Convivencia Laboral (Ley 1010 de 2006 y Resoluciones 652 y 1356 de 2012).']);
+    }
+    if (sc && sc.r) out.push(['⚠️ Riesgo típico del sector', `Clase ${sc.r}. Confírmalo con el certificado de afiliación a tu ARL.`]);
+    if (veh >= 10) out.push(['🚚 Seguridad vial', `Con ${veh} vehículos debes tener Plan Estratégico de Seguridad Vial (Ley 1503 de 2011, Resolución 40595 de 2022).`]);
+    return out;
+  }
+  async function cargarLogo(file) {
+    if (!file || !/^image\//.test(file.type)) return toast('Elige una imagen (JPG o PNG)');
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 320 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext('2d'), png = /png|webp|svg/.test(file.type);
+      if (!png) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+      g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      D.empresa.logo = c.toDataURL(png ? 'image/png' : 'image/jpeg', .88); save(); renderMod(); toast('Logo guardado');
+    };
+    img.onerror = () => toast('No se pudo leer la imagen');
+    img.src = url;
+  }
   function empresaHtml() {
-    const grp = (g, tit, ico) => `<div class="pn-box"><h3>${ico} ${tit}</h3>${CAMPOS.filter(c => c[3] === g).map(([k, l, t]) => {
+    const campo = ([k, l, t]) => {
       const v = esc(D.empresa[k] || ''), ok = String(D.empresa[k] || '').trim() ? ' ok' : '';
       const f = t === 'riesgo' ? `<select data-e="${k}"><option value="">Elige…</option>${['I', 'II', 'III', 'IV', 'V'].map(x => `<option${D.empresa[k] === x ? ' selected' : ''}>${x}</option>`).join('')}</select>`
+        : t === 'sector' ? `<select data-e="${k}"><option value="">Elige el sector…</option>${SECTORES.map(x => `<option value="${esc(x.n)}"${D.empresa[k] === x.n ? ' selected' : ''}>${esc(x.n)}${x.ciiu ? ` (CIIU ${x.ciiu})` : ''}</option>`).join('')}</select>`
         : t === 'area' ? `<textarea data-e="${k}" rows="3">${v}</textarea>` : `<input data-e="${k}" type="${t === 'number' ? 'number' : 'text'}" inputmode="${t === 'number' ? 'numeric' : 'text'}" value="${v}">`;
       return `<label class="pn-f${REQ.includes(k) ? '' : ' opt'}${ok}"><span>${l}</span>${f}</label>`;
-    }).join('')}</div>`;
-    const e = estandares();
+    };
+    const grp = (g, tit, ico, extra = '') => `<div class="pn-box"><h3>${ico} ${tit}</h3>${extra}${CAMPOS.filter(c => c[3] === g).map(campo).join('')}</div>`;
+    const e = estandares(), sc = sectorDe(), cl = clasif(), lg = D.empresa.logo;
+    const ident = `<div class="pn-idc">${lg ? `<img src="${lg}" alt="Logo">` : `<span class="pn-idc-ph">🏢</span>`}<span><b>${esc(D.empresa.comercial || D.empresa.nombre || 'Nombre de tu empresa')}</b><em>${esc(D.empresa.eslogan || 'Tu eslogan aquí')}</em></span></div>
+      <p class="pn-logo-b"><label class="pn-ib pn-upl">📷 ${lg ? 'Cambiar logo' : 'Subir logo'}<input type="file" accept="image/*" data-logo="1" hidden></label>${lg ? '<button class="pn-ib" data-logo-del="1">Quitar logo</button>' : ''}</p>`;
     return `<div class="pn-prog"><b>${pEmp()}%</b><i style="--p:${pEmp()}%"></i><span>Datos de la empresa completos</span></div>
-      ${grp('g', 'Datos generales', '🏢')}${grp('t', 'Trabajadores', '👷')}${grp('p', 'Procesos y sedes', '📍')}
-      <div class="pn-box pn-hl"><h3>Estándares mínimos que te aplican</h3>${e ? `<p class="pn-big">${e.n} estándares</p><p>Resolución 0312 de 2019, ${e.cap}. ${e.d}</p>` : '<p>Escribe el número de trabajadores y la clase de riesgo para saberlo.</p>'}</div>`;
+      ${grp('i', 'Identidad de la empresa', '🏷️', ident)}
+      ${grp('c', 'Clasificación de la empresa', '🧭', '<p class="pn-help" style="margin:0 0 8px">Con el sector, la clase de riesgo y el número de trabajadores, la app ajusta los estándares, el comité, las normas y los peligros de tus formatos.</p>')}
+      <div class="pn-box pn-hl"><h3>Lo que aplica a tu empresa</h3>${e ? `<p class="pn-big">${e.n} estándares mínimos</p><p>Resolución 0312 de 2019, ${e.cap}. ${e.d}</p>` : '<p>Escribe el número de trabajadores y la clase de riesgo para saber cuántos estándares te aplican.</p>'}
+        ${cl.map(([t, d]) => `<p class="pn-cl-i"><b>${t}:</b> ${esc(d)}</p>`).join('')}
+        ${sc && sc.nm.length ? `<h4>Normas propias de tu sector</h4><ul class="pn-cl">${sc.nm.map(([n, d]) => `<li><b>${esc(n)}</b> · ${esc(d)}</li>`).join('')}</ul>` : ''}
+        ${sc && sc.pg.length ? `<h4>Peligros frecuentes del sector</h4><p class="pn-chips">${sc.pg.map(([p]) => `<span>${esc(p)}</span>`).join('')}</p><p class="pn-help" style="margin:4px 0 0">Ya quedaron en tu Matriz de peligros (F-05) y en la Matriz legal (F-04).</p>` : ''}</div>
+      ${grp('g', 'Datos generales', '🏢')}${grp('t', 'Trabajadores', '👷')}${grp('p', 'Procesos y sedes', '📍')}`;
   }
 
   /* ---------- 2 · Diagnóstico ---------- */
@@ -122,7 +178,8 @@ window.VIEWS.panel = (() => {
   }
   function reqHtml() {
     const P = pasos(), its = ITEMS();
-    return `<p class="pn-help">La ISO 45001 tiene 7 capítulos que se cumplen (del 4 al 10). Toca uno para ver qué pide y los pasos para lograrlo. El marco legal colombiano está en <a href="#ruta">Ruta ISO 45001</a>.</p>
+    const sc = sectorDe();
+    return `${sc && sc.nm.length ? `<div class="pn-box pn-hl"><h3>🧭 Normas de tu sector: ${esc(sc.n)}</h3><ul class="pn-cl">${sc.nm.map(([n, d]) => `<li><b>${esc(n)}</b> · ${esc(d)}</li>`).join('')}</ul></div>` : `<p class="pn-help">💡 Elige el sector de tu empresa en <a href="#empresa">Empresa</a> para ver aquí las normas propias de tu sector.</p>`}<p class="pn-help">La ISO 45001 tiene 7 capítulos que se cumplen (del 4 al 10). Toca uno para ver qué pide y los pasos para lograrlo. El marco legal colombiano está en <a href="#ruta">Ruta ISO 45001</a>.</p>
       <div class="pn-list">${CAPS.map(([c, t, cl]) => {
         const mine = its.filter(it => capOf(it) === c), tot = mine.reduce((s, it) => s + it.p.length, 0), d = mine.reduce((s, it) => s + nIt(it, P), 0);
         return `<details class="pn-cap"${openCap === c ? ' open' : ''} data-cap="${c}"><summary><span class="pn-cn">${c}</span><span class="pn-it-t"><b>${t}</b><small>${tot ? Math.round(d / tot * 100) : 0}% de los pasos hechos</small></span><span class="pn-ch">›</span></summary>
@@ -134,14 +191,14 @@ window.VIEWS.panel = (() => {
   const E = () => D.empresa, hoy = () => new Date().toLocaleDateString('es-CO');
   const C = x => x ? esc(x) : '<span class="cmp">[COMPLETAR]</span>';
   const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const head = t => `<h1>${esc(t)}</h1><p><b>Empresa:</b> ${C(E().nombre)} · <b>NIT:</b> ${C(E().nit)} · <b>Fecha:</b> ${hoy()} · <b>Versión:</b> 1</p>`;
+  const head = t => `${E().logo ? `<p><img src="${E().logo}" height="64" alt="Logo"></p>` : ''}<h1>${esc(t)}</h1>${E().eslogan ? `<p><i>${esc(E().eslogan)}</i></p>` : ''}<p><b>Empresa:</b> ${C(E().nombre)} · <b>NIT:</b> ${C(E().nit)} · <b>Fecha:</b> ${hoy()} · <b>Versión:</b> 1</p>`;
   const firma = (...q) => `<table class="fr"><tr>${q.map(x => `<td>______________________<br>${x}</td>`).join('')}</tr></table>`;
   const FMTS = [
     { id: 'F01', t: 'Información de la empresa', k: 'doc', it: 'P1', g: () => head('F-01 Información de la empresa') + `<table>${CAMPOS.map(([k, l]) => `<tr><th>${l}</th><td>${C(E()[k]).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>${(() => { const e = estandares(); return e ? `<p><b>Estándares mínimos aplicables:</b> ${e.n} (Res. 0312 de 2019, ${e.cap}).</p>` : ''; })()}` },
     { id: 'F02', t: 'Política de seguridad y salud en el trabajo', k: 'doc', it: 'P4', g: () => head('F-02 Política de seguridad y salud en el trabajo') + `<p>${C(E().nombre)}, dedicada a ${C((E().actividad || "").replace(/^./, c => c.toLowerCase()))}, se compromete con la seguridad y la salud de sus trabajadores, contratistas y visitantes en todas sus sedes, y para ello:</p><ol><li>Identifica los peligros, evalúa y valora los riesgos y establece los controles necesarios.</li><li>Protege la seguridad y la salud de todos los trabajadores mediante la mejora continua del SG-SST.</li><li>Cumple la normatividad nacional vigente en riesgos laborales y los demás requisitos que suscriba.</li><li>Promueve la consulta y la participación de los trabajadores y del COPASST o vigía.</li><li>Asigna los recursos humanos, técnicos y financieros necesarios.</li></ol><p>Esta política se revisa al menos una vez al año, se publica en lugar visible y se comunica a todos.</p>` + firma(`${C(E().representante)}<br>Representante legal`) },
     { id: 'F03', t: 'Objetivos y plan de trabajo anual', k: 'csv', it: 'P9', g: () => [['Fase', 'Ítem', 'Actividad', 'Responsable', 'Fecha', 'Recursos', 'Estado'], ...ITEMS().flatMap(it => it.p.map((p, k) => [it.f.n, `${it.id} ${it.t}`, p, '', '', '', pasos()[`${it.id}.${k}`] ? 'Hecho' : 'Pendiente']))] },
-    { id: 'F04', t: 'Matriz de requisitos legales', k: 'csv', it: 'P8', g: () => [['Norma', 'Tema', 'Qué exige', 'Cómo se cumple', 'Responsable', 'Estado', 'Última revisión'], ...R().LEGAL.map(l => [l.n, l.g, l.d, '', '', '', ''])] },
-    { id: 'F05', t: 'Matriz de peligros y valoración de riesgos (GTC 45)', k: 'csv', it: 'P7', g: () => [['Proceso', 'Zona o lugar', 'Actividad', 'Tarea', 'Rutinaria (Sí/No)', 'Peligro: descripción', 'Peligro: clasificación', 'Efectos posibles', 'Controles existentes: fuente', 'Medio', 'Individuo', 'Nivel de deficiencia', 'Nivel de exposición', 'Nivel de probabilidad', 'Nivel de consecuencia', 'Nivel de riesgo', 'Aceptabilidad', 'Nº expuestos', 'Peor consecuencia', 'Requisito legal', 'Eliminación', 'Sustitución', 'Controles de ingeniería', 'Controles administrativos', 'EPP'], ...(lines(E().procesos).length ? lines(E().procesos) : ['[COMPLETAR]']).map(p => [p, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''])] },
+    { id: 'F04', t: 'Matriz de requisitos legales', k: 'csv', it: 'P8', g: () => [['Norma', 'Tema', 'Qué exige', 'Cómo se cumple', 'Responsable', 'Estado', 'Última revisión'], ...(sectorDe() ? sectorDe().nm.map(([n, d]) => [n, 'Sector: ' + sectorDe().n, d, '', '', '', '']) : []), ...R().LEGAL.map(l => [l.n, l.g, l.d, '', '', '', ''])] },
+    { id: 'F05', t: 'Matriz de peligros y valoración de riesgos (GTC 45)', k: 'csv', it: 'P7', g: () => [['Proceso', 'Zona o lugar', 'Actividad', 'Tarea', 'Rutinaria (Sí/No)', 'Peligro: descripción', 'Peligro: clasificación', 'Efectos posibles', 'Controles existentes: fuente', 'Medio', 'Individuo', 'Nivel de deficiencia', 'Nivel de exposición', 'Nivel de probabilidad', 'Nivel de consecuencia', 'Nivel de riesgo', 'Aceptabilidad', 'Nº expuestos', 'Peor consecuencia', 'Requisito legal', 'Eliminación', 'Sustitución', 'Controles de ingeniería', 'Controles administrativos', 'EPP'], ...(sectorDe() && sectorDe().pg.length ? sectorDe().pg.map(([pg, cl]) => [lines(E().procesos)[0] || '[COMPLETAR]', '', '', '', '', pg, cl, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']) : []), ...(lines(E().procesos).length ? lines(E().procesos) : ['[COMPLETAR]']).map(p => [p, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''])] },
     { id: 'F06', t: 'Perfil sociodemográfico y condiciones de salud', k: 'csv', it: 'H8', g: () => [['Nombre', 'Documento', 'Cargo', 'Edad', 'Sexo', 'Escolaridad', 'Estado civil', 'Antigüedad', 'Tipo de contrato', 'EPS', 'AFP', 'Fecha examen de ingreso', 'Fecha examen periódico', 'Concepto médico', 'Restricciones']] },
     { id: 'F07', t: 'Acta de conformación del COPASST', k: 'doc', it: 'P6', g: () => head('F-07 Acta de conformación del COPASST') + `<p>En ${C(E().ciudad)}, el día ${hoy()}, se reunieron los representantes del empleador y los trabajadores elegidos por votación para conformar el Comité Paritario de Seguridad y Salud en el Trabajo (Resolución 2013 de 1986), por un período de dos años.</p><table><tr><th>Representantes del empleador</th><th>Representantes de los trabajadores</th></tr><tr><td>Principal: [COMPLETAR]<br>Suplente: [COMPLETAR]</td><td>Principal: [COMPLETAR]<br>Suplente: [COMPLETAR]</td></tr></table><p>Presidente (designado por el empleador): [COMPLETAR]. Secretario (elegido por el comité): [COMPLETAR]. Reuniones: una vez al mes.</p>` + firma('Presidente', 'Secretario') },
     { id: 'F08', t: 'Plan de prevención, preparación y respuesta ante emergencias', k: 'doc', it: 'H7', g: () => head('F-08 Plan de emergencias') + `<h2>1. Información general</h2><p>Sedes: ${C(lines(E().sedes).join(', '))}. Trabajadores: ${C(E().trabajadores)}.</p><h2>2. Análisis de amenazas y vulnerabilidad</h2><p>Naturales, tecnológicas y sociales de cada sede: [COMPLETAR]</p><h2>3. Brigada de emergencias</h2><p>Integrantes, funciones y dotación: [COMPLETAR]</p><h2>4. Procedimientos operativos</h2><p>Evacuación, incendio, sismo, primeros auxilios, derrames: [COMPLETAR]</p><h2>5. Rutas y punto de encuentro</h2><p>[COMPLETAR]</p><h2>6. Contactos de emergencia</h2><p>Línea de emergencias 123 · ARL ${C(E().arl)}: [COMPLETAR]</p><h2>7. Simulacros</h2><p>Al menos uno al año, con acta y lecciones aprendidas.</p>` },
@@ -458,7 +515,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     return `<div class="pn pn-hub">
       <header class="pn-top"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><span class="pn-logo"><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" class="pn-el"><span><b>EmiLink</b><em>ISO 45001</em></span></span><a class="pn-ic pn-bell" href="#seguimiento" aria-label="Pendientes: ${al}">${ic.bell}${al ? `<i>${al}</i>` : ''}</a><button class="pn-ic pn-salir" data-salir="1" aria-label="Salir del sistema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><small>Salir</small></button></header>
       <main class="pn-body">
-        <h1 class="pn-hola">¡Hola!<span>${esc(E().nombre || 'Tu empresa')}</span></h1>
+        <h1 class="pn-hola">${E().logo ? `<img src="${E().logo}" alt="" class="pn-hola-logo">` : ''}<span class="pn-hola-t">¡Hola!<span>${esc(E().comercial || E().nombre || 'Tu empresa')}</span>${E().eslogan ? `<em>${esc(E().eslogan)}</em>` : ''}</span></h1>
         <div class="pn-hero"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-hero-t"><b>Peter</b> · tu guía ISO 45001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta ISO 45001</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Bienvenida</button></div>
         <nav class="pn-grid">${MODS.map(m => `<a href="#${m.id}" class="pn-tile">${m.i}<span>${m.t}</span></a>`).join('')}</nav>
         <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
@@ -509,6 +566,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.ver) return verFmt(FMTS.find(f => f.id === t.dataset.ver));
     if (t.dataset.dl) return bajar(FMTS.find(f => f.id === t.dataset.dl));
     if (t.dataset.subir) { const inp = root.querySelector('#pn-up-file'); inp.value = ''; inp.onchange = () => { const fl = inp.files[0]; if (fl) subirPC(FMTS.find(x => x.id === t.dataset.subir), fl); }; inp.click(); return; }
+    if (t.dataset.logoDel) { delete D.empresa.logo; save(); return renderMod(); }
     if (t.dataset.crearTodo) return crearTodo(t);
     if (t.dataset.indice) { window.open('indice?empresa=' + encodeURIComponent(E().nombre || 'Mi empresa'), '_blank'); return; }
     if (t.dataset.abrirPc) { fetch('api/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa' }) }).then(r => r.json()).then(j => toast(j.ok ? 'Abriendo la carpeta en el computador' : 'Primero crea el sistema o guarda un formato')).catch(() => toast('No se pudo abrir')); return; }
@@ -526,7 +584,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const f = e.target.dataset.e; if (f) { D.empresa[f] = e.target.value; save(); const p = root.querySelector('.pn-prog'); if (p) { p.querySelector('b').textContent = pEmp() + '%'; p.querySelector('i').style.setProperty('--p', pEmp() + '%'); } e.target.closest('.pn-f')?.classList.toggle('ok', !!e.target.value.trim()); }
   }
   function onChange(e) {
-    if (e.target.dataset.e) { if (e.target.dataset.e === 'riesgo' || e.target.dataset.e === 'trabajadores') renderMod(); return; }
+    if (e.target.dataset.e) { if (['riesgo', 'trabajadores', 'sector', 'vehiculos', 'nombre', 'comercial', 'eslogan'].includes(e.target.dataset.e)) renderMod(); return; }
+    if (e.target.dataset.logo) return cargarLogo(e.target.files[0]);
     if (e.target.dataset.ak) { const A = load(LSA, {}), a = ACTS.find(x => x.id === e.target.dataset.ak); if (e.target.checked) A[a.id] = periodo(a.f); else delete A[a.id]; store(LSA, A); openFreq = a.f; return setTimeout(renderMod, 250); }
     const k = e.target.dataset.k; if (!k) return;
     const P = pasos(); if (e.target.checked) P[k] = true; else delete P[k]; store(LSR, P);
