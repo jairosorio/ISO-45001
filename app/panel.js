@@ -122,7 +122,8 @@ window.VIEWS.panel = (() => {
     const grp = (g, tit, ico, extra = '') => `<div class="pn-box"><h3>${ico} ${tit}</h3>${extra}${CAMPOS.filter(c => c[3] === g).map(campo).join('')}</div>`;
     const e = estandares(), sc = sectorDe(), cl = clasif(), lg = D.empresa.logo;
     const ident = `<div class="pn-idc">${lg ? `<img src="${lg}" alt="Logo">` : `<span class="pn-idc-ph">🏢</span>`}<span><b>${esc(D.empresa.comercial || D.empresa.nombre || 'Nombre de tu empresa')}</b><em>${esc(D.empresa.eslogan || 'Tu eslogan aquí')}</em></span></div>
-      <p class="pn-logo-b"><label class="pn-ib pn-upl">📷 ${lg ? 'Cambiar logo' : 'Subir logo'}<input type="file" accept="image/*" data-logo="1" hidden></label>${lg ? '<button class="pn-ib" data-logo-del="1">Quitar logo</button>' : ''}</p>`;
+      <p class="pn-logo-b"><label class="pn-ib pn-upl">📷 ${lg ? 'Cambiar logo' : 'Subir logo'}<input type="file" accept="image/*" data-logo="1" hidden></label>${lg ? '<button class="pn-ib" data-logo-del="1">Quitar logo</button>' : ''}</p>
+      <p class="pn-logo-b"><span class="pn-help" style="margin:0;align-self:center">O usa el de EmiLink:</span><button class="pn-ib pn-logo-op" data-logo-app="app/img/emilink-blanco.jpg"><img src="app/img/emilink-blanco.jpg" alt="">Logo completo</button><button class="pn-ib pn-logo-op" data-logo-app="app/img/emilink-mark-blanco.jpg"><img src="app/img/emilink-mark-blanco.jpg" alt="">Solo el símbolo</button></p>`;
     return `<div class="pn-prog"><b>${pEmp()}%</b><i style="--p:${pEmp()}%"></i><span>Datos de la empresa completos</span></div>
       ${grp('i', 'Identidad de la empresa', '🏷️', ident)}
       ${grp('c', 'Clasificación de la empresa', '🧭', '<p class="pn-help" style="margin:0 0 8px">Con el sector, la clase de riesgo y el número de trabajadores, la app ajusta los estándares, el comité, las normas y los peligros de tus formatos.</p>')}
@@ -627,6 +628,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.firmar) return firmarFmt(t.dataset.firmar);
     if (t.dataset.f28firma) { const [i, j] = t.dataset.f28firma.split('.').map(Number); return firmarAsist(i, j); }
     if (t.dataset.firmaDel) { const [fid, i] = t.dataset.firmaDel.split('.'); D.firmas[fid].splice(+i, 1); save(); return verFmt(FMTS.find(f => f.id === fid)); }
+    if (t.dataset.logoApp) { fetch(t.dataset.logoApp).then(r => r.blob()).then(b => { if (!D.empresa.eslogan && /emilink-blanco/.test(t.dataset.logoApp)) D.empresa.eslogan = 'Conecta. Automatiza. Evoluciona.'; cargarLogo(b); }).catch(() => toast('No se pudo cargar el logo')); return; }
     if (t.dataset.logoDel) { delete D.empresa.logo; save(); return renderMod(); }
     if (t.dataset.crearTodo) return crearTodo(t);
     if (t.dataset.indice) { window.open('indice?empresa=' + encodeURIComponent(E().nombre || 'Mi empresa'), '_blank'); return; }
