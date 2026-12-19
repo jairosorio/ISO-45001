@@ -228,11 +228,17 @@ window.VIEWS.panel = (() => {
   const FMT_DE = {}; FMTS.forEach(f => { if (!FMT_DE[f.it]) FMT_DE[f.it] = f.id; });
   const csvTxt = rows => '﻿' + rows.map(r => r.map(c => { const s = String(c ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
   const docTxt = f => `<html><head><meta charset="utf-8"><title>${esc(f.t)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:16pt;color:#0a3fd1}h2{font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}.fr td{border:0;padding-top:40px}</style></head><body>${f.g()}${firmasDoc(f.id)}</body></html>`;
+  /* Para el Excel real: logo, nombre, eslogan y las firmas dibujadas (fila de datos, columna, imagen) */
+  function xlsExtra(f) {
+    const e = E(), imgs = [];
+    if (f.id === 'F28') { let k = 1; D.asist.forEach(a => a.p.forEach((x, j) => { if (a.fi && a.fi[j] && a.fi[j].img) imgs.push([k, 8, a.fi[j].img]); k++; })); }
+    return { logo: e.logo || '', nombre: e.comercial || e.nombre || '', eslogan: e.eslogan || '', nit: e.nit || '', imgs };
+  }
   function fileOf(f) { return f.k === 'csv' ? { name: `${f.id}-${slug(f.t)}.csv`, type: 'text/csv;charset=utf-8', body: csvTxt(f.g()) } : { name: `${f.id}-${slug(f.t)}.doc`, type: 'application/msword', body: docTxt(f) }; }
   const slug = s => X.words(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
   async function bajarReal(f) {
     try {
-      const o = fileOf(f), r = await fetch('api/convertir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: f.id.replace('F', 'F-'), titulo: f.t, ext: f.k, contenido: o.body }) });
+      const o = fileOf(f), r = await fetch('api/convertir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: f.id.replace('F', 'F-'), titulo: f.t, ext: f.k, contenido: o.body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }) });
       if (!r.ok) throw 0; const u = URL.createObjectURL(await r.blob()), a = document.createElement('a');
       a.href = u; a.download = `${f.id.replace('F', 'F-')} ${f.t.slice(0, 40)}.${f.k === 'csv' ? 'xlsx' : 'docx'}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
       toast(`Descargando ${a.download}. Llénalo y súbelo con ⬆️`);
@@ -344,7 +350,7 @@ window.VIEWS.panel = (() => {
   async function guardarPC(f) {
     const o = fileOf(f);
     try {
-      const r = await fetch('api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', id: f.id.replace('F', 'F-'), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: o.body }) });
+      const r = await fetch('api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', id: f.id.replace('F', 'F-'), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: o.body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error);
       toast('Guardado en el computador: ' + j.archivo);
     } catch (e) { toast('No se pudo guardar en el computador: ' + e.message); }
@@ -352,7 +358,7 @@ window.VIEWS.panel = (() => {
   async function crearTodo(btn) {
     btn.disabled = true; btn.textContent = 'Creando carpetas…';
     try {
-      const formatos = FMTS.map(f => ({ id: f.id.replace('F', 'F-'), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: fileOf(f).body }));
+      const formatos = FMTS.map(f => ({ id: f.id.replace('F', 'F-'), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: fileOf(f).body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }));
       const r = await fetch('api/crear-todo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', formatos }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error);
       toast(`Listo: ${j.total} formatos en 7 capítulos. Toca «Ver índice» para abrirlos.`);
