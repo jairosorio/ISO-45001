@@ -172,7 +172,25 @@ window.VIEWS.panel = (() => {
   const docTxt = f => `<html><head><meta charset="utf-8"><title>${esc(f.t)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:16pt;color:#0a3fd1}h2{font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}.fr td{border:0;padding-top:40px}</style></head><body>${f.g()}</body></html>`;
   function fileOf(f) { return f.k === 'csv' ? { name: `${f.id}-${slug(f.t)}.csv`, type: 'text/csv;charset=utf-8', body: csvTxt(f.g()) } : { name: `${f.id}-${slug(f.t)}.doc`, type: 'application/msword', body: docTxt(f) }; }
   const slug = s => X.words(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  async function bajarReal(f) {
+    try {
+      const o = fileOf(f), r = await fetch('api/convertir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: f.id.replace('F', 'F-'), titulo: f.t, ext: f.k, contenido: o.body }) });
+      if (!r.ok) throw 0; const u = URL.createObjectURL(await r.blob()), a = document.createElement('a');
+      a.href = u; a.download = `${f.id.replace('F', 'F-')} ${f.t.slice(0, 40)}.${f.k === 'csv' ? 'xlsx' : 'docx'}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      toast(`Descargando ${a.download}. Llénalo y súbelo con ⬆️`);
+    } catch { SRV.ok = false; bajar(f); SRV.ok = true; }
+  }
+  async function subirPC(f, file) {
+    if (file.size > 4e7) return toast('El archivo pesa más de 40 MB');
+    toast('Subiendo al PC…');
+    try {
+      const q = new URLSearchParams({ empresa: E().nombre || 'Mi empresa', id: f.id.replace('F', 'F-'), titulo: f.t, cap: capFmt(f), nombre: file.name });
+      const r = await fetch('api/subir?' + q, { method: 'POST', body: file }), j = await r.json(); if (!j.ok) throw new Error(j.error);
+      toast('✓ Guardado en el PC: ' + j.archivo.split('/').pop());
+    } catch (e) { toast('No se pudo subir: ' + e.message); }
+  }
   function bajar(f) {
+    if (SRV.ok) return bajarReal(f);
     const o = fileOf(f);
     try { const u = URL.createObjectURL(new Blob([o.body], { type: o.type })); const a = document.createElement('a'); a.href = u; a.download = o.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast(`Descargando ${o.name}`); }
     catch { toast('Este navegador no permite descargar aquí. Usa «Ver» y copia el contenido.'); }
@@ -188,17 +206,18 @@ window.VIEWS.panel = (() => {
     const caps = [...new Set(FMTS.map(capFmt))].sort((a, b) => a - b);
     return `<p class="pn-help">Formatos listos con los datos de tu empresa, ordenados por capítulo de la ISO 45001. Los de Word (W) traen marcado <span class="cmp">[COMPLETAR]</span> lo que falta; los de Excel (X) se abren como hoja de cálculo.</p>
       <div id="pn-srv">${srvHtml()}</div>
-      ${caps.map(c => `<h4 class="pn-caph"><span class="pn-capb">${CAPF[c] || ''}</span>Capítulo ${c} · ${CAPN[c] || ''}</h4><div class="pn-list">${FMTS.filter(f => capFmt(f) === c).map(f => `<div class="pn-doc${hlFmt === f.id ? ' hl' : ''}" id="fmt-${f.id}"><span class="pn-ft ${f.k}">${f.k === 'csv' ? 'X' : 'W'}</span><span class="pn-it-t"><b>${f.id.replace('F', 'F-')} ${esc(f.t)}</b><small>Ítem ${f.it} de la ruta</small></span><button class="pn-ib" data-ver="${f.id}" aria-label="Ver ${esc(f.t)}">Ver</button><button class="pn-ib dl" data-dl="${f.id}" aria-label="Descargar ${esc(f.t)}">${ic.dl}</button></div>`).join('')}</div>`).join('')}`;
+      ${caps.map(c => `<h4 class="pn-caph"><span class="pn-capb">${CAPF[c] || ''}</span>Capítulo ${c} · ${CAPN[c] || ''}</h4><div class="pn-list">${FMTS.filter(f => capFmt(f) === c).map(f => `<div class="pn-doc${hlFmt === f.id ? ' hl' : ''}" id="fmt-${f.id}"><span class="pn-ft ${f.k}">${f.k === 'csv' ? 'X' : 'W'}</span><span class="pn-it-t"><b>${f.id.replace('F', 'F-')} ${esc(f.t)}</b><small>Ítem ${f.it} de la ruta</small></span><button class="pn-ib" data-ver="${f.id}" aria-label="Ver ${esc(f.t)}">Ver</button><button class="pn-ib dl" data-dl="${f.id}" aria-label="Descargar ${esc(f.t)}">${ic.dl}</button>${SRV.ok ? `<button class="pn-ib pn-up" data-subir="${f.id}" aria-label="Subir al PC ${esc(f.t)}" title="Subir al PC">⬆️</button>` : ''}</div>`).join('')}</div>`).join('')}
+      <input type="file" id="pn-up-file" hidden accept=".docx,.xlsx,.doc,.xls,.csv,.pdf,.jpg,.jpeg,.png,.heic,.webp">`;
   }
   function verFmt(f) {
     const body = f.k === 'csv' ? (() => { const r = f.g(); return `<div class="scroll"><table class="pn-tb"><tr>${r[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr>${r.slice(1, 40).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>${r.length > 41 ? `<p class="pn-help">… y ${r.length - 41} filas más en el archivo.</p>` : ''}`; })() : `<div class="pn-paper">${f.g()}</div>`;
     const form = f.id === 'F28' ? `<form class="pn-f28" id="pn-f28"><h4>✍️ Registrar una charla o capacitación</h4><div class="g2"><label>Fecha<input name="fecha" type="date" value="${new Date().toISOString().slice(0, 10)}"></label><label>Tipo<select name="tipo"><option>Charla 5 min</option><option>Capacitación</option><option>Inducción</option></select></label></div><label>Tema<input name="tema" placeholder="Ej.: uso correcto del arnés"></label><div class="g2"><label>Facilitador<input name="fac" value="${esc(E().responsable || '')}"></label><label>Duración<input name="dur" placeholder="15 min"></label></div><label>Asistentes (uno por línea: nombre, documento, cargo)<textarea name="p" rows="4" placeholder="Ana Pérez, 1020304050, Operaria&#10;Luis Gómez, 80123456, Soldador"></textarea></label><button class="pn-f28-ok">Agregar al registro</button>${D.asist.length ? `<p class="pn-ref">${D.asist.length} registro(s) · ${D.asist.reduce((n, a) => n + a.p.length, 0)} asistentes. <button type="button" class="pn-link" data-f28clear="1">Vaciar</button></p>` : ''}</form>` : '';
-    sheet(f.id.replace('F', 'F-') + ' ' + f.t, form + body + `<p class="pn-acts"><button data-dl="${f.id}">Descargar</button><button data-copy="${f.id}">Copiar texto</button>${SRV.ok ? `<button class="pn-save" data-save="${f.id}">💾 Guardar en el computador</button>` : ''}</p>`);
+    sheet(f.id.replace('F', 'F-') + ' ' + f.t, form + body + `<p class="pn-acts"><button data-dl="${f.id}">Descargar</button><button data-copy="${f.id}">Copiar texto</button>${SRV.ok ? `<button class="pn-save" data-save="${f.id}">💾 Guardar en el computador</button><button data-subir="${f.id}">⬆️ Subir archivo lleno</button>` : ''}</p>`);
     if (f.id === 'F28') { const fm = root.querySelector('#pn-f28'); fm.onsubmit = ev => { ev.preventDefault(); const v = Object.fromEntries(new FormData(fm)); const P = String(v.p || '').split('\n').map(x => x.split(',').map(y => y.trim())).filter(x => x[0]); if (!v.tema || !P.length) return toast('Escribe el tema y al menos un asistente'); D.asist.push({ fecha: v.fecha, tipo: v.tipo, tema: v.tema, fac: v.fac, dur: v.dur, p: P }); save(); toast(`Registrados ${P.length} asistentes`); verFmt(f); }; }
   }
   /* Servidor local en el computador (opcional): si existe, los formatos se guardan como archivos */
   const SRV = { ok: false };
-  fetch('api/estado', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) { SRV.ok = true; SRV.carpeta = j.carpeta; const b = root && root.querySelector('#pn-srv'); if (b) b.innerHTML = srvHtml(); } }).catch(() => { });
+  fetch('api/estado', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) { SRV.ok = true; SRV.carpeta = j.carpeta; if (root && mod === 'documentos') renderMod(); } }).catch(() => { });
   async function guardarPC(f) {
     const o = fileOf(f);
     try {
@@ -489,6 +508,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.fmt) { hlFmt = t.dataset.fmt; sessionStorage.setItem('pn-focus', 'fmt-' + hlFmt); }
     if (t.dataset.ver) return verFmt(FMTS.find(f => f.id === t.dataset.ver));
     if (t.dataset.dl) return bajar(FMTS.find(f => f.id === t.dataset.dl));
+    if (t.dataset.subir) { const inp = root.querySelector('#pn-up-file'); inp.value = ''; inp.onchange = () => { const fl = inp.files[0]; if (fl) subirPC(FMTS.find(x => x.id === t.dataset.subir), fl); }; inp.click(); return; }
     if (t.dataset.crearTodo) return crearTodo(t);
     if (t.dataset.indice) { window.open('indice?empresa=' + encodeURIComponent(E().nombre || 'Mi empresa'), '_blank'); return; }
     if (t.dataset.abrirPc) { fetch('api/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa' }) }).then(r => r.json()).then(j => toast(j.ok ? 'Abriendo la carpeta en el computador' : 'Primero crea el sistema o guarda un formato')).catch(() => toast('No se pudo abrir')); return; }
