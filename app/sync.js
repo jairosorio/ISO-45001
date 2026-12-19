@@ -1,8 +1,9 @@
 /* EmiLink · ISO 45001 — sincroniza los datos de la app entre el PC y el celular
-   cuando la app se abre desde el servidor del computador (http://localhost:4501 o http://192.168.x.x:4501).
+   cuando la app se abre desde el servidor del computador (http://localhost:4501, http://192.168.x.x:4501 o https://…ts.net con Tailscale).
    En GitHub o en Claude (https) no hace nada: los datos siguen solo en el navegador. */
 (function () {
-  if (location.protocol !== 'http:') return;
+  /* http (PC o WiFi) o https de Tailscale (*.ts.net), que también sirve el PC */
+  if (location.protocol !== 'http:' && !/\.ts\.net$/i.test(location.hostname)) return;
   const KEYS = ['sst-panel-v1', 'sst-ruta-pasos-v1', 'sst-actividades-v1', 'sst-gestion', 'sst-trabajador', 'norma-sst45001-v1'];
   const TS = 'sst-sync-ts', ls = window.localStorage, P = Storage.prototype, set0 = P.setItem, rem0 = P.removeItem, get0 = P.getItem;
   let ts = {}; try { ts = JSON.parse(get0.call(ls, TS) || '{}') || {}; } catch { ts = {}; }
@@ -19,7 +20,10 @@
   const nombre = v => { try { return String((JSON.parse(v || '{}').empresa || {}).nombre || '').trim(); } catch { return ''; } };
   const real = v => { const n = nombre(v); return !!n && !/metalmec[aá]nica andina/i.test(n); };
   /* 1 · Al abrir: tomar lo más nuevo. Datos de antes de la sincronización: gana el que tenga más información */
-  KEYS.forEach(k => {
+  /* Dispositivo nuevo o con datos de ejemplo y PC con empresa real: todo se toma del PC, sin subir nada */
+  const sp = srv.datos['sst-panel-v1'], equipoNuevo = !!(sp && real(sp.v)) && !real(get0.call(ls, 'sst-panel-v1'));
+  if (equipoNuevo) { KEYS.forEach(k => { const s = srv.datos[k]; if (s) aplicar(k, s); else rem0.call(ls, k); }); }
+  else KEYS.forEach(k => {
     const s = srv.datos[k], l = get0.call(ls, k), lt = ts[k] || 0;
     if (!s) { if (l != null) subir(k); return; }
     if (k === 'sst-panel-v1' && real(s.v) !== real(l)) { if (real(s.v)) aplicar(k, s); else subir(k); return; }
