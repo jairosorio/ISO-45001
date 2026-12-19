@@ -182,7 +182,7 @@ window.VIEWS.panel = (() => {
   const CAPF = { 4: 'P', 5: 'P', 6: 'P', 7: 'H', 8: 'H', 9: 'V', 10: 'A' };
   const capFmt = f => { const it = ITEMS().find(i => i.id === f.it); return it ? capOf(it) : 0; };
   function srvHtml() {
-    return SRV.ok ? `<div class="pn-srv"><b>🖥️ Conectado al servidor de tu computador</b><span>Crea en una sola vez todas las carpetas de la ISO 45001 (capítulos 4 a 10) con sus 29 formatos.</span><p><button class="pn-save" data-crear-todo="1">🗂️ Crear todo el sistema en el computador</button><button class="pn-ib" data-abrir-pc="1">📂 Abrir carpeta</button></p></div>` : '';
+    return SRV.ok ? `<div class="pn-srv"><b>🖥️ Conectado al servidor de tu computador</b><span>Crea en una sola vez todas las carpetas de la ISO 45001 (capítulos 4 a 10) con sus 29 formatos en Word y Excel.</span><p><button class="pn-save" data-crear-todo="1">🗂️ Crear todo el sistema en el computador</button><button class="pn-ib" data-indice="1">📑 Ver índice</button><button class="pn-ib" data-abrir-pc="1">📂 Abrir carpeta</button></p></div>` : '';
   }
   function docsHtml() {
     const caps = [...new Set(FMTS.map(capFmt))].sort((a, b) => a - b);
@@ -213,7 +213,7 @@ window.VIEWS.panel = (() => {
       const formatos = FMTS.map(f => ({ id: f.id.replace('F', 'F-'), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: fileOf(f).body }));
       const r = await fetch('api/crear-todo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', formatos }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error);
-      toast(`Listo: ${j.total} formatos en 7 capítulos. Abre INDICE.html en la carpeta ${j.carpeta}`);
+      toast(`Listo: ${j.total} formatos en 7 capítulos. Toca «Ver índice» para abrirlos.`);
       btn.textContent = '✓ Sistema creado (crear de nuevo)';
     } catch (e) { toast('No se pudo crear: ' + e.message); btn.textContent = '🗂️ Crear todo el sistema en el computador'; }
     btn.disabled = false;
@@ -490,6 +490,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.ver) return verFmt(FMTS.find(f => f.id === t.dataset.ver));
     if (t.dataset.dl) return bajar(FMTS.find(f => f.id === t.dataset.dl));
     if (t.dataset.crearTodo) return crearTodo(t);
+    if (t.dataset.indice) { window.open('indice?empresa=' + encodeURIComponent(E().nombre || 'Mi empresa'), '_blank'); return; }
     if (t.dataset.abrirPc) { fetch('api/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa' }) }).then(r => r.json()).then(j => toast(j.ok ? 'Abriendo la carpeta en el computador' : 'Primero crea el sistema o guarda un formato')).catch(() => toast('No se pudo abrir')); return; }
     if (t.dataset.save) return guardarPC(FMTS.find(f => f.id === t.dataset.save));
     if (t.dataset.f28clear) { D.asist = []; save(); return verFmt(FMTS.find(f => f.id === 'F28')); }
