@@ -1,0 +1,63 @@
+/* EmiLink · ISO 45001 — sincroniza los datos de la app entre el PC y el celular
+   cuando la app se abre desde el servidor del computador (http://localhost:4501 o http://192.168.x.x:4501).
+   En GitHub o en Claude (https) no hace nada: los datos siguen solo en el navegador. */
+(function () {
+  if (location.protocol !== 'http:') return;
+  const KEYS = ['sst-panel-v1', 'sst-ruta-pasos-v1', 'sst-actividades-v1', 'sst-gestion', 'sst-trabajador', 'norma-sst45001-v1'];
+  const TS = 'sst-sync-ts', ls = window.localStorage, P = Storage.prototype, set0 = P.setItem, rem0 = P.removeItem, get0 = P.getItem;
+  let ts = {}; try { ts = JSON.parse(get0.call(ls, TS) || '{}') || {}; } catch { ts = {}; }
+  let srv = null;
+  try { const x = new XMLHttpRequest(); x.open('GET', 'api/datos', false); x.send(); if (x.status === 200) srv = JSON.parse(x.responseText); } catch { }
+  if (!srv || !srv.datos) return;
+
+  let rev = srv.rev || 0, dirty = {}, timer = null;
+  const saveTs = () => set0.call(ls, TS, JSON.stringify(ts));
+  const aplicar = (k, s) => { if (s.v == null) rem0.call(ls, k); else set0.call(ls, k, s.v); ts[k] = s.ts; };
+  const subir = k => { dirty[k] = (dirty[k] || 0) + 1; clearTimeout(timer); timer = setTimeout(enviar, 600); };
+
+  /* 1 · Al abrir: tomar lo más nuevo. Datos de antes de la sincronización: gana el que tenga más información */
+  KEYS.forEach(k => {
+    const s = srv.datos[k], l = get0.call(ls, k), lt = ts[k] || 0;
+    if (!s) { if (l != null) subir(k); return; }
+    if (lt === 0 && l != null) { if (l.length > String(s.v || '').length) subir(k); else aplicar(k, s); return; }
+    if (s.ts > lt) aplicar(k, s); else if (lt > s.ts) subir(k);
+  });
+  saveTs();
+
+  /* 2 · Cada cambio en este dispositivo se envía al computador */
+  P.setItem = function (k, v) { set0.call(this, k, v); if (this === ls && KEYS.includes(k)) subir(k); };
+  P.removeItem = function (k) { rem0.call(this, k); if (this === ls && KEYS.includes(k)) subir(k); };
+  function enviar() {
+    const env = { ...dirty }, cambios = {}; dirty = {};
+    Object.keys(env).forEach(k => { cambios[k] = get0.call(ls, k); });
+    if (!Object.keys(cambios).length) return;
+    fetch('api/datos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cambios }), keepalive: true })
+      .then(r => r.json()).then(j => { rev = j.rev; Object.keys(j.ts || {}).forEach(k => { if (!dirty[k]) ts[k] = j.ts[k]; }); saveTs(); })
+      .catch(() => { Object.keys(env).forEach(k => { dirty[k] = (dirty[k] || 0) + env[k]; }); clearTimeout(timer); timer = setTimeout(enviar, 5000); });
+  }
+  addEventListener('pagehide', () => { if (Object.keys(dirty).length) enviar(); });
+
+  /* 3 · Traer lo que se cambió en el otro dispositivo */
+  const ocupado = () => { const a = document.activeElement; return (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('.sheet.open, #pn-ov:not([hidden])'); };
+  let nuevo = null;
+  function revisar() {
+    if (document.hidden) return;
+    if (nuevo) {
+      if (ocupado()) return;
+      let cambio = false;
+      KEYS.forEach(k => { const s = nuevo[k]; if (s && !dirty[k] && s.ts > (ts[k] || 0)) { if (get0.call(ls, k) !== s.v) cambio = true; aplicar(k, s); } });
+      nuevo = null; saveTs();
+      if (cambio) { sessionStorage.setItem('sync-msg', '1'); location.reload(); }
+      return;
+    }
+    fetch('api/datos?rev=' + rev, { cache: 'no-store' }).then(r => r.json()).then(j => {
+      if (!j.datos) return; rev = j.rev;
+      if (KEYS.some(k => { const s = j.datos[k]; return s && !dirty[k] && s.ts > (ts[k] || 0) && get0.call(ls, k) !== s.v; })) { nuevo = j.datos; revisar(); }
+      else { KEYS.forEach(k => { const s = j.datos[k]; if (s && !dirty[k] && s.ts > (ts[k] || 0)) ts[k] = s.ts; }); saveTs(); }
+    }).catch(() => { });
+  }
+  setInterval(revisar, 8000);
+  document.addEventListener('visibilitychange', revisar);
+  window.SYNC = { ok: true, ahora: revisar };
+  if (sessionStorage.getItem('sync-msg')) { sessionStorage.removeItem('sync-msg'); addEventListener('load', () => setTimeout(() => window.toast && toast('🔄 Actualizado con los cambios del otro dispositivo'), 600)); }
+})();
