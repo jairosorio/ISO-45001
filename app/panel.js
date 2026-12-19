@@ -11,7 +11,7 @@ window.VIEWS.panel = (() => {
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
   let D = load(LS, {});
   D.empresa = D.empresa || { nombre: X.ORG.nombre, actividad: X.ORG.actividad, trabajadores: String(X.ORG.trabajadores), sedes: X.ORG.sedes };
-  D.diag = D.diag || {}; D.chat = D.chat || [];
+  D.diag = D.diag || {}; D.chat = D.chat || []; D.asist = D.asist || [];
   const save = () => store(LS, D);
   const pasos = () => load(LSR, {});
 
@@ -164,7 +164,7 @@ window.VIEWS.panel = (() => {
     { id: 'F25', t: 'Plan de mejoramiento por estándares mínimos', k: 'csv', it: 'A2', g: () => [['Estándar no cumplido', 'Actividad de mejora', 'Responsable', 'Recursos', 'Fecha de inicio', 'Fecha final', 'Avance (%)', 'Seguimiento'], ...DIAG.filter(([k]) => D.diag[k] !== 'si').map(([k, t]) => [t, '', '', '', '', '', '0', ''])] },
     { id: 'F26', t: 'Registro de mejoras', k: 'csv', it: 'A3', g: () => [['Fecha', 'Idea de mejora', 'Propuesta por (trabajador, COPASST, gerencia)', 'Beneficio esperado', 'Aprobada (Sí/No)', 'Responsable', 'Fecha de implementación', 'Resultado obtenido']] },
     { id: 'F27', t: 'Permiso de trabajo de alto riesgo', k: 'doc', it: 'H4', g: () => head('F-27 Permiso de trabajo de alto riesgo') + `<table>${['Tipo de trabajo (alturas · espacio confinado · en caliente · eléctrico)', 'Lugar', 'Fecha y hora de inicio y fin', 'Descripción de la tarea', 'Trabajadores autorizados y certificados', 'Peligros identificados', 'Controles y aislamientos', 'EPP y equipos de protección contra caídas', 'Plan de rescate', 'Verificación del área antes de iniciar', 'Cierre del permiso'].map(x => `<tr><th>${x}</th><td>[COMPLETAR]</td></tr>`).join('')}</table>` + firma('Trabajador ejecutante', 'Coordinador de trabajo en alturas', 'Emisor del permiso') },
-    { id: 'F28', t: 'Registro de asistencia a charlas y capacitaciones', k: 'csv', it: 'H1', g: () => [['Fecha', 'Tema', 'Tipo (charla 5 min · capacitación · inducción)', 'Facilitador', 'Duración', 'Nombre del asistente', 'Documento', 'Cargo', 'Firma']] },
+    { id: 'F28', t: 'Registro de asistencia a charlas y capacitaciones', k: 'csv', it: 'H1', g: () => [['Fecha', 'Tema', 'Tipo (charla 5 min · capacitación · inducción)', 'Facilitador', 'Duración', 'Nombre del asistente', 'Documento', 'Cargo', 'Firma'], ...D.asist.flatMap(a => a.p.map(x => [a.fecha, a.tema, a.tipo, a.fac, a.dur, x[0] || '', x[1] || '', x[2] || '', '']))] },
     { id: 'F29', t: 'Acta de reunión de comité (COPASST o Convivencia)', k: 'doc', it: 'P6', g: () => head('F-29 Acta de reunión de comité') + `<table>${['Comité (COPASST / Convivencia Laboral)', 'Acta Nº', 'Fecha, hora y lugar', 'Asistentes', 'Orden del día', 'Seguimiento a compromisos anteriores', 'Temas tratados (inspecciones, accidentes, quejas)', 'Compromisos (qué, quién, cuándo)', 'Próxima reunión'].map(x => `<tr><th>${x}</th><td>[COMPLETAR]</td></tr>`).join('')}</table>` + firma('Presidente del comité', 'Secretario del comité') }
   ];
   const FMT_DE = {}; FMTS.forEach(f => { if (!FMT_DE[f.it]) FMT_DE[f.it] = f.id; });
@@ -184,7 +184,20 @@ window.VIEWS.panel = (() => {
   }
   function verFmt(f) {
     const body = f.k === 'csv' ? (() => { const r = f.g(); return `<div class="scroll"><table class="pn-tb"><tr>${r[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr>${r.slice(1, 40).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>${r.length > 41 ? `<p class="pn-help">… y ${r.length - 41} filas más en el archivo.</p>` : ''}`; })() : `<div class="pn-paper">${f.g()}</div>`;
-    sheet(f.id.replace('F', 'F-') + ' ' + f.t, body + `<p class="pn-acts"><button data-dl="${f.id}">Descargar</button><button data-copy="${f.id}">Copiar texto</button></p>`);
+    const form = f.id === 'F28' ? `<form class="pn-f28" id="pn-f28"><h4>✍️ Registrar una charla o capacitación</h4><div class="g2"><label>Fecha<input name="fecha" type="date" value="${new Date().toISOString().slice(0, 10)}"></label><label>Tipo<select name="tipo"><option>Charla 5 min</option><option>Capacitación</option><option>Inducción</option></select></label></div><label>Tema<input name="tema" placeholder="Ej.: uso correcto del arnés"></label><div class="g2"><label>Facilitador<input name="fac" value="${esc(E().responsable || '')}"></label><label>Duración<input name="dur" placeholder="15 min"></label></div><label>Asistentes (uno por línea: nombre, documento, cargo)<textarea name="p" rows="4" placeholder="Ana Pérez, 1020304050, Operaria&#10;Luis Gómez, 80123456, Soldador"></textarea></label><button class="pn-f28-ok">Agregar al registro</button>${D.asist.length ? `<p class="pn-ref">${D.asist.length} registro(s) · ${D.asist.reduce((n, a) => n + a.p.length, 0)} asistentes. <button type="button" class="pn-link" data-f28clear="1">Vaciar</button></p>` : ''}</form>` : '';
+    sheet(f.id.replace('F', 'F-') + ' ' + f.t, form + body + `<p class="pn-acts"><button data-dl="${f.id}">Descargar</button><button data-copy="${f.id}">Copiar texto</button>${SRV.ok ? `<button class="pn-save" data-save="${f.id}">💾 Guardar en el computador</button>` : ''}</p>`);
+    if (f.id === 'F28') { const fm = root.querySelector('#pn-f28'); fm.onsubmit = ev => { ev.preventDefault(); const v = Object.fromEntries(new FormData(fm)); const P = String(v.p || '').split('\n').map(x => x.split(',').map(y => y.trim())).filter(x => x[0]); if (!v.tema || !P.length) return toast('Escribe el tema y al menos un asistente'); D.asist.push({ fecha: v.fecha, tipo: v.tipo, tema: v.tema, fac: v.fac, dur: v.dur, p: P }); save(); toast(`Registrados ${P.length} asistentes`); verFmt(f); }; }
+  }
+  /* Servidor local en el computador (opcional): si existe, los formatos se guardan como archivos */
+  const SRV = { ok: false };
+  fetch('api/estado', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) { SRV.ok = true; SRV.carpeta = j.carpeta; } }).catch(() => { });
+  async function guardarPC(f) {
+    const o = fileOf(f);
+    try {
+      const r = await fetch('api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', id: f.id.replace('F', 'F-'), titulo: f.t, ext: f.k === 'csv' ? 'csv' : 'doc', contenido: o.body }) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.error);
+      toast('Guardado en el computador: ' + j.archivo);
+    } catch (e) { toast('No se pudo guardar en el computador: ' + e.message); }
   }
 
   /* ---------- 5 · Seguimiento ---------- */
@@ -457,6 +470,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.fmt) { hlFmt = t.dataset.fmt; sessionStorage.setItem('pn-focus', 'fmt-' + hlFmt); }
     if (t.dataset.ver) return verFmt(FMTS.find(f => f.id === t.dataset.ver));
     if (t.dataset.dl) return bajar(FMTS.find(f => f.id === t.dataset.dl));
+    if (t.dataset.save) return guardarPC(FMTS.find(f => f.id === t.dataset.save));
+    if (t.dataset.f28clear) { D.asist = []; save(); return verFmt(FMTS.find(f => f.id === 'F28')); }
     if (t.dataset.copy) { const f = FMTS.find(x => x.id === t.dataset.copy), o = fileOf(f); const txt = f.k === 'csv' ? o.body.slice(1) : root.querySelector('.pn-paper')?.innerText || ''; navigator.clipboard.writeText(txt).then(() => toast('Copiado'), () => toast('No se pudo copiar')); return; }
     if (t.dataset.say) { const it = ITEMS().find(i => i.id === t.dataset.say); X.hush(); X.say(`${it.t}. ` + it.p.map((p, k) => `Paso ${k + 1}: ${p}`).join(' ')); return; }
     if (t.dataset.q) return preguntar(t.dataset.q);
