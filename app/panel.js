@@ -178,9 +178,17 @@ window.VIEWS.panel = (() => {
     catch { toast('Este navegador no permite descargar aquí. Usa «Ver» y copia el contenido.'); }
   }
   let hlFmt = null;
+  const CAPN = { 4: 'Contexto de la organización', 5: 'Liderazgo y participación', 6: 'Planificación', 7: 'Apoyo', 8: 'Operación', 9: 'Evaluación del desempeño', 10: 'Mejora' };
+  const CAPF = { 4: 'P', 5: 'P', 6: 'P', 7: 'H', 8: 'H', 9: 'V', 10: 'A' };
+  const capFmt = f => { const it = ITEMS().find(i => i.id === f.it); return it ? capOf(it) : 0; };
+  function srvHtml() {
+    return SRV.ok ? `<div class="pn-srv"><b>🖥️ Conectado al servidor de tu computador</b><span>Crea en una sola vez todas las carpetas de la ISO 45001 (capítulos 4 a 10) con sus 29 formatos.</span><p><button class="pn-save" data-crear-todo="1">🗂️ Crear todo el sistema en el computador</button><button class="pn-ib" data-abrir-pc="1">📂 Abrir carpeta</button></p></div>` : '';
+  }
   function docsHtml() {
-    return `<p class="pn-help">Formatos listos con los datos de tu empresa. Los de Word (W) traen marcado <span class="cmp">[COMPLETAR]</span> lo que falta; los de Excel (X) se abren como hoja de cálculo.</p>
-      <div class="pn-list">${FMTS.map(f => `<div class="pn-doc${hlFmt === f.id ? ' hl' : ''}" id="fmt-${f.id}"><span class="pn-ft ${f.k}">${f.k === 'csv' ? 'X' : 'W'}</span><span class="pn-it-t"><b>${f.id.replace('F', 'F-')} ${esc(f.t)}</b><small>Ítem ${f.it} de la ruta</small></span><button class="pn-ib" data-ver="${f.id}" aria-label="Ver ${esc(f.t)}">Ver</button><button class="pn-ib dl" data-dl="${f.id}" aria-label="Descargar ${esc(f.t)}">${ic.dl}</button></div>`).join('')}</div>`;
+    const caps = [...new Set(FMTS.map(capFmt))].sort((a, b) => a - b);
+    return `<p class="pn-help">Formatos listos con los datos de tu empresa, ordenados por capítulo de la ISO 45001. Los de Word (W) traen marcado <span class="cmp">[COMPLETAR]</span> lo que falta; los de Excel (X) se abren como hoja de cálculo.</p>
+      <div id="pn-srv">${srvHtml()}</div>
+      ${caps.map(c => `<h4 class="pn-caph"><span class="pn-capb">${CAPF[c] || ''}</span>Capítulo ${c} · ${CAPN[c] || ''}</h4><div class="pn-list">${FMTS.filter(f => capFmt(f) === c).map(f => `<div class="pn-doc${hlFmt === f.id ? ' hl' : ''}" id="fmt-${f.id}"><span class="pn-ft ${f.k}">${f.k === 'csv' ? 'X' : 'W'}</span><span class="pn-it-t"><b>${f.id.replace('F', 'F-')} ${esc(f.t)}</b><small>Ítem ${f.it} de la ruta</small></span><button class="pn-ib" data-ver="${f.id}" aria-label="Ver ${esc(f.t)}">Ver</button><button class="pn-ib dl" data-dl="${f.id}" aria-label="Descargar ${esc(f.t)}">${ic.dl}</button></div>`).join('')}</div>`).join('')}`;
   }
   function verFmt(f) {
     const body = f.k === 'csv' ? (() => { const r = f.g(); return `<div class="scroll"><table class="pn-tb"><tr>${r[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr>${r.slice(1, 40).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>${r.length > 41 ? `<p class="pn-help">… y ${r.length - 41} filas más en el archivo.</p>` : ''}`; })() : `<div class="pn-paper">${f.g()}</div>`;
@@ -190,14 +198,25 @@ window.VIEWS.panel = (() => {
   }
   /* Servidor local en el computador (opcional): si existe, los formatos se guardan como archivos */
   const SRV = { ok: false };
-  fetch('api/estado', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) { SRV.ok = true; SRV.carpeta = j.carpeta; } }).catch(() => { });
+  fetch('api/estado', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) { SRV.ok = true; SRV.carpeta = j.carpeta; const b = root && root.querySelector('#pn-srv'); if (b) b.innerHTML = srvHtml(); } }).catch(() => { });
   async function guardarPC(f) {
     const o = fileOf(f);
     try {
-      const r = await fetch('api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', id: f.id.replace('F', 'F-'), titulo: f.t, ext: f.k === 'csv' ? 'csv' : 'doc', contenido: o.body }) });
+      const r = await fetch('api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', id: f.id.replace('F', 'F-'), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: o.body }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error);
       toast('Guardado en el computador: ' + j.archivo);
     } catch (e) { toast('No se pudo guardar en el computador: ' + e.message); }
+  }
+  async function crearTodo(btn) {
+    btn.disabled = true; btn.textContent = 'Creando carpetas…';
+    try {
+      const formatos = FMTS.map(f => ({ id: f.id.replace('F', 'F-'), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: fileOf(f).body }));
+      const r = await fetch('api/crear-todo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', formatos }) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.error);
+      toast(`Listo: ${j.total} formatos en 7 capítulos. Abre INDICE.html en la carpeta ${j.carpeta}`);
+      btn.textContent = '✓ Sistema creado (crear de nuevo)';
+    } catch (e) { toast('No se pudo crear: ' + e.message); btn.textContent = '🗂️ Crear todo el sistema en el computador'; }
+    btn.disabled = false;
   }
 
   /* ---------- 5 · Seguimiento ---------- */
@@ -470,6 +489,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.fmt) { hlFmt = t.dataset.fmt; sessionStorage.setItem('pn-focus', 'fmt-' + hlFmt); }
     if (t.dataset.ver) return verFmt(FMTS.find(f => f.id === t.dataset.ver));
     if (t.dataset.dl) return bajar(FMTS.find(f => f.id === t.dataset.dl));
+    if (t.dataset.crearTodo) return crearTodo(t);
+    if (t.dataset.abrirPc) { fetch('api/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa' }) }).then(r => r.json()).then(j => toast(j.ok ? 'Abriendo la carpeta en el computador' : 'Primero crea el sistema o guarda un formato')).catch(() => toast('No se pudo abrir')); return; }
     if (t.dataset.save) return guardarPC(FMTS.find(f => f.id === t.dataset.save));
     if (t.dataset.f28clear) { D.asist = []; save(); return verFmt(FMTS.find(f => f.id === 'F28')); }
     if (t.dataset.copy) { const f = FMTS.find(x => x.id === t.dataset.copy), o = fileOf(f); const txt = f.k === 'csv' ? o.body.slice(1) : root.querySelector('.pn-paper')?.innerText || ''; navigator.clipboard.writeText(txt).then(() => toast('Copiado'), () => toast('No se pudo copiar')); return; }

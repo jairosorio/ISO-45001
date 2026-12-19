@@ -855,3 +855,8 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 .pn-f28 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pn-f28-ok{border:0;border-radius:12px;background:#0a3fd1;color:#fff;font:900 15px Nunito,sans-serif;padding:11px;cursor:pointer}
 .pn-save{background:#00a05a!important;color:#fff!important;border-color:#00a05a!important}
+/* Servidor local: crear sistema completo + documentos por capítulo */
+.pn-srv{background:#eafaf0;border:1.5px solid #1e9e52;border-radius:14px;padding:12px 14px;margin:10px 0 14px;display:flex;flex-direction:column;gap:4px}
+.pn-srv b{color:#16773d}.pn-srv span{font-size:14px;color:#345}.pn-srv p{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+.pn-caph{display:flex;align-items:center;gap:8px;margin:16px 0 6px;font-size:15px;color:#0b3d91}
+.pn-capb{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#1e6fd9;color:#fff;font-size:13px}
