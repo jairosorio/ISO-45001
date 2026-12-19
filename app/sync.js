@@ -1,4 +1,4 @@
-/* EmiLink · ISO 45001 — sincroniza los datos de la app entre el PC y el celular
+/* EmiLink · ISO 45001 · ISO 9001 — sincroniza los datos de la app entre el PC y el celular
    cuando la app se abre desde el servidor del computador (http://localhost:4501, http://192.168.x.x:4501 o https://…ts.net con Tailscale).
    En GitHub o en Claude (https) no hace nada: los datos siguen solo en el navegador. */
 (function () {
@@ -7,20 +7,30 @@
   const KEYS = ['sst-panel-v1', 'sst-ruta-pasos-v1', 'sst-actividades-v1', 'sst-gestion', 'sst-trabajador', 'norma-sst45001-v1'];
   const TS = 'sst-sync-ts', ls = window.localStorage, P = Storage.prototype, set0 = P.setItem, rem0 = P.removeItem, get0 = P.getItem;
   let ts = {}; try { ts = JSON.parse(get0.call(ls, TS) || '{}') || {}; } catch { ts = {}; }
+  /* Para abrir rápido: si el PC no ha cambiado nada desde la última vez (misma «rev»), no se descargan otra vez todos los datos */
+  const RV = 'sst-sync-rev', PEND = 'sst-sync-pend';
+  const pend = () => { try { return JSON.parse(get0.call(ls, PEND) || '[]') || []; } catch { return []; } };
+  const conPanel = get0.call(ls, 'sst-panel-v1') != null, rv0 = conPanel ? get0.call(ls, RV) : null;
   let srv = null;
-  try { const x = new XMLHttpRequest(); x.open('GET', 'api/datos', false); x.send(); if (x.status === 200) srv = JSON.parse(x.responseText); } catch { }
-  if (!srv || !srv.datos) return;
+  try { const x = new XMLHttpRequest(); x.open('GET', 'api/datos' + (rv0 ? '?rev=' + encodeURIComponent(rv0) : ''), false); x.send(); if (x.status === 200) srv = JSON.parse(x.responseText); } catch { }
+  if (!srv) return;
+  const igual = !srv.datos && srv.rev != null && String(srv.rev) === rv0;
+  if (!igual && !srv.datos) return;
 
   let rev = srv.rev || 0, dirty = {}, timer = null;
   const saveTs = () => set0.call(ls, TS, JSON.stringify(ts));
   const aplicar = (k, s) => { if (s.v == null) rem0.call(ls, k); else set0.call(ls, k, s.v); ts[k] = s.ts; };
-  const subir = k => { dirty[k] = (dirty[k] || 0) + 1; clearTimeout(timer); timer = setTimeout(enviar, 600); };
+  const marcarPend = () => set0.call(ls, PEND, JSON.stringify(Object.keys(dirty)));
+  const subir = k => { dirty[k] = (dirty[k] || 0) + 1; marcarPend(); clearTimeout(timer); timer = setTimeout(enviar, 600); };
+  const saveRev = () => set0.call(ls, RV, String(rev));
 
   /* Datos de ejemplo (Metalmecanica Andina) o vacíos nunca reemplazan a una empresa real */
   const nombre = v => { try { return String((JSON.parse(v || '{}').empresa || {}).nombre || '').trim(); } catch { return ''; } };
   const real = v => { const n = nombre(v); return !!n && !/metalmec[aá]nica andina/i.test(n); };
   /* 1 · Al abrir: tomar lo más nuevo. Datos de antes de la sincronización: gana el que tenga más información */
   /* Dispositivo nuevo o con datos de ejemplo y PC con empresa real: todo se toma del PC, sin subir nada */
+  if (igual) pend().forEach(k => { if (KEYS.includes(k)) subir(k); });   /* lo que quedó sin enviar la última vez */
+  else {
   const sp = srv.datos['sst-panel-v1'], equipoNuevo = !!(sp && real(sp.v)) && !real(get0.call(ls, 'sst-panel-v1'));
   if (equipoNuevo) { KEYS.forEach(k => { const s = srv.datos[k]; if (s) aplicar(k, s); else rem0.call(ls, k); }); }
   else KEYS.forEach(k => {
@@ -31,6 +41,8 @@
     if (s.ts > lt) aplicar(k, s); else if (lt > s.ts) subir(k);
   });
   saveTs();
+  }
+  if (!Object.keys(dirty).length) { set0.call(ls, PEND, '[]'); saveRev(); }
 
   /* 2 · Cada cambio en este dispositivo se envía al computador */
   P.setItem = function (k, v) { set0.call(this, k, v); if (this === ls && KEYS.includes(k)) subir(k); };
@@ -40,7 +52,7 @@
     Object.keys(env).forEach(k => { cambios[k] = get0.call(ls, k); });
     if (!Object.keys(cambios).length) return;
     fetch('api/datos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cambios }), keepalive: true })
-      .then(r => r.json()).then(j => { rev = j.rev; Object.keys(j.ts || {}).forEach(k => { if (!dirty[k]) ts[k] = j.ts[k]; }); (j.rechazados || []).forEach(k => { ts[k] = 0; }); saveTs(); if ((j.rechazados || []).length) { rev = -1; revisar(); } })
+      .then(r => r.json()).then(j => { rev = j.rev; marcarPend(); if (!Object.keys(dirty).length) saveRev(); Object.keys(j.ts || {}).forEach(k => { if (!dirty[k]) ts[k] = j.ts[k]; }); (j.rechazados || []).forEach(k => { ts[k] = 0; }); saveTs(); if ((j.rechazados || []).length) { rev = -1; revisar(); } })
       .catch(() => { Object.keys(env).forEach(k => { dirty[k] = (dirty[k] || 0) + env[k]; }); clearTimeout(timer); timer = setTimeout(enviar, 5000); });
   }
   addEventListener('pagehide', () => { if (Object.keys(dirty).length) enviar(); });
@@ -59,7 +71,7 @@
       return;
     }
     fetch('api/datos?rev=' + rev, { cache: 'no-store' }).then(r => r.json()).then(j => {
-      if (!j.datos) return; rev = j.rev;
+      if (!j.datos) return; rev = j.rev; if (!Object.keys(dirty).length) saveRev();
       if (KEYS.some(k => { const s = j.datos[k]; return s && !dirty[k] && s.ts > (ts[k] || 0) && get0.call(ls, k) !== s.v; })) { nuevo = j.datos; revisar(); }
       else { KEYS.forEach(k => { const s = j.datos[k]; if (s && !dirty[k] && s.ts > (ts[k] || 0)) ts[k] = s.ts; }); saveTs(); }
     }).catch(() => { });
