@@ -10,7 +10,7 @@ window.VIEWS.panel = (() => {
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch { return d; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
   let D = load(LS, {});
-  D.empresa = D.empresa || { nombre: X.ORG.nombre, actividad: X.ORG.actividad, trabajadores: String(X.ORG.trabajadores), sedes: X.ORG.sedes };
+  D.empresa = D.empresa || (window.SYNC ? { nombre: '' } : null) || { nombre: X.ORG.nombre, actividad: X.ORG.actividad, trabajadores: String(X.ORG.trabajadores), sedes: X.ORG.sedes };
   D.diag = D.diag || {}; D.chat = D.chat || []; D.asist = D.asist || [];
   const save = () => store(LS, D);
   const pasos = () => load(LSR, {});

@@ -15,10 +15,14 @@
   const aplicar = (k, s) => { if (s.v == null) rem0.call(ls, k); else set0.call(ls, k, s.v); ts[k] = s.ts; };
   const subir = k => { dirty[k] = (dirty[k] || 0) + 1; clearTimeout(timer); timer = setTimeout(enviar, 600); };
 
+  /* Datos de ejemplo (Metalmecanica Andina) o vacíos nunca reemplazan a una empresa real */
+  const nombre = v => { try { return String((JSON.parse(v || '{}').empresa || {}).nombre || '').trim(); } catch { return ''; } };
+  const real = v => { const n = nombre(v); return !!n && !/metalmec[aá]nica andina/i.test(n); };
   /* 1 · Al abrir: tomar lo más nuevo. Datos de antes de la sincronización: gana el que tenga más información */
   KEYS.forEach(k => {
     const s = srv.datos[k], l = get0.call(ls, k), lt = ts[k] || 0;
     if (!s) { if (l != null) subir(k); return; }
+    if (k === 'sst-panel-v1' && real(s.v) !== real(l)) { if (real(s.v)) aplicar(k, s); else subir(k); return; }
     if (lt === 0 && l != null) { if (l.length > String(s.v || '').length) subir(k); else aplicar(k, s); return; }
     if (s.ts > lt) aplicar(k, s); else if (lt > s.ts) subir(k);
   });
@@ -32,7 +36,7 @@
     Object.keys(env).forEach(k => { cambios[k] = get0.call(ls, k); });
     if (!Object.keys(cambios).length) return;
     fetch('api/datos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cambios }), keepalive: true })
-      .then(r => r.json()).then(j => { rev = j.rev; Object.keys(j.ts || {}).forEach(k => { if (!dirty[k]) ts[k] = j.ts[k]; }); saveTs(); })
+      .then(r => r.json()).then(j => { rev = j.rev; Object.keys(j.ts || {}).forEach(k => { if (!dirty[k]) ts[k] = j.ts[k]; }); (j.rechazados || []).forEach(k => { ts[k] = 0; }); saveTs(); if ((j.rechazados || []).length) { rev = -1; revisar(); } })
       .catch(() => { Object.keys(env).forEach(k => { dirty[k] = (dirty[k] || 0) + env[k]; }); clearTimeout(timer); timer = setTimeout(enviar, 5000); });
   }
   addEventListener('pagehide', () => { if (Object.keys(dirty).length) enviar(); });
