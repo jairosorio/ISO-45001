@@ -18,7 +18,7 @@ window.VIEWS.ruta = (() => {
     { g: 'Núcleo', n: 'ISO 45001:2018 (NTC-ISO 45001)', d: 'Norma internacional voluntaria del sistema de gestión de SST. Estructura de capítulos 4 a 10. Enmienda 1 de 2024 sobre cambio climático.' },
     { g: 'Temas', n: 'Resolución 1401 de 2007', d: 'Investigación de incidentes y accidentes de trabajo.' },
     { g: 'Temas', n: 'Resolución 2013 de 1986', d: 'Comité Paritario de SST (COPASST) o vigía en empresas de menos de 10 trabajadores.' },
-    { g: 'Temas', n: 'Resolución 652 de 2012', d: 'Comité de Convivencia Laboral (modificada por la 1356 de 2012).', v: true },
+    { g: 'Temas', n: 'Resolución 3461 de 2025', d: 'Comité de Convivencia Laboral: reunión cada mes y periodo de 2 años. Derogó las Resoluciones 652 y 1356 de 2012.', v: true },
     { g: 'Temas', n: 'Resolución 4927 de 2016', d: 'Curso virtual de 50 horas en SG-SST para el responsable del sistema.' },
     { g: 'Temas', n: 'Resolución 4272 de 2021', d: 'Trabajo seguro en alturas. Derogó la Resolución 1409 de 2012.' },
     { g: 'Temas', n: 'Resolución 1843 de 2025', d: 'Evaluaciones médicas ocupacionales. Derogó la Resolución 2346 de 2007.' },
