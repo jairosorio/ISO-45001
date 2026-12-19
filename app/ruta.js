@@ -8,7 +8,7 @@ window.VIEWS.ruta = (() => {
   const X = ISO, { esc } = X;
   const LS = 'sst-ruta-pasos-v1';
 
-  const LEGAL = [
+  const LEGAL45 = [
     { g: 'Base', n: 'Ley 9 de 1979', d: 'Código Sanitario Nacional. Título III: salud ocupacional y obligaciones del empleador.' },
     { g: 'Base', n: 'Resolución 2400 de 1979', d: 'Higiene y seguridad en los establecimientos de trabajo (instalaciones, EPP, orden y aseo).' },
     { g: 'Base', n: 'Decreto Ley 1295 de 1994', d: 'Organización del Sistema General de Riesgos Laborales y afiliación a la ARL.' },
@@ -27,7 +27,7 @@ window.VIEWS.ruta = (() => {
   ];
 
   /* Ciclo PHVA en el orden de implementación. iso = cláusula ISO 45001; dec = Decreto 1072; res = Resolución 0312 */
-  const FASES = [
+  const FASES45 = [
     { k: 'P', n: 'Planear', c: '#0a5cff', d: 'Entender la empresa, fijar la política, identificar peligros y requisitos legales, y planear objetivos y recursos.', items: [
       { id: 'P1', t: 'Evaluación inicial del SG-SST', iso: '4.1 · 4.2', dec: '2.2.4.6.16', res: 'Autoevaluación de estándares mínimos', ev: 'Informe de evaluación inicial y autoevaluación firmada',
         p: ['Reúne la información de la empresa: actividad, sedes, número de trabajadores y clase de riesgo ante la ARL.', 'Aplica la autoevaluación de estándares mínimos de la Resolución 0312 y anota el puntaje.', 'Identifica las cuestiones internas y externas y las partes interesadas (trabajadores, contratistas, ARL, autoridades).', 'Prioriza lo que falta y úsalo como base del plan de trabajo anual.'] },
@@ -89,21 +89,42 @@ window.VIEWS.ruta = (() => {
         p: ['Recoge ideas de mejora de los trabajadores y del COPASST.', 'Incluye las mejoras en el plan de trabajo del año siguiente.', 'Vuelve a Planear: el ciclo PHVA no termina.'] }
     ] }
   ];
-  const ALL = FASES.flatMap(f => f.items);
+  FASES45.forEach(f => f.items.forEach(it => { it.tag = 'ISO_45001'; it.n = '45001'; }));
+  /* Fases según la norma que se está viendo. En el integrado, los ítems comunes se hacen una sola vez:
+     se unen el ítem de la 45001 y el de la 9001, con los pasos de los dos (cada paso guarda su propio avance). */
+  const NQ = () => window.NORMA;
+  const q9 = () => NQ().FASES.map(f => ({ ...f, items: f.items.map(it => ({ ...it, tag: 'ISO_9001', n: '9001' })) }));
+  function fases() {
+    const v = NQ() ? NQ().vista() : '45001';
+    if (v === '45001') return FASES45;
+    if (v === '9001') return q9();
+    const Q = q9();
+    return FASES45.map(f => {
+      const qf = Q.find(x => x.k === f.k), items = f.items.map(it => {
+        const q = qf.items.find(x => x.sh === it.id); if (!q) return it;
+        return { ...it, t: q.ti, iso: `${it.iso} (45001) · ${q.iso} (9001)`, iso9: q.iso, tag: 'INTEGRADO', n: 'int', q: q.id, ev: `${it.ev} · ${q.ev}`, p: [...it.p, ...q.pi], keys: [...it.p.map((_, k) => `${it.id}.${k}`), ...q.pi.map((_, k) => `${q.id}.i${k}`)] };
+      });
+      return { ...f, d: f.d + ' Incluye calidad (ISO 9001).', items: [...items, ...qf.items.filter(q => !q.sh)] };
+    });
+  }
+  const legal = () => { const v = NQ() ? NQ().vista() : '45001'; return v === '45001' ? LEGAL45 : v === '9001' ? NQ().LEGAL : [...LEGAL45, ...NQ().LEGAL.map(l => ({ ...l, g: 'Calidad · ' + l.g }))]; };
+  let FASES = FASES45, LEGAL = LEGAL45, ALL = FASES.flatMap(f => f.items);
+  const refrescar = () => { FASES = fases(); LEGAL = legal(); ALL = FASES.flatMap(f => f.items); };
 
   let root, done = {}, tab = 'L', open = null;
   try { done = JSON.parse(localStorage.getItem(LS) || '{}'); } catch { done = {}; }
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(done)); } catch { } };
   const key = (id, n) => `${id}.${n}`;
-  const nItem = it => it.p.filter((_, n) => done[key(it.id, n)]).length;
+  const kOf = (it, n) => it.keys ? it.keys[n] : key(it.id, n);
+  const nItem = it => it.p.filter((_, n) => done[kOf(it, n)]).length;
   const pct = items => { const t = items.reduce((s, it) => s + it.p.length, 0), d = items.reduce((s, it) => s + nItem(it), 0); return t ? Math.round(d / t * 100) : 0; };
 
   function itemHtml(it, f) {
     const n = nItem(it), tot = it.p.length;
     return `<details class="rt-it${n === tot ? ' ok' : ''}" data-id="${it.id}"${open === it.id ? ' open' : ''} style="--c:${f.c}">
-      <summary><span class="rt-id">${it.id}</span><span class="rt-t"><b>${esc(it.t)}</b><small>ISO ${esc(it.iso)} · Dec. 1072 art. ${esc(it.dec)}</small></span><span class="rt-n">${n}/${tot}</span></summary>
-      <ol class="rt-steps">${it.p.map((p, k) => `<li><label><input type="checkbox" data-k="${key(it.id, k)}"${done[key(it.id, k)] ? ' checked' : ''}><span>${esc(p)}</span></label></li>`).join('')}</ol>
-      <p class="rt-ev"><b>Evidencia:</b> ${esc(it.ev)}${it.res !== '—' ? ` · <b>Res. 0312:</b> ${esc(it.res)}` : ''}</p>
+      <summary><span class="rt-id">${it.id}</span><span class="rt-t"><b>${esc(it.t)}</b><small>${NQ().tagHtml(it.tag)} ISO ${esc(it.iso)}${it.dec ? ` · Dec. 1072 art. ${esc(it.dec)}` : ''}</small></span><span class="rt-n">${n}/${tot}</span></summary>
+      <ol class="rt-steps">${it.p.map((p, k) => `<li><label><input type="checkbox" data-k="${kOf(it, k)}"${done[kOf(it, k)] ? ' checked' : ''}><span>${esc(p)}</span></label></li>`).join('')}</ol>
+      <p class="rt-ev"><b>Evidencia:</b> ${esc(it.ev)}${it.res && it.res !== '—' ? ` · <b>Res. 0312:</b> ${esc(it.res)}` : ''}</p>
       ${(F => F.length ? `<div class="rt-docs"><b>📄 Documentos para estos pasos:</b>${F.map(d => `<a href="#documentos" data-rfmt="${d.id}">${d.id.replace('F', 'F-')} · ${esc(d.t)}</a>`).join('')}</div>` : '')(((window.VIEWS && VIEWS.panel && VIEWS.panel.FMTS) || []).filter(d => d.it === it.id || (({ V2: ['F04'], A2: ['F13', 'F03'], A1: ['F10'], V1: ['F03'], H9: ['F24'], P6: [], H4: [] })[it.id] || []).includes(d.id)))}
       <button class="rt-say" data-say="${it.id}">🔊 Escuchar los pasos</button>
     </details>`;
@@ -111,8 +132,9 @@ window.VIEWS.ruta = (() => {
   function body() {
     if (tab === 'L') {
       const gs = [...new Set(LEGAL.map(l => l.g))];
-      return `<div class="rt-clip"><video src="app/img/peter-importancia.mp4" poster="app/img/peter-importancia.jpg" controls playsinline preload="metadata"></video><div><b>¿Qué es la ISO 45001 y por qué importa?</b><span>Peter lo explica en un minuto. Buen punto de partida antes de revisar las normas.</span></div></div>
-        <p class="rt-intro">Normas que sostienen el SG-SST en Colombia. El Decreto 1072 dice cómo hacerlo, la Resolución 0312 cuánto se exige según el tamaño y el riesgo, y la ISO 45001 da la estructura internacional.</p>
+      const v = NQ().vista();
+      return (v !== '9001' ? `<div class="rt-clip"><video src="app/img/peter-importancia.mp4" poster="app/img/peter-importancia.jpg" controls playsinline preload="metadata"></video><div><b>¿Qué es la ISO 45001 y por qué importa?</b><span>Peter lo explica en un minuto. Buen punto de partida antes de revisar las normas.</span></div></div>` : '') + `
+        <p class="rt-intro">${v === '9001' ? 'Normas del sistema de gestión de la calidad. La ISO 9001:2026 trae los requisitos; las demás son guías y normas colombianas que suelen aplicar.' : v === 'int' ? 'Normas del sistema integrado. Para SST: el Decreto 1072 dice cómo hacerlo, la Resolución 0312 cuánto se exige y la ISO 45001 da la estructura. Para calidad: la ISO 9001:2026. Las dos comparten los capítulos 4 a 10.' : 'Normas que sostienen el SG-SST en Colombia. El Decreto 1072 dice cómo hacerlo, la Resolución 0312 cuánto se exige según el tamaño y el riesgo, y la ISO 45001 da la estructura internacional.'}</p>
         ${gs.map(g => `<h3 class="rt-g">${esc(g)}</h3><ul class="rt-legal">${LEGAL.filter(l => l.g === g).map(l => `<li><b>${esc(l.n)}</b>${l.v ? ' <span class="rt-v">verificar vigencia</span>' : ''}<span>${esc(l.d)}</span></li>`).join('')}</ul>`).join('')}
         <p class="rt-note">Lista de referencia revisada en diciembre de 2026. No reemplaza la matriz legal de tu empresa: confírmala con tu ARL o asesor jurídico.</p>`;
     }
@@ -122,7 +144,7 @@ window.VIEWS.ruta = (() => {
   }
   function render() {
     root.innerHTML = `<div class="rt">
-      <header class="rt-hd"><a href="#inicio" class="rt-back" aria-label="Volver a la portada">‹</a><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" style="width:46px;height:34px;object-fit:cover;border-radius:8px;flex:none"><div><b>Ruta ISO 45001</b><small>Gestión · normas y PHVA paso a paso</small></div><a href="#admin" class="rt-con">Consola SST</a></header>
+      <header class="rt-hd"><a href="#inicio" class="rt-back" aria-label="Volver a la portada">‹</a><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" style="width:46px;height:34px;object-fit:cover;border-radius:8px;flex:none"><div><b>Ruta ${NQ().vista() === 'int' ? 'integrada' : NQ().NOMBRE[NQ().vista()]}</b><small>Gestión · normas y PHVA paso a paso</small></div>${NQ().vista() !== '9001' ? '<a href="#admin" class="rt-con">Consola SST</a>' : ''}</header>${NQ().barra()}
       <div class="rt-tot"><span>Avance total</span><i style="--p:${pct(ALL)}%"></i><b>${pct(ALL)}%</b></div>
       <nav class="rt-tabs" role="tablist">${[['L', 'Marco legal', '#12161c'], ...FASES.map(f => [f.k, f.n, f.c])].map(([k, n, c]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}" style="--c:${c}"><b>${k === 'L' ? '§' : k}</b><span>${n}</span></button>`).join('')}</nav>
       <main class="rt-b">${body()}</main>
@@ -131,6 +153,8 @@ window.VIEWS.ruta = (() => {
   function onClick(e) {
     const r = e.target.closest('[data-rfmt]');
     if (r) { try { sessionStorage.setItem('pn-ver', r.dataset.rfmt); sessionStorage.setItem('pn-focus', 'fmt-' + r.dataset.rfmt); } catch { } return; }
+    const vb = e.target.closest('[data-vista]');
+    if (vb) { NQ().setVista(vb.dataset.vista); refrescar(); open = null; render(); return; }
     const t = e.target.closest('[data-tab]');
     if (t) { root.querySelectorAll('video').forEach(v => v.pause()); tab = t.dataset.tab; open = null; X.hush(); render(); root.querySelector('.rt-b').scrollTop = 0; return; }
     const s = e.target.closest('[data-say]');
@@ -144,8 +168,8 @@ window.VIEWS.ruta = (() => {
   }
   function onToggle(e) { if (e.target.matches && e.target.matches('details.rt-it') && e.target.open) open = e.target.dataset.id; }
   return {
-    mount(el) { root = el; try { done = JSON.parse(localStorage.getItem(LS) || '{}'); } catch { done = {}; } render(); el.addEventListener('click', onClick); el.addEventListener('change', onChange); el.addEventListener('toggle', onToggle, true); },
+    mount(el) { root = el; refrescar(); try { done = JSON.parse(localStorage.getItem(LS) || '{}'); } catch { done = {}; } render(); el.addEventListener('click', onClick); el.addEventListener('change', onChange); el.addEventListener('toggle', onToggle, true); },
     unmount() { X.hush(); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); root.removeEventListener('toggle', onToggle, true); root = null; },
-    LEGAL, FASES
+    get LEGAL() { refrescar(); return LEGAL; }, get FASES() { refrescar(); return FASES; }, FASES45, LEGAL45, kOf
   };
 })();

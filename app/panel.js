@@ -14,6 +14,11 @@ window.VIEWS.panel = (() => {
   D.diag = D.diag || {}; D.chat = D.chat || []; D.asist = D.asist || [];
   const save = () => store(LS, D);
   const pasos = () => load(LSR, {});
+  /* Norma que se está viendo: 45001, 9001 o int (integrado). Ver iso9001.js */
+  const NQ = window.NORMA, V9 = () => NQ.vista(), T45 = () => NQ.tiene('45001'), T9 = () => NQ.tiene('9001');
+  const FID = s => String(s || '').replace(/^([FQ])(\d)/, '$1-$2');
+  const kOf = (it, k) => it.keys ? it.keys[k] : `${it.id}.${k}`;
+  const SG = () => V9() === '9001' ? 'sistema de gestión de la calidad' : V9() === 'int' ? 'sistema integrado de calidad y SST' : 'SG-SST';
 
   /* ---------- íconos ---------- */
   const ic = {
@@ -124,18 +129,19 @@ window.VIEWS.panel = (() => {
     const ident = `<div class="pn-idc">${lg ? `<img src="${lg}" alt="Logo">` : `<span class="pn-idc-ph">🏢</span>`}<span><b>${esc(D.empresa.comercial || D.empresa.nombre || 'Nombre de tu empresa')}</b><em>${esc(D.empresa.eslogan || 'Tu eslogan aquí')}</em></span></div>
       <p class="pn-logo-b"><label class="pn-ib pn-upl">📷 ${lg ? 'Cambiar logo' : 'Subir logo'}<input type="file" accept="image/*" data-logo="1" hidden></label>${lg ? '<button class="pn-ib" data-logo-del="1">Quitar logo</button>' : ''}</p>
       <p class="pn-logo-b"><span class="pn-help" style="margin:0;align-self:center">O usa el de EmiLink:</span><button class="pn-ib pn-logo-op" data-logo-app="app/img/emilink-blanco.jpg"><img src="app/img/emilink-blanco.jpg" alt="">Logo completo</button><button class="pn-ib pn-logo-op" data-logo-app="app/img/emilink-mark-blanco.jpg"><img src="app/img/emilink-mark-blanco.jpg" alt="">Solo el símbolo</button></p>`;
+    const cfgN = NQ.cfg(), nmBox = `<div class="pn-box"><h3>📘 Normas que vas a implementar</h3><p class="pn-help" style="margin:0 0 8px">Elige una o las dos. Con las dos, arriba aparece la barra para ver la ISO 45001, la ISO 9001 o el sistema integrado.</p><p class="pn-seg pn-nm-seg" role="group" aria-label="Normas">${[['45001', '🦺 ISO 45001', 'Seguridad y salud'], ['9001', '📘 ISO 9001', 'Calidad'], ['ambas', '🔗 Las dos', 'Sistema integrado']].map(([v, n, d]) => `<button data-normas="${v}" aria-pressed="${cfgN === v}"><b>${n}</b><small>${d}</small></button>`).join('')}</p></div>`;
     return `<div class="pn-prog"><b>${pEmp()}%</b><i style="--p:${pEmp()}%"></i><span>Datos de la empresa completos</span></div>
-      ${grp('i', 'Identidad de la empresa', '🏷️', ident)}
+      ${nmBox}${grp('i', 'Identidad de la empresa', '🏷️', ident)}
       ${grp('c', 'Clasificación de la empresa', '🧭', '<p class="pn-help" style="margin:0 0 8px">Con el sector, la clase de riesgo y el número de trabajadores, la app ajusta los estándares, el comité, las normas y los peligros de tus formatos.</p>')}
-      <div class="pn-box pn-hl"><h3>Lo que aplica a tu empresa</h3>${e ? `<p class="pn-big">${e.n} estándares mínimos</p><p>Resolución 0312 de 2019, ${e.cap}. ${e.d}</p>` : '<p>Escribe el número de trabajadores y la clase de riesgo para saber cuántos estándares te aplican.</p>'}
+      ${T45() ? (() => `<div class="pn-box pn-hl"><h3>Lo que aplica a tu empresa</h3>${e ? `<p class="pn-big">${e.n} estándares mínimos</p><p>Resolución 0312 de 2019, ${e.cap}. ${e.d}</p>` : '<p>Escribe el número de trabajadores y la clase de riesgo para saber cuántos estándares te aplican.</p>'}
         ${cl.map(([t, d]) => `<p class="pn-cl-i"><b>${t}:</b> ${esc(d)}</p>`).join('')}
         ${sc && sc.nm.length ? `<h4>Normas propias de tu sector</h4><ul class="pn-cl">${sc.nm.map(([n, d]) => `<li><b>${esc(n)}</b> · ${esc(d)}</li>`).join('')}</ul>` : ''}
-        ${sc && sc.pg.length ? `<h4>Peligros frecuentes del sector</h4><p class="pn-chips">${sc.pg.map(([p]) => `<span>${esc(p)}</span>`).join('')}</p><p class="pn-help" style="margin:4px 0 0">Ya quedaron en tu Matriz de peligros (F-05) y en la Matriz legal (F-04).</p>` : ''}</div>
+        ${sc && sc.pg.length ? `<h4>Peligros frecuentes del sector</h4><p class="pn-chips">${sc.pg.map(([p]) => `<span>${esc(p)}</span>`).join('')}</p><p class="pn-help" style="margin:4px 0 0">Ya quedaron en tu Matriz de peligros (F-05) y en la Matriz legal (F-04).</p>` : ''}</div>`)() : ''}${T9() ? `<div class="pn-box pn-hl"><h3>📘 ISO 9001:2026 en tu empresa</h3><p>La ISO 9001 es voluntaria: la exigen muchos clientes y licitaciones. Tiene los mismos capítulos 4 a 10 que la 45001.</p><p class="pn-cl-i"><b>Requisitos:</b> ${NQ.FASES.reduce((s, f) => s + f.items.length, 0)} ítems en la Ruta, con ${FMTS9.length} formatos propios (Q-01 a Q-14).</p><p class="pn-cl-i"><b>Novedades de la versión 2026:</b> cultura de la calidad y comportamiento ético, riesgos y oportunidades por separado, cambio climático en el contexto y planificación de los cambios.</p><p class="pn-cl-i"><b>Diseño y desarrollo (8.3):</b> si tu empresa no diseña productos ni servicios, escríbelo en el alcance como requisito que no aplica.</p>${NQ.cfg() === 'ambas' ? '<p class="pn-cl-i"><b>Sistema integrado:</b> política, objetivos, roles, documentos, competencia, compras, indicadores, auditoría, revisión por la dirección y acciones correctivas se hacen una sola vez para las dos normas.</p>' : ''}</div>` : ''}
       ${grp('g', 'Datos generales', '🏢')}${grp('t', 'Trabajadores', '👷')}${grp('p', 'Procesos y sedes', '📍')}`;
   }
 
   /* ---------- 2 · Diagnóstico ---------- */
-  const DIAG = [
+  const DIAG45 = [
     ['pol', 'Política de SST firmada y publicada', 'P4', 'F02'], ['resp', 'Responsable del SG-SST con curso de 50 horas', 'P3'],
     ['arl', 'Trabajadores afiliados a ARL y seguridad social', 'P3'], ['cop', 'COPASST o vigía conformado', 'P6', 'F07'],
     ['conv', 'Comité de Convivencia Laboral conformado', 'P6'], ['mat', 'Matriz de peligros (GTC 45) actualizada', 'P7', 'F05'],
@@ -146,18 +152,24 @@ window.VIEWS.panel = (() => {
     ['aud', 'Auditoría interna anual', 'V3'], ['rev', 'Revisión por la dirección', 'V4', 'F14'], ['auto', 'Autoevaluación de estándares mínimos', 'V5', 'F13']
   ];
   const VAL = { si: 1, parcial: .5, no: 0 };
-  const pDiag = () => Math.round(DIAG.reduce((s, [k]) => s + (VAL[D.diag[k]] || 0), 0) / DIAG.length * 100);
-  const nDiag = () => DIAG.filter(([k]) => D.diag[k]).length;
+  function DG() {
+    const v = V9(), Q = NQ.DIAG;
+    if (v === '45001') return DIAG45;
+    if (v === '9001') return Q.map(([k, t, it, f]) => [k, t, it, f]);
+    return [...DIAG45.map(d => { const q = Q.find(x => x[4] === d[0]); return q ? [d[0], q[5], d[2], d[3]] : d; }), ...Q.filter(x => !x[4]).map(([k, t, it, f]) => [k, t, SHQ[it] || it, f])];
+  }
+  const pDiag = () => Math.round(DG().reduce((s, [k]) => s + (VAL[D.diag[k]] || 0), 0) / DG().length * 100);
+  const nDiag = () => DG().filter(([k]) => D.diag[k]).length;
   function diagHtml() {
-    return `<div class="pn-prog"><b>${pDiag()}%</b><i style="--p:${pDiag()}%"></i><span>${nDiag()} de ${DIAG.length} preguntas respondidas</span></div>
+    return `<div class="pn-prog"><b>${pDiag()}%</b><i style="--p:${pDiag()}%"></i><span>${nDiag()} de ${DG().length} preguntas respondidas</span></div>
       <p class="pn-help">¿Tu empresa ya tiene cada elemento? Marca <b>Sí</b>, <b>Parcial</b> o <b>No</b>. Lo que falte se convierte en tareas del plan.</p>
-      <div class="pn-list">${DIAG.map(([k, t, it, f]) => `<div class="pn-dg${D.diag[k] ? ' ' + D.diag[k] : ''}"><span class="pn-dg-t">${esc(t)}</span>
+      <div class="pn-list">${DG().map(([k, t, it, f]) => `<div class="pn-dg${D.diag[k] ? ' ' + D.diag[k] : ''}"><span class="pn-dg-t">${esc(t)}</span>
         <span class="pn-seg" role="group" aria-label="${esc(t)}">${['si', 'parcial', 'no'].map(v => `<button data-d="${k}" data-v="${v}" aria-pressed="${D.diag[k] === v}">${v === 'si' ? 'Sí' : v === 'parcial' ? 'Parcial' : 'No'}</button>`).join('')}</span>
-        ${D.diag[k] && D.diag[k] !== 'si' ? `<span class="pn-dg-go"><a href="#requisitos" data-item="${it}">Ver pasos</a>${f ? ` · <a href="#documentos" data-fmt="${f}">Formato ${f.replace('F', 'F-')}</a>` : ''}</span>` : ''}</div>`).join('')}</div>`;
+        ${D.diag[k] && D.diag[k] !== 'si' ? `<span class="pn-dg-go"><a href="#requisitos" data-item="${it}">Ver pasos</a>${f ? ` · <a href="#documentos" data-fmt="${f}">Formato ${FID(f)}</a>` : ''}</span>` : ''}</div>`).join('')}</div>`;
   }
 
   /* ---------- 3 · Requisitos ---------- */
-  const CAPS = [
+  const CAPS45 = [
     [4, 'Contexto de la organización', ['4.1 Comprensión de la organización y su contexto', '4.2 Necesidades y expectativas de los trabajadores y otras partes interesadas', '4.3 Alcance del sistema', '4.4 Sistema de gestión de la SST']],
     [5, 'Liderazgo y participación', ['5.1 Liderazgo y compromiso', '5.2 Política de la SST', '5.3 Roles, responsabilidades y autoridades', '5.4 Consulta y participación de los trabajadores']],
     [6, 'Planificación', ['6.1.2 Identificación de peligros y evaluación de riesgos y oportunidades', '6.1.3 Requisitos legales y otros requisitos', '6.1.4 Planificación de acciones', '6.2 Objetivos de la SST y planificación para lograrlos']],
@@ -166,22 +178,23 @@ window.VIEWS.panel = (() => {
     [9, 'Evaluación del desempeño', ['9.1 Seguimiento, medición, análisis y evaluación', '9.1.2 Evaluación del cumplimiento', '9.2 Auditoría interna', '9.3 Revisión por la dirección']],
     [10, 'Mejora', ['10.1 Generalidades', '10.2 Incidentes, no conformidades y acción correctiva', '10.3 Mejora continua']]
   ];
+  const CAPS = () => V9() === '45001' ? CAPS45 : V9() === '9001' ? NQ.CAPS : CAPS45.map(([c, t, cl]) => { const q = NQ.CAPS.find(x => x[0] === c); return [c, t === q[1] ? t : `${t} · ${q[1]}`, [...cl.map(x => 'ISO 45001 · ' + x), ...q[2].map(x => 'ISO 9001 · ' + x)]]; });
   const ITEMS = () => R().FASES.flatMap(f => f.items.map(it => ({ ...it, f })));
   const capOf = it => parseInt(it.iso, 10);
-  const nIt = (it, P) => it.p.filter((_, k) => P[`${it.id}.${k}`]).length;
+  const nIt = (it, P) => it.p.filter((_, k) => P[kOf(it, k)]).length;
   let openCap = null, openItem = null;
   function itemCard(it, P) {
     const n = nIt(it, P), tot = it.p.length, fm = FMT_DE[it.id];
-    return `<details class="pn-it${n === tot ? ' ok' : ''}" data-it="${it.id}"${openItem === it.id ? ' open' : ''} style="--c:${it.f.c}"><summary><span class="pn-id">${it.id}</span><span class="pn-it-t"><b>${esc(it.t)}</b><small>${it.f.k} · ${it.f.n} · ISO ${esc(it.iso)} · Dec. 1072 art. ${esc(it.dec)}</small></span><span class="pn-n">${n}/${tot}</span></summary>
-      <ol>${it.p.map((p, k) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"${P[`${it.id}.${k}`] ? ' checked' : ''}><span>${esc(p)}</span></label></li>`).join('')}</ol>
+    return `<details class="pn-it${n === tot ? ' ok' : ''}" data-it="${it.id}"${openItem === it.id ? ' open' : ''} style="--c:${it.f.c}"><summary><span class="pn-id">${it.id}</span><span class="pn-it-t"><b>${esc(it.t)}</b><small>${NQ.tagHtml(it.tag)} ${it.f.k} · ${it.f.n} · ISO ${esc(it.iso)}${it.dec ? ` · Dec. 1072 art. ${esc(it.dec)}` : ''}</small></span><span class="pn-n">${n}/${tot}</span></summary>
+      <ol>${it.p.map((p, k) => `<li><label><input type="checkbox" data-k="${kOf(it, k)}"${P[kOf(it, k)] ? ' checked' : ''}><span>${esc(p)}</span></label></li>`).join('')}</ol>
       <p class="pn-ev"><b>Evidencia:</b> ${esc(it.ev)}</p>
-      <p class="pn-acts"><button data-say="${it.id}">🔊 Escuchar los pasos</button>${fm ? `<a href="#documentos" data-fmt="${fm}">Formato ${fm.replace('F', 'F-')}</a>` : ''}</p></details>`;
+      <p class="pn-acts"><button data-say="${it.id}">🔊 Escuchar los pasos</button>${fm ? `<a href="#documentos" data-fmt="${fm}">Formato ${FID(fm)}</a>` : ''}</p></details>`;
   }
   function reqHtml() {
     const P = pasos(), its = ITEMS();
     const sc = sectorDe();
-    return `${sc && sc.nm.length ? `<div class="pn-box pn-hl"><h3>🧭 Normas de tu sector: ${esc(sc.n)}</h3><ul class="pn-cl">${sc.nm.map(([n, d]) => `<li><b>${esc(n)}</b> · ${esc(d)}</li>`).join('')}</ul></div>` : `<p class="pn-help">💡 Elige el sector de tu empresa en <a href="#empresa">Empresa</a> para ver aquí las normas propias de tu sector.</p>`}<p class="pn-help">La ISO 45001 tiene 7 capítulos que se cumplen (del 4 al 10). Toca uno para ver qué pide y los pasos para lograrlo. El marco legal colombiano está en <a href="#ruta">Ruta ISO 45001</a>.</p>
-      <div class="pn-list">${CAPS.map(([c, t, cl]) => {
+    return `${!T45() ? '' : sc && sc.nm.length ? `<div class="pn-box pn-hl"><h3>🧭 Normas de tu sector: ${esc(sc.n)}</h3><ul class="pn-cl">${sc.nm.map(([n, d]) => `<li><b>${esc(n)}</b> · ${esc(d)}</li>`).join('')}</ul></div>` : `<p class="pn-help">💡 Elige el sector de tu empresa en <a href="#empresa">Empresa</a> para ver aquí las normas propias de tu sector.</p>`}<p class="pn-help">${V9() === '45001' ? 'La ISO 45001 tiene' : V9() === '9001' ? 'La ISO 9001:2026 tiene' : 'La ISO 45001 y la ISO 9001 comparten'} 7 capítulos que se cumplen (del 4 al 10). Toca uno para ver qué pide y los pasos para lograrlo.${V9() === 'int' ? ' Lo marcado <b>Integrado</b> se hace una sola vez para las dos normas.' : ''} El marco normativo está en <a href="#ruta">la Ruta</a>.</p>
+      <div class="pn-list">${CAPS().map(([c, t, cl]) => {
         const mine = its.filter(it => capOf(it) === c), tot = mine.reduce((s, it) => s + it.p.length, 0), d = mine.reduce((s, it) => s + nIt(it, P), 0);
         return `<details class="pn-cap"${openCap === c ? ' open' : ''} data-cap="${c}"><summary><span class="pn-cn">${c}</span><span class="pn-it-t"><b>${t}</b><small>${tot ? Math.round(d / tot * 100) : 0}% de los pasos hechos</small></span><span class="pn-ch">›</span></summary>
           <ul class="pn-cl">${cl.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${mine.map(it => itemCard(it, P)).join('')}</details>`;
@@ -194,10 +207,10 @@ window.VIEWS.panel = (() => {
   const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
   const head = t => `${E().logo ? `<p><img src="${E().logo}" height="64" alt="Logo"></p>` : ''}<h1>${esc(t)}</h1>${E().eslogan ? `<p><i>${esc(E().eslogan)}</i></p>` : ''}<p><b>Empresa:</b> ${C(E().nombre)} · <b>NIT:</b> ${C(E().nit)} · <b>Fecha:</b> ${hoy()} · <b>Versión:</b> 1</p>`;
   const firma = (...q) => `<table class="fr"><tr>${q.map(x => `<td>______________________<br>${x}</td>`).join('')}</tr></table>`;
-  const FMTS = [
+  const FMTS45 = [
     { id: 'F01', t: 'Información de la empresa', k: 'doc', it: 'P1', g: () => head('F-01 Información de la empresa') + `<table>${CAMPOS.map(([k, l]) => `<tr><th>${l}</th><td>${C(E()[k]).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>${(() => { const e = estandares(); return e ? `<p><b>Estándares mínimos aplicables:</b> ${e.n} (Res. 0312 de 2019, ${e.cap}).</p>` : ''; })()}` },
-    { id: 'F02', t: 'Política de seguridad y salud en el trabajo', k: 'doc', it: 'P4', g: () => head('F-02 Política de seguridad y salud en el trabajo') + `<p>${C(E().nombre)}, dedicada a ${C((E().actividad || "").replace(/^./, c => c.toLowerCase()))}, se compromete con la seguridad y la salud de sus trabajadores, contratistas y visitantes en todas sus sedes, y para ello:</p><ol><li>Identifica los peligros, evalúa y valora los riesgos y establece los controles necesarios.</li><li>Protege la seguridad y la salud de todos los trabajadores mediante la mejora continua del SG-SST.</li><li>Cumple la normatividad nacional vigente en riesgos laborales y los demás requisitos que suscriba.</li><li>Promueve la consulta y la participación de los trabajadores y del COPASST o vigía.</li><li>Asigna los recursos humanos, técnicos y financieros necesarios.</li></ol><p>Esta política se revisa al menos una vez al año, se publica en lugar visible y se comunica a todos.</p>` + firma(`${C(E().representante)}<br>Representante legal`) },
-    { id: 'F03', t: 'Objetivos y plan de trabajo anual', k: 'csv', it: 'P9', g: () => [['Fase', 'Ítem', 'Actividad', 'Responsable', 'Fecha', 'Recursos', 'Estado'], ...ITEMS().flatMap(it => it.p.map((p, k) => [it.f.n, `${it.id} ${it.t}`, p, '', '', '', pasos()[`${it.id}.${k}`] ? 'Hecho' : 'Pendiente']))] },
+    { id: 'F02', get t() { return V9() === 'int' ? 'Política integrada de calidad y SST' : 'Política de seguridad y salud en el trabajo'; }, k: 'doc', it: 'P4', g: () => V9() === 'int' ? head('F-02 Política integrada de calidad y seguridad y salud en el trabajo') + `<p>${C(E().nombre)}, dedicada a ${C((E().actividad || "").replace(/^./, c => c.toLowerCase()))}, se compromete a entregar productos y servicios que cumplan los requisitos de sus clientes y a cuidar la seguridad y la salud de sus trabajadores, contratistas y visitantes en todas sus sedes. Para ello:</p><ol><li>Conoce y cumple los requisitos de sus clientes y busca aumentar su satisfacción.</li><li>Identifica los peligros, evalúa y valora los riesgos y establece los controles necesarios.</li><li>Gestiona los riesgos y aprovecha las oportunidades de sus procesos.</li><li>Cumple la normatividad vigente en riesgos laborales, los requisitos legales de sus productos y servicios y los demás que suscriba.</li><li>Promueve la consulta y participación de los trabajadores y del COPASST o vigía, la cultura de la calidad y el comportamiento ético.</li><li>Asigna los recursos humanos, técnicos y financieros necesarios.</li><li>Mejora de forma continua el sistema integrado de gestión de la calidad y de la SST.</li></ol><p>Esta política se revisa al menos una vez al año, se publica en lugar visible, se comunica a todos y está disponible para las partes interesadas (ISO 9001:2026, 5.2 · ISO 45001:2018, 5.2 · Decreto 1072 de 2015, art. 2.2.4.6.5).</p>` + firma(`${C(E().representante)}<br>Representante legal`) : head('F-02 Política de seguridad y salud en el trabajo') + `<p>${C(E().nombre)}, dedicada a ${C((E().actividad || "").replace(/^./, c => c.toLowerCase()))}, se compromete con la seguridad y la salud de sus trabajadores, contratistas y visitantes en todas sus sedes, y para ello:</p><ol><li>Identifica los peligros, evalúa y valora los riesgos y establece los controles necesarios.</li><li>Protege la seguridad y la salud de todos los trabajadores mediante la mejora continua del SG-SST.</li><li>Cumple la normatividad nacional vigente en riesgos laborales y los demás requisitos que suscriba.</li><li>Promueve la consulta y la participación de los trabajadores y del COPASST o vigía.</li><li>Asigna los recursos humanos, técnicos y financieros necesarios.</li></ol><p>Esta política se revisa al menos una vez al año, se publica en lugar visible y se comunica a todos.</p>` + firma(`${C(E().representante)}<br>Representante legal`) },
+    { id: 'F03', t: 'Objetivos y plan de trabajo anual', k: 'csv', it: 'P9', g: () => [['Fase', 'Ítem', 'Actividad', 'Responsable', 'Fecha', 'Recursos', 'Estado'], ...ITEMS().flatMap(it => it.p.map((p, k) => [it.f.n, `${it.id} ${it.t}`, p, '', '', '', pasos()[kOf(it, k)] ? 'Hecho' : 'Pendiente']))] },
     { id: 'F04', t: 'Matriz de requisitos legales', k: 'csv', it: 'P8', g: () => [['Norma', 'Tema', 'Qué exige', 'Cómo se cumple', 'Responsable', 'Estado', 'Última revisión'], ...(sectorDe() ? sectorDe().nm.map(([n, d]) => [n, 'Sector: ' + sectorDe().n, d, '', '', '', '']) : []), ...R().LEGAL.map(l => [l.n, l.g, l.d, '', '', '', ''])] },
     { id: 'F05', t: 'Matriz de peligros y valoración de riesgos (GTC 45)', k: 'csv', it: 'P7', g: () => [['Proceso', 'Zona o lugar', 'Actividad', 'Tarea', 'Rutinaria (Sí/No)', 'Peligro: descripción', 'Peligro: clasificación', 'Efectos posibles', 'Controles existentes: fuente', 'Medio', 'Individuo', 'Nivel de deficiencia', 'Nivel de exposición', 'Nivel de probabilidad', 'Nivel de consecuencia', 'Nivel de riesgo', 'Aceptabilidad', 'Nº expuestos', 'Peor consecuencia', 'Requisito legal', 'Eliminación', 'Sustitución', 'Controles de ingeniería', 'Controles administrativos', 'EPP'], ...(sectorDe() && sectorDe().pg.length ? sectorDe().pg.map(([pg, cl]) => [lines(E().procesos)[0] || '[COMPLETAR]', '', '', '', '', pg, cl, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']) : []), ...(lines(E().procesos).length ? lines(E().procesos) : ['[COMPLETAR]']).map(p => [p, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''])] },
     { id: 'F06', t: 'Perfil sociodemográfico y condiciones de salud', k: 'csv', it: 'H8', g: () => [['Nombre', 'Documento', 'Cargo', 'Edad', 'Sexo', 'Escolaridad', 'Estado civil', 'Antigüedad', 'Tipo de contrato', 'EPS', 'AFP', 'Fecha examen de ingreso', 'Fecha examen periódico', 'Concepto médico', 'Restricciones']] },
@@ -207,25 +220,54 @@ window.VIEWS.panel = (() => {
     { id: 'F10', t: 'Reporte e investigación de incidentes y accidentes', k: 'doc', it: 'H9', g: () => head('F-10 Reporte e investigación de incidentes y accidentes') + `<p>Resolución 1401 de 2007. Investigar dentro de los 15 días siguientes. Reportar el accidente a la ARL y la EPS dentro de los 2 días hábiles.</p><table>${['Fecha y hora', 'Lugar', 'Trabajador afectado', 'Cargo', 'Tipo de evento', 'Descripción de lo ocurrido', 'Lesión y parte del cuerpo', 'Testigos', 'Equipo investigador (jefe, COPASST, responsable SST)', 'Causas inmediatas', 'Causas básicas (5 porqués)', 'Acciones correctivas, responsable y fecha', 'Verificación de eficacia'].map(x => `<tr><th>${x}</th><td>[COMPLETAR]</td></tr>`).join('')}</table>` + firma('Investigador', 'COPASST') },
     { id: 'F11', t: 'Registro de entrega de EPP', k: 'csv', it: 'H4', g: () => [['Fecha', 'Trabajador', 'Documento', 'Cargo', 'Elemento entregado', 'Cantidad', 'Capacitación en uso (Sí/No)', 'Firma']] },
     { id: 'F12', t: 'Programa de capacitación', k: 'csv', it: 'H1', g: () => [['Tema', 'Dirigido a', 'Peligro que atiende', 'Mes', 'Duración', 'Responsable', 'Asistentes', 'Evaluación'], ['Inducción en SST', 'Todos los trabajadores nuevos', 'General', '', '', '', '', ''], ['Uso de EPP', 'Operativos', '', '', '', '', '', ''], ['Plan de emergencias', 'Todos', 'Emergencias', '', '', '', '', '']] },
-    { id: 'F13', t: 'Autoevaluación de estándares mínimos', k: 'csv', it: 'V5', g: () => [['Elemento', 'Respuesta del diagnóstico', 'Valor'], ...DIAG.map(([k, t]) => [t, D.diag[k] || 'sin responder', VAL[D.diag[k]] ?? '']), ['Resultado', '', pDiag() + '%']] },
-    { id: 'F14', t: 'Acta de revisión por la dirección', k: 'doc', it: 'V4', g: () => head('F-14 Acta de revisión por la dirección') + `<p>Revisión anual del SG-SST (Decreto 1072 de 2015, art. 2.2.4.6.31).</p><table>${['Cumplimiento del plan de trabajo', 'Resultado de indicadores', 'Resultado de la auditoría', 'Accidentes, incidentes y enfermedades', 'Cumplimiento legal', 'Recursos', 'Decisiones y cambios para el próximo año'].map(x => `<tr><th>${x}</th><td>[COMPLETAR]</td></tr>`).join('')}</table>` + firma(`${C(E().representante)}<br>Representante legal`, `${C(E().responsable)}<br>Responsable SST`) },
+    { id: 'F13', t: 'Autoevaluación de estándares mínimos', k: 'csv', it: 'V5', g: () => [['Elemento', 'Respuesta del diagnóstico', 'Valor'], ...DIAG45.map(([k, t]) => [t, D.diag[k] || 'sin responder', VAL[D.diag[k]] ?? '']), ['Resultado', '', pDiag() + '%']] },
+    { id: 'F14', n: 'all', it9: 'Q21', t: 'Acta de revisión por la dirección', k: 'doc', it: 'V4', g: () => { const v = V9(), sst = ['Cumplimiento del plan de trabajo', 'Resultado de indicadores de SST', 'Accidentes, incidentes y enfermedades', 'Cumplimiento legal en SST'], cal = ['Satisfacción del cliente y retroalimentación', 'Cumplimiento de los objetivos de la calidad', 'Desempeño de los procesos y conformidad de productos y servicios', 'Desempeño de los proveedores', 'Riesgos y oportunidades y eficacia de las acciones'], com = ['Resultado de la auditoría interna', 'No conformidades y acciones correctivas', 'Cambios en el contexto', 'Recursos', 'Oportunidades de mejora', 'Decisiones y cambios para el próximo año'];
+      const L = v === '45001' ? [...sst, ...com] : v === '9001' ? [...cal, ...com] : [...sst, ...cal, ...com];
+      return head(`F-14 Acta de revisión por la dirección${v === 'int' ? ' (sistema integrado)' : ''}`) + `<p>${v === '9001' ? 'Revisión del sistema de gestión de la calidad (ISO 9001:2026, 9.3), a intervalos planificados.' : v === 'int' ? 'Revisión anual del sistema integrado: ISO 9001:2026, 9.3 · ISO 45001:2018, 9.3 · Decreto 1072 de 2015, art. 2.2.4.6.31.' : 'Revisión anual del SG-SST (Decreto 1072 de 2015, art. 2.2.4.6.31).'}</p><table>${L.map(x => `<tr><th>${x}</th><td>[COMPLETAR]</td></tr>`).join('')}</table>` + firma(`${C(E().representante)}<br>Representante legal`, `${C(E().responsable)}<br>${v === '9001' ? 'Responsable de calidad' : v === 'int' ? 'Responsable del sistema integrado' : 'Responsable SST'}`); } },
     { id: 'F15', t: 'Alcance del SG-SST', k: 'doc', it: 'P2', g: () => head('F-15 Alcance del Sistema de Gestión de SST') + `<p>El SG-SST de ${C(E().nombre)} aplica a todos los trabajadores directos, contratistas, subcontratistas, aprendices y visitantes, en todas sus sedes y procesos.</p><table><tr><th>Actividad económica</th><td>${C(E().actividad)}</td></tr><tr><th>Sedes incluidas</th><td>${C(lines(E().sedes).join(', '))}</td></tr><tr><th>Procesos incluidos</th><td>[COMPLETAR]</td></tr><tr><th>Número de trabajadores</th><td>${C(E().trabajadores)}</td></tr><tr><th>Exclusiones justificadas</th><td>Ninguna / [COMPLETAR]</td></tr><tr><th>Cuestiones internas y externas consideradas (ISO 4.1)</th><td>[COMPLETAR]</td></tr><tr><th>Partes interesadas y sus necesidades (ISO 4.2)</th><td>Trabajadores, ARL, EPS, Ministerio del Trabajo, clientes, contratistas: [COMPLETAR]</td></tr></table>` + firma(`${C(E().representante)}<br>Representante legal`) },
     { id: 'F16', t: 'Acta de compromiso de la gerencia y presupuesto SST', k: 'doc', it: 'P3', g: () => head('F-16 Acta de compromiso de la gerencia y asignación de recursos') + `<p>La gerencia de ${C(E().nombre)} asume la responsabilidad del SG-SST (Decreto 1072, art. 2.2.4.6.8) y asigna los siguientes recursos para el año ${new Date().getFullYear() + (new Date().getMonth() > 9 ? 1 : 0)}:</p><table><tr><th>Rubro</th><th>Valor</th></tr>${['Exámenes médicos ocupacionales', 'Elementos de protección personal', 'Capacitación', 'Brigada y equipos de emergencia', 'Mediciones y estudios', 'Señalización', 'Asesoría o personal SST', 'Otros'].map(x => `<tr><td>${x}</td><td>$ [COMPLETAR]</td></tr>`).join('')}<tr><th>Total</th><th>$ [COMPLETAR]</th></tr></table><p>Responsable del SG-SST designado: ${C(E().responsable)}.</p>` + firma(`${C(E().representante)}<br>Representante legal`, `${C(E().responsable)}<br>Responsable del SG-SST`) },
     { id: 'F17', t: 'Matriz de roles, responsabilidades y rendición de cuentas', k: 'csv', it: 'P5', g: () => [['Cargo o rol', 'Responsabilidades en SST', 'Autoridad', 'Cómo rinde cuentas', 'Frecuencia'], ['Gerencia', 'Política, recursos, revisión por la dirección', 'Aprobar y asignar recursos', 'Informe anual', 'Anual'], ['Responsable del SG-SST', 'Diseñar, implementar y hacer seguimiento al sistema', 'Coordinar el plan de trabajo', 'Informe de gestión', 'Semestral'], ['Jefes y supervisores', 'Controlar riesgos de su área, inspecciones, reportes', 'Detener trabajos inseguros', 'Reporte de inspecciones', 'Mensual'], ['Trabajadores', 'Cumplir normas, usar EPP, reportar peligros', 'Negarse a trabajos inseguros', 'Autoevaluación', 'Anual'], ['COPASST', 'Vigilar el sistema, investigar accidentes, inspeccionar', 'Proponer medidas', 'Actas', 'Mensual'], ['Brigada de emergencias', 'Responder ante emergencias', 'Coordinar evacuación', 'Informe de simulacro', 'Anual'], ['Contratistas', 'Cumplir requisitos SST de la empresa', '—', 'Evaluación de desempeño', 'Por contrato']] },
     { id: 'F18', t: 'Matriz de comunicaciones internas y externas', k: 'csv', it: 'H2', g: () => [['Qué se comunica', 'A quién', 'Quién comunica', 'Cómo (medio)', 'Cuándo', 'Evidencia'], ['Política y objetivos de SST', 'Todos los trabajadores', 'Gerencia', 'Cartelera, inducción', 'Al ingreso y cada año', 'Registro de asistencia'], ['Peligros y controles del puesto', 'Trabajadores del área', 'Jefe inmediato', 'Charla de 5 minutos', 'Diario', 'Registro de charla'], ['Resultados de indicadores', 'Gerencia y COPASST', 'Responsable SST', 'Reunión', 'Mensual', 'Acta'], ['Reporte de accidentes', 'ARL y EPS', 'Responsable SST', 'FURAT', 'Dentro de 2 días hábiles', 'Radicado'], ['Requisitos SST', 'Contratistas', 'Compras', 'Correo y reunión', 'Antes de iniciar', 'Acta de inicio'], ['Quejas y sugerencias en SST', 'Responsable SST', 'Trabajadores', 'Buzón o app', 'Permanente', 'Registro']] },
-    { id: 'F19', t: 'Listado maestro de documentos y registros', k: 'csv', it: 'H3', g: () => [['Código', 'Nombre del documento', 'Tipo (documento/registro)', 'Versión', 'Fecha de aprobación', 'Responsable', 'Ubicación', 'Tiempo de conservación'], ...FMTS.map(f => [f.id.replace('F', 'F-'), f.t, f.k === 'doc' ? 'Documento' : 'Registro', '1', '', '', 'Digital', '20 años'])] },
+    { id: 'F19', n: 'all', it9: 'Q12', t: 'Listado maestro de documentos y registros', k: 'csv', it: 'H3', g: () => [['Código', 'Nombre del documento', 'Tipo (documento/registro)', 'Versión', 'Fecha de aprobación', 'Responsable', 'Ubicación', 'Tiempo de conservación'], ...FMV().map(f => [FID(f.id), f.t, f.k === 'doc' ? 'Documento' : 'Registro', '1', '', '', 'Digital', '20 años'])] },
     { id: 'F20', t: 'Gestión del cambio', k: 'csv', it: 'H5', g: () => [['Fecha', 'Cambio propuesto (proceso, equipo, sede, norma, personal)', 'Área', 'Peligros nuevos o modificados', 'Riesgo', 'Controles necesarios', 'Requisito legal', 'Comunicación y capacitación', 'Responsable', 'Aprobado por', 'Fecha de implementación', 'Verificación']] },
     { id: 'F21', t: 'Evaluación de contratistas y proveedores en SST', k: 'csv', it: 'H6', g: () => [['Contratista', 'NIT', 'Servicio', 'Afiliación a seguridad social', 'SG-SST implementado', 'Certificados de competencia (alturas, etc.)', 'EPP adecuados', 'Accidentes reportados', 'Cumplimiento de normas', 'Calificación (1-5)', 'Observaciones', 'Fecha']] },
-    { id: 'F22', t: 'Fichas técnicas de indicadores', k: 'csv', it: 'V1', g: () => [['Indicador', 'Tipo', 'Fórmula', 'Meta', 'Frecuencia', 'Fuente', 'Responsable', 'Resultado'], ['Frecuencia de accidentalidad', 'Resultado', '(Nº accidentes del mes / Nº trabajadores) × 100', '', 'Mensual', 'FURAT', '', ''], ['Severidad de accidentalidad', 'Resultado', '(Días de incapacidad + días cargados / Nº trabajadores) × 100', '', 'Mensual', 'Incapacidades', '', ''], ['Proporción de accidentes mortales', 'Resultado', '(Nº mortales del año / Nº accidentes del año) × 100', '0', 'Anual', 'FURAT', '', ''], ['Prevalencia de enfermedad laboral', 'Resultado', '(Casos de EL / promedio de trabajadores) × 100.000', '', 'Anual', 'Calificaciones', '', ''], ['Incidencia de enfermedad laboral', 'Resultado', '(Casos nuevos / promedio de trabajadores) × 100.000', '', 'Anual', 'Calificaciones', '', ''], ['Ausentismo por causa médica', 'Resultado', '(Días de ausencia / días de trabajo programados) × 100', '', 'Mensual', 'Nómina', '', ''], ['Cumplimiento del plan de trabajo', 'Proceso', '(Actividades ejecutadas / programadas) × 100', '90%', 'Mensual', 'Plan de trabajo', '', ''], ['Cobertura de capacitación', 'Proceso', '(Trabajadores capacitados / programados) × 100', '90%', 'Trimestral', 'Asistencias', '', ''], ['Política y objetivos firmados', 'Estructura', 'Sí / No', 'Sí', 'Anual', 'F-02 · F-03', '', '']] },
-    { id: 'F23', t: 'Programa e informe de auditoría interna', k: 'doc', it: 'V3', g: () => head('F-23 Programa e informe de auditoría interna del SG-SST') + `<p>Decreto 1072, arts. 2.2.4.6.29 y 2.2.4.6.30 · ISO 45001, 9.2. Al menos una vez al año, con participación del COPASST.</p><h2>1. Programa</h2><table><tr><th>Objetivo</th><td>Verificar el cumplimiento del SG-SST y de la ISO 45001</td></tr><tr><th>Alcance</th><td>[COMPLETAR]</td></tr><tr><th>Criterios</th><td>ISO 45001:2018, Decreto 1072 de 2015, Resolución 0312 de 2019</td></tr><tr><th>Auditor(es) y su independencia</th><td>[COMPLETAR]</td></tr><tr><th>Fecha</th><td>[COMPLETAR]</td></tr></table><h2>2. Hallazgos</h2><table><tr><th>Requisito</th><th>Hallazgo</th><th>Tipo (conformidad / no conformidad / observación)</th><th>Evidencia</th></tr>${['4 Contexto', '5 Liderazgo', '6 Planificación', '7 Apoyo', '8 Operación', '9 Evaluación', '10 Mejora'].map(x => `<tr><td>${x}</td><td>[COMPLETAR]</td><td></td><td></td></tr>`).join('')}</table><h2>3. Conclusiones y acciones</h2><p>[COMPLETAR]</p>` + firma('Auditor', `${C(E().responsable)}<br>Responsable del SG-SST`) },
-    { id: 'F24', t: 'Registro de acciones correctivas y preventivas', k: 'csv', it: 'A1', g: () => [['Nº', 'Fecha', 'Origen (auditoría, inspección, accidente, indicador, reporte)', 'No conformidad o hallazgo', 'Corrección inmediata', 'Causa raíz (5 porqués)', 'Acción correctiva', 'Responsable', 'Fecha límite', 'Verificación de eficacia', 'Estado']] },
-    { id: 'F25', t: 'Plan de mejoramiento por estándares mínimos', k: 'csv', it: 'A2', g: () => [['Estándar no cumplido', 'Actividad de mejora', 'Responsable', 'Recursos', 'Fecha de inicio', 'Fecha final', 'Avance (%)', 'Seguimiento'], ...DIAG.filter(([k]) => D.diag[k] !== 'si').map(([k, t]) => [t, '', '', '', '', '', '0', ''])] },
-    { id: 'F26', t: 'Registro de mejoras', k: 'csv', it: 'A3', g: () => [['Fecha', 'Idea de mejora', 'Propuesta por (trabajador, COPASST, gerencia)', 'Beneficio esperado', 'Aprobada (Sí/No)', 'Responsable', 'Fecha de implementación', 'Resultado obtenido']] },
+    { id: 'F22', n: 'all', it9: 'Q19', t: 'Fichas técnicas de indicadores', k: 'csv', it: 'V1', g: () => { const sst = [['Frecuencia de accidentalidad', 'Resultado', '(Nº accidentes del mes / Nº trabajadores) × 100', '', 'Mensual', 'FURAT', '', ''], ['Severidad de accidentalidad', 'Resultado', '(Días de incapacidad + días cargados / Nº trabajadores) × 100', '', 'Mensual', 'Incapacidades', '', ''], ['Proporción de accidentes mortales', 'Resultado', '(Nº mortales del año / Nº accidentes del año) × 100', '0', 'Anual', 'FURAT', '', ''], ['Prevalencia de enfermedad laboral', 'Resultado', '(Casos de EL / promedio de trabajadores) × 100.000', '', 'Anual', 'Calificaciones', '', ''], ['Incidencia de enfermedad laboral', 'Resultado', '(Casos nuevos / promedio de trabajadores) × 100.000', '', 'Anual', 'Calificaciones', '', ''], ['Ausentismo por causa médica', 'Resultado', '(Días de ausencia / días de trabajo programados) × 100', '', 'Mensual', 'Nómina', '', ''], ['Cumplimiento del plan de trabajo', 'Proceso', '(Actividades ejecutadas / programadas) × 100', '90%', 'Mensual', 'Plan de trabajo', '', ''], ['Cobertura de capacitación', 'Proceso', '(Trabajadores capacitados / programados) × 100', '90%', 'Trimestral', 'Asistencias', '', ''], ['Política y objetivos firmados', 'Estructura', 'Sí / No', 'Sí', 'Anual', 'F-02 · F-03', '', '']], cal = [['Satisfacción del cliente', 'Resultado', '(Clientes satisfechos / clientes encuestados) × 100', '90%', 'Trimestral', 'Encuestas (Q-09)', '', ''], ['Entregas a tiempo', 'Proceso', '(Pedidos entregados a tiempo / pedidos totales) × 100', '95%', 'Mensual', 'Pedidos', '', ''], ['Quejas y reclamos', 'Resultado', 'Nº de quejas del mes', '', 'Mensual', 'Q-11', '', ''], ['Producto o servicio no conforme', 'Proceso', '(Salidas no conformes / salidas totales) × 100', '', 'Mensual', 'Q-10', '', ''], ['Desempeño de proveedores', 'Proceso', '(Proveedores aprobados / evaluados) × 100', '90%', 'Semestral', 'Q-07', '', ''], ['Eficacia de acciones correctivas', 'Proceso', '(Acciones eficaces / acciones cerradas) × 100', '90%', 'Trimestral', 'F-24', '', '']], v = V9();
+      return [['Indicador', 'Tipo', 'Fórmula', 'Meta', 'Frecuencia', 'Fuente', 'Responsable', 'Resultado'], ...(v === '45001' ? sst : v === '9001' ? cal : [...sst, ...cal])]; } },
+    { id: 'F23', n: 'all', it9: 'Q20', t: 'Programa e informe de auditoría interna', k: 'doc', it: 'V3', g: () => { const v = V9(), nm = v === '9001' ? 'del sistema de gestión de la calidad' : v === 'int' ? 'del sistema integrado (calidad y SST)' : 'del SG-SST';
+      return head(`F-23 Programa e informe de auditoría interna ${nm}`) + `<p>${v === '9001' ? 'ISO 9001:2026, 9.2 · guía ISO 19011. A intervalos planificados (lo usual es una vez al año), cubriendo todos los procesos.' : v === 'int' ? 'ISO 9001:2026, 9.2 · ISO 45001:2018, 9.2 · Decreto 1072, arts. 2.2.4.6.29 y 2.2.4.6.30 · guía ISO 19011. Al menos una vez al año, con participación del COPASST.' : 'Decreto 1072, arts. 2.2.4.6.29 y 2.2.4.6.30 · ISO 45001, 9.2. Al menos una vez al año, con participación del COPASST.'}</p><h2>1. Programa</h2><table><tr><th>Objetivo</th><td>Verificar el cumplimiento ${nm}</td></tr><tr><th>Alcance</th><td>[COMPLETAR]</td></tr><tr><th>Criterios</th><td>${v === '9001' ? 'ISO 9001:2026 y requisitos del cliente' : v === 'int' ? 'ISO 9001:2026, ISO 45001:2018, Decreto 1072 de 2015, Resolución 0312 de 2019 y requisitos del cliente' : 'ISO 45001:2018, Decreto 1072 de 2015, Resolución 0312 de 2019'}</td></tr><tr><th>Auditor(es) y su independencia</th><td>[COMPLETAR]</td></tr><tr><th>Fecha</th><td>[COMPLETAR]</td></tr></table><h2>2. Hallazgos</h2><table><tr><th>Requisito</th><th>Hallazgo</th><th>Tipo (conformidad / no conformidad / observación)</th><th>Evidencia</th></tr>${['4 Contexto', '5 Liderazgo', '6 Planificación', '7 Apoyo', '8 Operación', '9 Evaluación', '10 Mejora'].map(x => `<tr><td>${x}</td><td>[COMPLETAR]</td><td></td><td></td></tr>`).join('')}</table><h2>3. Conclusiones y acciones</h2><p>[COMPLETAR]</p>` + firma('Auditor', `${C(E().responsable)}<br>Responsable ${v === '9001' ? 'de calidad' : v === 'int' ? 'del sistema integrado' : 'del SG-SST'}`); } },
+    { id: 'F24', n: 'all', it9: 'Q22', t: 'Registro de acciones correctivas y preventivas', k: 'csv', it: 'A1', g: () => [['Nº', 'Fecha', V9() === '9001' ? 'Origen (auditoría, queja de cliente, producto no conforme, indicador, proveedor)' : V9() === 'int' ? 'Origen (auditoría, inspección, accidente, queja de cliente, producto no conforme, indicador, reporte)' : 'Origen (auditoría, inspección, accidente, indicador, reporte)', 'No conformidad o hallazgo', 'Corrección inmediata', 'Causa raíz (5 porqués)', 'Acción correctiva', 'Responsable', 'Fecha límite', 'Verificación de eficacia', 'Estado']] },
+    { id: 'F25', t: 'Plan de mejoramiento por estándares mínimos', k: 'csv', it: 'A2', g: () => [['Estándar no cumplido', 'Actividad de mejora', 'Responsable', 'Recursos', 'Fecha de inicio', 'Fecha final', 'Avance (%)', 'Seguimiento'], ...DIAG45.filter(([k]) => D.diag[k] !== 'si').map(([k, t]) => [t, '', '', '', '', '', '0', ''])] },
+    { id: 'F26', n: 'all', it9: 'Q23', t: 'Registro de mejoras', k: 'csv', it: 'A3', g: () => [['Fecha', 'Idea de mejora', V9() === '9001' ? 'Propuesta por (trabajador, cliente, gerencia)' : V9() === 'int' ? 'Propuesta por (trabajador, cliente, COPASST, gerencia)' : 'Propuesta por (trabajador, COPASST, gerencia)', 'Beneficio esperado', 'Aprobada (Sí/No)', 'Responsable', 'Fecha de implementación', 'Resultado obtenido']] },
     { id: 'F27', t: 'Permiso de trabajo de alto riesgo', k: 'doc', it: 'H4', g: () => head('F-27 Permiso de trabajo de alto riesgo') + `<table>${['Tipo de trabajo (alturas · espacio confinado · en caliente · eléctrico)', 'Lugar', 'Fecha y hora de inicio y fin', 'Descripción de la tarea', 'Trabajadores autorizados y certificados', 'Peligros identificados', 'Controles y aislamientos', 'EPP y equipos de protección contra caídas', 'Plan de rescate', 'Verificación del área antes de iniciar', 'Cierre del permiso'].map(x => `<tr><th>${x}</th><td>[COMPLETAR]</td></tr>`).join('')}</table>` + firma('Trabajador ejecutante', 'Coordinador de trabajo en alturas', 'Emisor del permiso') },
     { id: 'F28', t: 'Registro de asistencia a charlas y capacitaciones', k: 'csv', it: 'H1', g: () => [['Fecha', 'Tema', 'Tipo (charla 5 min · capacitación · inducción)', 'Facilitador', 'Duración', 'Nombre del asistente', 'Documento', 'Cargo', 'Firma'], ...D.asist.flatMap(a => a.p.map((x, j) => [a.fecha, a.tema, a.tipo, a.fac, a.dur, x[0] || '', x[1] || '', x[2] || '', a.fi && a.fi[j] ? `Firmado electrónicamente ${fechaHora(a.fi[j].ts)} · código ${a.fi[j].cod}` : '']))] },
     { id: 'F29', t: 'Acta de reunión de comité (COPASST o Convivencia)', k: 'doc', it: 'P6', g: () => head('F-29 Acta de reunión de comité') + `<table>${['Comité (COPASST / Convivencia Laboral)', 'Acta Nº', 'Fecha, hora y lugar', 'Asistentes', 'Orden del día', 'Seguimiento a compromisos anteriores', 'Temas tratados (inspecciones, accidentes, quejas)', 'Compromisos (qué, quién, cuándo)', 'Próxima reunión'].map(x => `<tr><th>${x}</th><td>[COMPLETAR]</td></tr>`).join('')}</table>` + firma('Presidente del comité', 'Secretario del comité') }
   ];
-  const FMT_DE = {}; FMTS.forEach(f => { if (!FMT_DE[f.it]) FMT_DE[f.it] = f.id; });
+  /* Formatos de la ISO 9001 (Q-01 a Q-14). sh = formato de la 45001 que lo reemplaza en el integrado */
+  const procs = () => lines(E().procesos);
+  const FMTS9 = [
+    { id: 'Q01', t: 'Análisis de contexto y partes interesadas', k: 'csv', it: 'Q1', g: () => [['Sección', 'Tema', 'Descripción', 'Efecto en la calidad o expectativa', '¿Se vuelve requisito? (Sí/No)', 'Acción', 'Responsable'], ...['Clientes y mercado', 'Competencia', 'Tecnología y digitalización', 'Legal y reglamentario', 'Cambio climático', 'Personas y cultura', 'Infraestructura', 'Finanzas'].map(x => ['Contexto', x, '', '', '', '', '']), ...['Clientes', 'Proveedores', 'Trabajadores', 'Socios o accionistas', 'Autoridades', 'Comunidad'].map(x => ['Parte interesada', x, '', '', '', '', ''])] },
+    { id: 'Q02', t: 'Política de la calidad', k: 'doc', it: 'Q4', sh: 'F02', g: () => head('Q-02 Política de la calidad') + `<p>${C(E().nombre)}, dedicada a ${C((E().actividad || "").replace(/^./, c => c.toLowerCase()))}, se compromete a entregar productos y servicios que cumplan los requisitos de sus clientes y los legales que apliquen. Para ello:</p><ol><li>Conoce los requisitos de sus clientes y busca aumentar su satisfacción.</li><li>Gestiona los riesgos y aprovecha las oportunidades de sus procesos.</li><li>Cuenta con personas competentes y promueve la cultura de la calidad y el comportamiento ético.</li><li>Fija objetivos de la calidad medibles y les hace seguimiento.</li><li>Mejora de forma continua el sistema de gestión de la calidad.</li></ol><p>Esta política es coherente con el contexto y la dirección estratégica de la empresa, se comunica a todos y está disponible para las partes interesadas (ISO 9001:2026, 5.2).</p>` + firma(`${C(E().representante)}<br>Representante legal`) },
+    { id: 'Q03', t: 'Objetivos de la calidad', k: 'csv', it: 'Q7', g: () => [['Objetivo', 'Indicador', 'Meta', 'Frecuencia', 'Qué se hará', 'Recursos', 'Responsable', 'Fecha', 'Resultado'], ['Aumentar la satisfacción del cliente', 'Satisfacción del cliente', '90%', 'Trimestral', '', '', '', '', ''], ['Cumplir las entregas a tiempo', 'Entregas a tiempo', '95%', 'Mensual', '', '', '', '', ''], ['Reducir las quejas y reclamos', 'Nº de quejas', '', 'Mensual', '', '', '', '', ''], ['Contar con proveedores confiables', 'Proveedores aprobados', '90%', 'Semestral', '', '', '', '', '']] },
+    { id: 'Q04', t: 'Mapa y caracterización de procesos', k: 'csv', it: 'Q2', g: () => [['Proceso', 'Tipo (estratégico / misional / apoyo)', 'Objetivo', 'Responsable', 'Proveedores', 'Entradas', 'Actividades (PHVA)', 'Salidas', 'Clientes', 'Recursos', 'Riesgos', 'Indicadores'], ['Direccionamiento estratégico', 'Estratégico', '', '', '', '', '', '', '', '', '', ''], ...(procs().length ? procs() : ['[COMPLETAR: proceso principal]']).map(x => [x, 'Misional', '', '', '', '', '', '', '', '', '', '']), ...['Compras y proveedores', 'Talento humano', 'Gestión de la calidad'].map(x => [x, 'Apoyo', '', '', '', '', '', '', '', '', '', ''])] },
+    { id: 'Q05', t: 'Matriz de riesgos y oportunidades', k: 'csv', it: 'Q6', g: () => [['Proceso', 'Tipo (riesgo / oportunidad)', 'Descripción', 'Causa o fuente', 'Probabilidad (1-5)', 'Impacto (1-5)', 'Nivel (P × I)', 'Acción', 'Responsable', 'Fecha', 'Resultado medible', 'Eficacia (Sí/No)'], ...(procs().length ? procs() : ['']).flatMap(x => [[x, 'Riesgo', '', '', '', '', '', '', '', '', '', ''], [x, 'Oportunidad', '', '', '', '', '', '', '', '', '', '']])] },
+    { id: 'Q06', t: 'Revisión de requisitos del cliente', k: 'csv', it: 'Q13', g: () => [['Fecha', 'Cliente', 'Pedido, cotización o contrato', 'Producto o servicio', 'Requisitos del cliente', 'Requisitos legales', '¿Podemos cumplir? (Sí/No)', 'Cambios acordados', 'Revisó', 'Aprobó']] },
+    { id: 'Q07', t: 'Evaluación y reevaluación de proveedores', k: 'csv', it: 'Q15', g: () => [['Proveedor', 'NIT', 'Producto o servicio', 'Calidad (1-5)', 'Entrega a tiempo (1-5)', 'Precio (1-5)', 'Respuesta a reclamos (1-5)', 'Puntaje total', 'Resultado (aprobado / condicionado / no aprobado)', 'Fecha de evaluación', 'Próxima reevaluación']] },
+    { id: 'Q08', t: 'Planificación de los cambios', k: 'csv', it: 'Q8', g: () => [['Fecha', 'Cambio', 'Propósito', 'Consecuencias posibles', 'Recursos', 'Responsable', 'Fecha de implementación', 'Verificación', 'Estado']] },
+    { id: 'Q09', t: 'Encuesta de satisfacción del cliente', k: 'doc', it: 'Q18', g: () => head('Q-09 Encuesta de satisfacción del cliente') + `<p>Califique de 1 (muy insatisfecho) a 5 (muy satisfecho). Sus respuestas nos ayudan a mejorar (ISO 9001:2026, 9.1.2).</p><table><tr><th>Cliente</th><td>[COMPLETAR]</td></tr><tr><th>Fecha</th><td>[COMPLETAR]</td></tr></table><table><tr><th>Aspecto</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>${['Calidad del producto o servicio', 'Cumplimiento de los tiempos de entrega', 'Atención y amabilidad', 'Respuesta a sus solicitudes y reclamos', 'Relación calidad y precio', 'Satisfacción general'].map(x => `<tr><td>${x}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</table><p><b>¿Nos recomendaría? (Sí / No)</b></p><p><b>Comentarios y sugerencias:</b> [COMPLETAR]</p>` + firma('Cliente') },
+    { id: 'Q10', t: 'Control de producto o servicio no conforme', k: 'csv', it: 'Q17', g: () => [['Fecha', 'Producto o servicio', 'Lote u orden', 'Descripción de la no conformidad', 'Detectado por', 'Cantidad', 'Tratamiento (corregir, reprocesar, concesión, desechar)', 'Autorizó', '¿Requiere acción correctiva? (Sí/No)', '¿Se informó al cliente? (Sí/No)']] },
+    { id: 'Q11', t: 'Registro de quejas y reclamos', k: 'csv', it: 'Q22', g: () => [['Nº', 'Fecha', 'Cliente', 'Medio (teléfono, correo, presencial, web)', 'Descripción', 'Producto o servicio', 'Responsable', 'Respuesta', 'Fecha de respuesta', '¿Procede? (Sí/No)', 'Acción correctiva', '¿Cliente satisfecho? (Sí/No)']] },
+    { id: 'Q12', t: 'Mantenimiento de equipos y calibración', k: 'csv', it: 'Q9', g: () => [['Equipo o instrumento', 'Código', 'Ubicación', 'Tipo (mantenimiento / calibración / verificación)', 'Frecuencia', 'Última fecha', 'Próxima fecha', 'Proveedor o laboratorio', 'Certificado Nº', 'Estado', 'Responsable']] },
+    { id: 'Q13', t: 'Matriz de competencias por cargo', k: 'csv', it: 'Q10', g: () => [['Cargo', 'Educación', 'Formación', 'Habilidades', 'Experiencia', 'Competencia en calidad', 'Persona', '¿Cumple? (Sí/No)', 'Brecha', 'Acción de formación', 'Eficacia evaluada']] },
+    { id: 'Q14', t: 'Plan de diseño y desarrollo', k: 'doc', it: 'Q14', g: () => head('Q-14 Plan de diseño y desarrollo') + `<p>ISO 9001:2026, 8.3. Si la empresa no diseña productos ni servicios, déjalo escrito en el alcance como requisito que no aplica.</p><table>${['Producto o servicio a diseñar', 'Responsable y equipo', 'Etapas y fechas', 'Entradas: requisitos funcionales, legales y lecciones anteriores', 'Revisiones del diseño (fecha y resultado)', 'Verificación: ¿las salidas cumplen las entradas?', 'Validación: ¿funciona para el uso previsto?', 'Salidas del diseño (planos, fichas, especificaciones)', 'Cambios del diseño y su aprobación'].map(x => `<tr><th>${x}</th><td>[COMPLETAR]</td></tr>`).join('')}</table>` + firma('Responsable del diseño', 'Aprobó') }
+  ];
+  FMTS9.forEach(f => { f.n = '9001'; });
+  const FMTA = [...FMTS45, ...FMTS9];
+  /* Formatos visibles según la norma que se está viendo */
+  const FMV = () => { const v = V9(); return FMTA.filter(f => v === '45001' ? f.n !== '9001' : v === '9001' ? f.n === '9001' || f.n === 'all' : !f.sh); };
+  const SHQ = {}; NQ.FASES.forEach(f => f.items.forEach(q => { if (q.sh) SHQ[q.id] = q.sh; }));
+  const itOf = f => V9() === '9001' && f.it9 ? f.it9 : V9() === 'int' && SHQ[f.it] ? SHQ[f.it] : f.it;
+  const FMT_DE = new Proxy({}, { get: (_, id) => { const f = FMV().find(x => itOf(x) === id); return f ? f.id : undefined; } });
+  const fmtTag = f => f.n === '9001' ? 'ISO_9001' : f.n === 'all' ? (V9() === 'int' ? 'INTEGRADO' : '') : V9() === 'int' && f.id === 'F02' ? 'INTEGRADO' : V9() === 'int' ? 'ISO_45001' : '';
   const csvTxt = rows => '﻿' + rows.map(r => r.map(c => { const s = String(c ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
   const docTxt = f => `<html><head><meta charset="utf-8"><title>${esc(f.t)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:16pt;color:#0a3fd1}h2{font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}.fr td{border:0;padding-top:40px}</style></head><body>${f.g()}${firmasDoc(f.id)}</body></html>`;
   /* Para el Excel real: logo, nombre, eslogan y las firmas dibujadas (fila de datos, columna, imagen) */
@@ -238,9 +280,9 @@ window.VIEWS.panel = (() => {
   const slug = s => X.words(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
   async function bajarReal(f) {
     try {
-      const o = fileOf(f), r = await fetch('api/convertir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: f.id.replace('F', 'F-'), titulo: f.t, ext: f.k, contenido: o.body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }) });
+      const o = fileOf(f), r = await fetch('api/convertir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: FID(f.id), titulo: f.t, ext: f.k, contenido: o.body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }) });
       if (!r.ok) throw 0; const u = URL.createObjectURL(await r.blob()), a = document.createElement('a');
-      a.href = u; a.download = `${f.id.replace('F', 'F-')} ${f.t.slice(0, 40)}.${f.k === 'csv' ? 'xlsx' : 'docx'}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      a.href = u; a.download = `${FID(f.id)} ${f.t.slice(0, 40)}.${f.k === 'csv' ? 'xlsx' : 'docx'}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
       toast(`Descargando ${a.download}. Llénalo y súbelo con ⬆️`);
     } catch { SRV.ok = false; bajar(f); SRV.ok = true; }
   }
@@ -248,7 +290,7 @@ window.VIEWS.panel = (() => {
     if (file.size > 4e7) return toast('El archivo pesa más de 40 MB');
     toast('Subiendo al PC…');
     try {
-      const q = new URLSearchParams({ empresa: E().nombre || 'Mi empresa', id: f.id.replace('F', 'F-'), titulo: f.t, cap: capFmt(f), nombre: file.name });
+      const q = new URLSearchParams({ empresa: E().nombre || 'Mi empresa', id: FID(f.id), titulo: f.t, cap: capFmt(f), nombre: file.name });
       const r = await fetch('api/subir?' + q, { method: 'POST', body: file }), j = await r.json(); if (!j.ok) throw new Error(j.error);
       toast('✓ Guardado en el PC: ' + j.archivo.split('/').pop());
     } catch (e) { toast('No se pudo subir: ' + e.message); }
@@ -262,15 +304,15 @@ window.VIEWS.panel = (() => {
   let hlFmt = null;
   const CAPN = { 4: 'Contexto de la organización', 5: 'Liderazgo y participación', 6: 'Planificación', 7: 'Apoyo', 8: 'Operación', 9: 'Evaluación del desempeño', 10: 'Mejora' };
   const CAPF = { 4: 'P', 5: 'P', 6: 'P', 7: 'H', 8: 'H', 9: 'V', 10: 'A' };
-  const capFmt = f => { const it = ITEMS().find(i => i.id === f.it); return it ? capOf(it) : 0; };
+  const capFmt = f => { const it = ITEMS().find(i => i.id === itOf(f)); return it ? capOf(it) : 0; };
   function srvHtml() {
-    return SRV.ok ? `<div class="pn-srv"><b>🖥️ Conectado al servidor de tu computador</b><span>Crea en una sola vez todas las carpetas de la ISO 45001 (capítulos 4 a 10) con sus 29 formatos en Word y Excel.</span><p><button class="pn-save" data-crear-todo="1">🗂️ Crear todo el sistema en el computador</button><button class="pn-ib" data-indice="1">📑 Ver índice</button><button class="pn-ib" data-abrir-pc="1">📂 Abrir carpeta</button></p></div>` : '';
+    return SRV.ok ? `<div class="pn-srv"><b>🖥️ Conectado al servidor de tu computador</b><span>Crea en una sola vez todas las carpetas ${V9() === '9001' ? 'de la ISO 9001' : V9() === 'int' ? 'del sistema integrado' : 'de la ISO 45001'} (capítulos 4 a 10) con sus ${FMV().length} formatos en Word y Excel.</span><p><button class="pn-save" data-crear-todo="1">🗂️ Crear todo el sistema en el computador</button><button class="pn-ib" data-indice="1">📑 Ver índice</button><button class="pn-ib" data-abrir-pc="1">📂 Abrir carpeta</button></p></div>` : '';
   }
   function docsHtml() {
-    const caps = [...new Set(FMTS.map(capFmt))].sort((a, b) => a - b);
-    return `<p class="pn-help">Formatos listos con los datos de tu empresa, ordenados por capítulo de la ISO 45001. Los de Word (W) traen marcado <span class="cmp">[COMPLETAR]</span> lo que falta; los de Excel (X) se abren como hoja de cálculo.</p>
+    const caps = [...new Set(FMV().map(capFmt))].sort((a, b) => a - b);
+    return `<p class="pn-help">Formatos listos con los datos de tu empresa, ordenados por capítulo de la ${V9() === '9001' ? 'ISO 9001' : V9() === 'int' ? 'ISO 9001 y la ISO 45001' : 'ISO 45001'}. Los de Word (W) traen marcado <span class="cmp">[COMPLETAR]</span> lo que falta; los de Excel (X) se abren como hoja de cálculo.</p>
       <div id="pn-srv">${srvHtml()}</div>
-      ${caps.map(c => `<h4 class="pn-caph"><span class="pn-capb">${CAPF[c] || ''}</span>Capítulo ${c} · ${CAPN[c] || ''}</h4><div class="pn-list">${FMTS.filter(f => capFmt(f) === c).map(f => `<div class="pn-doc${hlFmt === f.id ? ' hl' : ''}" id="fmt-${f.id}"><span class="pn-ft ${f.k}">${f.k === 'csv' ? 'X' : 'W'}</span><span class="pn-it-t"><b>${f.id.replace('F', 'F-')} ${esc(f.t)}</b><small>Ítem ${f.it} de la ruta</small></span><button class="pn-ib" data-ver="${f.id}" aria-label="Ver ${esc(f.t)}">Ver</button><button class="pn-ib dl" data-dl="${f.id}" aria-label="Descargar ${esc(f.t)}">${ic.dl}</button>${SRV.ok ? `<button class="pn-ib pn-up" data-subir="${f.id}" aria-label="Subir al PC ${esc(f.t)}" title="Subir al PC">⬆️</button>` : ''}</div>`).join('')}</div>`).join('')}
+      ${caps.map(c => `<h4 class="pn-caph"><span class="pn-capb">${CAPF[c] || ''}</span>Capítulo ${c} · ${CAPN[c] || ''}</h4><div class="pn-list">${FMV().filter(f => capFmt(f) === c).map(f => `<div class="pn-doc${hlFmt === f.id ? ' hl' : ''}" id="fmt-${f.id}"><span class="pn-ft ${f.k}">${f.k === 'csv' ? 'X' : 'W'}</span><span class="pn-it-t"><b>${FID(f.id)} ${esc(f.t)}</b><small>${NQ.tagHtml(fmtTag(f))} Ítem ${itOf(f)} de la ruta</small></span><button class="pn-ib" data-ver="${f.id}" aria-label="Ver ${esc(f.t)}">Ver</button><button class="pn-ib dl" data-dl="${f.id}" aria-label="Descargar ${esc(f.t)}">${ic.dl}</button>${SRV.ok ? `<button class="pn-ib pn-up" data-subir="${f.id}" aria-label="Subir al PC ${esc(f.t)}" title="Subir al PC">⬆️</button>` : ''}</div>`).join('')}</div>`).join('')}
       <input type="file" id="pn-up-file" hidden accept=".docx,.xlsx,.doc,.xls,.csv,.pdf,.jpg,.jpeg,.png,.heic,.webp">`;
   }
   /* ---------- Firmas electrónicas (sin papel) ---------- */
@@ -323,13 +365,13 @@ window.VIEWS.panel = (() => {
     });
   }
   async function firmarFmt(fid) {
-    const f = FMTS.find(x => x.id === fid), rolDef = { F02: ['representante', 'Representante legal'], F16: ['representante', 'Representante legal'], F14: ['representante', 'Gerencia'] }[fid];
-    const r = await padFirma(rolDef ? { nombre: E()[rolDef[0]] || '', cargo: rolDef[1] } : {}, `Firmar ${fid.replace('F', 'F-')} ${f.t}`);
+    const f = FMTA.find(x => x.id === fid), rolDef = { F02: ['representante', 'Representante legal'], F16: ['representante', 'Representante legal'], F14: ['representante', 'Gerencia'] }[fid];
+    const r = await padFirma(rolDef ? { nombre: E()[rolDef[0]] || '', cargo: rolDef[1] } : {}, `Firmar ${FID(fid)} ${f.t}`);
     if (!r) return; (D.firmas[fid] = D.firmas[fid] || []).push(r); save(); toast('Firma guardada'); verFmt(f);
   }
   async function firmarAsist(i, j) {
     const a = D.asist[i], x = a.p[j], r = await padFirma({ nombre: x[0], doc: x[1], cargo: x[2] }, `Asistencia: ${a.tema}`);
-    if (!r) return; a.fi = a.fi || {}; a.fi[j] = { img: r.img, ts: r.ts, cod: r.cod }; if (r.doc) x[1] = r.doc; save(); toast('Firma guardada'); verFmt(FMTS.find(f => f.id === 'F28'));
+    if (!r) return; a.fi = a.fi || {}; a.fi[j] = { img: r.img, ts: r.ts, cod: r.cod }; if (r.doc) x[1] = r.doc; save(); toast('Firma guardada'); verFmt(FMTA.find(f => f.id === 'F28'));
   }
   let f28Pre = '';
   const f28Tipo = () => /pausa/i.test(f28Pre) ? 'Pausa activa' : /capacitaci/i.test(f28Pre) ? 'Capacitación' : /inducci/i.test(f28Pre) ? 'Inducción' : 'Charla 5 min';
@@ -341,7 +383,7 @@ window.VIEWS.panel = (() => {
   function verFmt(f) {
     const body = f.k === 'csv' ? (() => { const r = f.g(); return `<div class="scroll"><table class="pn-tb"><tr>${r[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr>${r.slice(1, 40).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>${r.length > 41 ? `<p class="pn-help">… y ${r.length - 41} filas más en el archivo.</p>` : ''}`; })() : `<div class="pn-paper">${f.g()}${firmasDoc(f.id)}</div>${firmasPanel(f)}`;
     const form = f.id === 'F28' ? `<form class="pn-f28" id="pn-f28"><h4>✍️ Registrar una charla o capacitación</h4><div class="g2"><label>Fecha<input name="fecha" type="date" value="${new Date().toISOString().slice(0, 10)}"></label><label>Tipo<select name="tipo">${['Charla 5 min', 'Pausa activa', 'Capacitación', 'Inducción', 'Reunión'].map(x => `<option${x === f28Tipo() ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div><label>Tema<input name="tema" value="${esc(f28Pre && !/charla de 5/i.test(f28Pre) ? f28Pre : '')}" placeholder="${esc(f28Ej().tema)}"></label><div class="g2"><label>Facilitador<input name="fac" value="${esc(E().responsable || '')}"></label><label>Duración<input name="dur" placeholder="15 min"></label></div><label>Asistentes (uno por línea: nombre, documento, cargo)<textarea name="p" rows="4" placeholder="Ana Pérez, 1020304050, ${esc(f28Ej().c1)}&#10;Luis Gómez, 80123456, ${esc(f28Ej().c2)}"></textarea></label><button class="pn-f28-ok">Agregar al registro</button>${f28Firmas()}${D.asist.length ? `<p class="pn-ref">${D.asist.length} registro(s) · ${D.asist.reduce((n, a) => n + a.p.length, 0)} asistentes. <button type="button" class="pn-link" data-f28clear="1">Vaciar</button></p>` : ''}</form>` : '';
-    sheet(f.id.replace('F', 'F-') + ' ' + f.t, form + body + `<p class="pn-acts"><button data-dl="${f.id}">Descargar</button><button data-copy="${f.id}">Copiar texto</button>${SRV.ok ? `<button class="pn-save" data-save="${f.id}">💾 Guardar en el computador</button><button data-subir="${f.id}">⬆️ Subir archivo lleno</button>` : ''}</p>`);
+    sheet(FID(f.id) + ' ' + f.t, form + body + `<p class="pn-acts"><button data-dl="${f.id}">Descargar</button><button data-copy="${f.id}">Copiar texto</button>${SRV.ok ? `<button class="pn-save" data-save="${f.id}">💾 Guardar en el computador</button><button data-subir="${f.id}">⬆️ Subir archivo lleno</button>` : ''}</p>`);
     if (f.id === 'F28') { const fm = root.querySelector('#pn-f28'); fm.onsubmit = ev => { ev.preventDefault(); const v = Object.fromEntries(new FormData(fm)); const P = String(v.p || '').split('\n').map(x => x.split(',').map(y => y.trim())).filter(x => x[0]); if (!v.tema || !P.length) return toast('Escribe el tema y al menos un asistente'); D.asist.push({ fecha: v.fecha, tipo: v.tipo, tema: v.tema, fac: v.fac, dur: v.dur, p: P }); save(); toast(`Registrados ${P.length} asistentes`); verFmt(f); }; }
   }
   /* Servidor local en el computador (opcional): si existe, los formatos se guardan como archivos */
@@ -350,7 +392,7 @@ window.VIEWS.panel = (() => {
   async function guardarPC(f) {
     const o = fileOf(f);
     try {
-      const r = await fetch('api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', id: f.id.replace('F', 'F-'), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: o.body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }) });
+      const r = await fetch('api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', id: FID(f.id), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: o.body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error);
       toast('Guardado en el computador: ' + j.archivo);
     } catch (e) { toast('No se pudo guardar en el computador: ' + e.message); }
@@ -358,7 +400,7 @@ window.VIEWS.panel = (() => {
   async function crearTodo(btn) {
     btn.disabled = true; btn.textContent = 'Creando carpetas…';
     try {
-      const formatos = FMTS.map(f => ({ id: f.id.replace('F', 'F-'), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: fileOf(f).body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }));
+      const formatos = FMV().map(f => ({ id: FID(f.id), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: fileOf(f).body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }));
       const r = await fetch('api/crear-todo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', formatos }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error);
       toast(`Listo: ${j.total} formatos en 7 capítulos. Toca «Ver índice» para abrirlos.`);
@@ -371,15 +413,15 @@ window.VIEWS.panel = (() => {
   function fasePct(k) { const P = pasos(), f = R().FASES.find(x => x.k === k), t = f.items.reduce((s, it) => s + it.p.length, 0); return Math.round(f.items.reduce((s, it) => s + nIt(it, P), 0) / t * 100); }
   function avance() {
     const P = pasos(), its = ITEMS(), t = its.reduce((s, it) => s + it.p.length, 0), d = its.reduce((s, it) => s + nIt(it, P), 0);
-    return Math.round(pEmp() * .1 + (nDiag() / DIAG.length * 100) * .2 + (d / t * 100) * .7);
+    return Math.round(pEmp() * .1 + (nDiag() / DG().length * 100) * .2 + (d / t * 100) * .7);
   }
   function plan() {
-    const dg = Math.round((pEmp() + nDiag() / DIAG.length * 100) / 2);
+    const dg = Math.round((pEmp() + nDiag() / DG().length * 100) / 2);
     return [['Diagnóstico', dg, 'empresa'], ['Planificación', fasePct('P'), 'P'], ['Implementación', fasePct('H'), 'H'], ['Verificación', fasePct('V'), 'V'], ['Mejora', fasePct('A'), 'A']];
   }
   function pendientes() {
     const P = pasos(), out = [];
-    DIAG.forEach(([k, t, it]) => { if (D.diag[k] === 'no' || D.diag[k] === 'parcial') out.push({ t, it, w: D.diag[k] === 'no' ? 0 : 1 }); });
+    DG().forEach(([k, t, it]) => { if (D.diag[k] === 'no' || D.diag[k] === 'parcial') out.push({ t, it, w: D.diag[k] === 'no' ? 0 : 1 }); });
     return out.sort((a, b) => a.w - b.w).slice(0, 6).map(o => ({ ...o, n: (() => { const x = ITEMS().find(i => i.id === o.it); return x ? `${nIt(x, P)}/${x.p.length}` : ''; })() }));
   }
   function segHtml() {
@@ -392,8 +434,10 @@ window.VIEWS.panel = (() => {
   }
 
   /* ---------- 6 · Asistente IA ---------- */
+  const SUG9 = ['¿Qué cambió en la ISO 9001:2026?', '¿Cómo hago la matriz de riesgos y oportunidades?', '¿Cómo mido la satisfacción del cliente?', '¿Cómo evalúo a los proveedores?', '¿Qué hago con un producto no conforme?', '¿Cómo hago la auditoría interna?'];
+  const SUGS = () => V9() === '9001' ? SUG9 : V9() === 'int' ? [SUG9[0], SUG9[1], '¿Qué estándares mínimos me aplican?', '¿Cómo conformo el COPASST?', SUG9[2], '¿Cómo investigo un accidente?'] : SUG;
   const SUG = ['¿Qué es la ISO 45001?', '¿Cómo elaboro la matriz de peligros?', '¿Qué estándares mínimos me aplican?', '¿Cómo investigo un accidente?', '¿Qué EPP debo usar?', '¿Cómo conformo el COPASST?'];
-  if (X.P && !X.P.asesor) X.P.asesor = (q, ctx) => `Eres Lina, copiloto de seguridad y salud en el trabajo para empresas en Colombia. Ayudas a implementar el SG-SST según ISO 45001:2018, el Decreto 1072 de 2015 y la Resolución 0312 de 2019.
+  if (X.P && !X.P.asesor) X.P.asesor = (q, ctx) => `Eres Lina, copiloto de sistemas de gestión para empresas en Colombia. ${ctx.norma === '9001' ? 'Ayudas a implementar el sistema de gestión de la calidad según ISO 9001:2026 (publicada el 16/09/2026; reemplaza a la 2015).' : ctx.norma === 'int' ? 'Ayudas a implementar un sistema integrado: calidad con ISO 9001:2026 y SST con ISO 45001:2018, el Decreto 1072 de 2015 y la Resolución 0312 de 2019. Los requisitos comunes (política, objetivos, auditoría, revisión por la dirección, acciones correctivas) se hacen una sola vez.' : 'Ayudas a implementar el SG-SST según ISO 45001:2018, el Decreto 1072 de 2015 y la Resolución 0312 de 2019.'}
 Reglas: lenguaje sencillo y frases cortas; no inventes normas, artículos ni cifras; si no estás seguro, dilo y recomienda confirmar con la ARL. La decisión final la toma la empresa y su responsable SST.
 EMPRESA: ${JSON.stringify(ctx.empresa)}
 PASOS DE REFERENCIA DE LA PLATAFORMA: ${JSON.stringify(ctx.ref)}
@@ -408,6 +452,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const s = X.words(q);
     if (/estandar|0312|cuantos estand/.test(s)) { const e = estandares(); return e ? { r: `Con ${E().trabajadores} trabajadores y riesgo ${E().riesgo}, te aplican ${e.n} estándares mínimos de la Resolución 0312 de 2019 (${e.cap}).`, p: ['Haz la autoevaluación cada diciembre.', 'Arma el plan de mejora con lo que falte.', 'Regístralo en el aplicativo del Ministerio del Trabajo y envía copia a la ARL.'], f: 'F13' } : { r: 'Para decirte cuántos estándares te aplican necesito el número de trabajadores y la clase de riesgo. Complétalos en el módulo Empresa.', p: [], go: 'empresa' }; }
     if (/\bepp\b|proteccion personal|elementos de proteccion/.test(s)) return { r: 'Peter te muestra sus elementos de protección de pies a cabeza en este clip. El EPP es el último control: primero se elimina, se sustituye o se controla el peligro.', p: [], clip: 'epp', f: 'F11' };
+    if (/9001|2026/.test(s) && /cambi|nuev|novedad|que es|diferencia/.test(s)) return { r: 'La ISO 9001:2026 se publicó el 16 de septiembre de 2026 y reemplaza a la 2015. Mantiene los capítulos 4 a 10. Lo nuevo: la dirección debe promover la cultura de la calidad y el comportamiento ético (5.1.1), los riesgos y las oportunidades se tratan por separado (6.1.1 a 6.1.3), el cambio climático entra en el contexto (4.1 y 4.2) y los cambios se planifican (6.3).', p: ['Actualiza el análisis de contexto con el cambio climático.', 'Separa en la matriz las acciones para riesgos y para oportunidades.', 'Incluye la cultura de la calidad y la ética en la inducción.', 'Los certificados 2015 siguen vigentes durante la transición: confirma las fechas con tu certificador.'], f: 'Q05', it: 'Q6' };
     if (/que es (la )?(iso )?45001|por que importa|para que sirve/.test(s)) return { r: 'Mira este clip: Peter te explica qué es la ISO 45001 y por qué importa.', p: [], clip: 'imp' };
     if (/cada cuanto|cuando|plazo|frecuencia|obligatori|cuantos dias|se reune|reunion|que dice la ley|que norma|vence/.test(s)) {
       const STOP = /^(cada|cuanto|cuando|plazo|frecuencia|obligatoria|obligatorio|reune|reunion|tengo|hacer|debe|deben|para|como|donde|sobre|entre|desde|norma|segun|todos|todas|esta|este|estos|dias|dice)$/;
@@ -418,18 +463,18 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       if (best) return { r: `«${best.t}»: ${LEY_K[best.l.k].replace(/^\S+ /, '')}. Plazo: ${best.l.pl}. Norma: ${best.l.ley}.`, p: [], f: best.fm, it: best.it };
     }
     const it = buscar(q);
-    if (it) return { r: `Te guío paso a paso con «${it.t}» (ISO ${it.iso}, Decreto 1072 art. ${it.dec}).`, p: it.p, f: FMT_DE[it.id], it: it.id, ev: it.ev };
-    return { r: 'No encontré ese tema en la ruta de la norma. Prueba con palabras como matriz de peligros, política, COPASST, emergencias, accidente, auditoría o indicadores.', p: [] };
+    if (it) return { r: `Te guío paso a paso con «${it.t}» (ISO ${it.iso}${it.dec ? `, Decreto 1072 art. ${it.dec}` : ''}).`, p: it.p, f: FMT_DE[it.id], it: it.id, ev: it.ev };
+    return { r: `No encontré ese tema en la ruta de la norma. Prueba con palabras como ${V9() === '9001' ? 'contexto, riesgos y oportunidades, proveedores, cliente, no conforme, auditoría o indicadores' : 'matriz de peligros, política, COPASST, emergencias, accidente, auditoría o indicadores'}.`, p: [] };
   }
   async function preguntar(q) {
     q = q.trim(); if (!q) return;
     const L = local(q);
     if (L.clip) { D.chat.push({ de: 'tu', t: q }); D.chat.push({ de: 'peter', t: L.r, p: [], clip: L.clip }); D.chat = D.chat.slice(-30); save(); renderMod(true); return clip(L.clip); }
     D.chat.push({ de: 'tu', t: q }); D.chat.push({ de: 'peter', t: 'Déjame revisar…', wait: true }); save(); renderMod(true);
-    let a = { r: L.r, p: L.p, f: L.f, src: 'Ruta ISO 45001' };
+    let a = { r: L.r, p: L.p, f: L.f, src: V9() === '9001' ? 'Ruta ISO 9001:2026' : V9() === 'int' ? 'Ruta integrada' : 'Ruta ISO 45001' };
     if (!L.clip && !L.go) {
       const ref = L.it ? ITEMS().find(i => i.id === L.it) : null;
-      const v = await X.agent('asesor', [q, { empresa: D.empresa, ref: ref ? { item: ref.t, iso: ref.iso, decreto: ref.dec, pasos: ref.p, evidencia: ref.ev } : null }], () => ({}));
+      const v = await X.agent('asesor', [q, { norma: V9(), empresa: D.empresa, ref: ref ? { item: ref.t, iso: ref.iso, decreto: ref.dec, pasos: ref.p, evidencia: ref.ev } : null }], () => ({}));
       if (v && v.respuesta) a = { r: v.respuesta, p: Array.isArray(v.pasos) ? v.pasos.slice(0, 8) : [], f: (String(v.formato || '').match(/F-?(\d\d)/) || [])[1] ? 'F' + String(v.formato).match(/F-?(\d\d)/)[1] : L.f, src: v._fuente };
     }
     D.chat.pop(); D.chat.push({ de: 'peter', t: a.r, p: a.p, f: a.f, it: L.it, src: a.src, clip: L.clip, go: L.go }); D.chat = D.chat.slice(-30); save();
@@ -440,7 +485,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const P = pasos(), out = [];
     const pri = new Set(pendientes().map(o => o.it));
     const its = ITEMS().sort((a, b) => (pri.has(b.id) ? 1 : 0) - (pri.has(a.id) ? 1 : 0));
-    for (const it of its) { const k = it.p.findIndex((_, j) => !P[`${it.id}.${j}`]); if (k >= 0) out.push({ it, k }); if (out.length >= n) break; }
+    for (const it of its) { const k = it.p.findIndex((_, j) => !P[kOf(it, j)]); if (k >= 0) out.push({ it, k }); if (out.length >= n) break; }
     return out;
   }
   const IC2 = {
@@ -462,12 +507,12 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     return `<p class="pn-acts" style="margin:0 0 12px"><a href="#usuario" data-pend="1">👷 Tareas de los trabajadores (inspecciones, charlas, lecturas)</a></p><h4 style="margin:4px 0 8px">Pasos para implementar el sistema</h4>` + (sg.length ? `<ul class="pn-td">${sg.map(({ it, k }) => `<li><label><input type="checkbox" data-k="${it.id}.${k}"><span><b>${esc(it.p[k])}</b><small>${it.id} · ${esc(it.t)} · paso ${k + 1} de ${it.p.length}</small></span></label></li>`).join('')}</ul><p class="pn-acts" style="margin:8px 0 0"><button data-say-tareas="1">🔊 Que Lina me las lea</button><a href="#requisitos">Ver todos los pasos</a></p>` : '<p>¡No hay tareas pendientes! El sistema está al día.</p>');
   }
   function itemOvHtml(id) {
-    const it = ITEMS().find(x => x.id === id), P = pasos(), f = FMT_DE[id], hechos = it.p.filter((_, j) => P[`${id}.${j}`]).length;
-    return `<p class="pn-ref">ISO 45001 · ${esc(it.iso)} · Decreto 1072 art. ${esc(it.dec)}</p>
+    const it = ITEMS().find(x => x.id === id), P = pasos(), f = FMT_DE[id], hechos = it.p.filter((_, j) => P[kOf(it, j)]).length;
+    return `<p class="pn-ref">${NQ.tagHtml(it.tag)} ISO ${esc(it.iso)}${it.dec ? ` · Decreto 1072 art. ${esc(it.dec)}` : ''}</p>
       <p style="margin:6px 0 10px"><b>Evidencia:</b> ${esc(it.ev)}</p>
       <p class="pn-cnt"><b>${hechos} de ${it.p.length}</b> pasos cumplidos</p>
-      <ol class="pn-steps">${it.p.map((p, k) => `<li><label><input type="checkbox" data-k="${id}.${k}"${P[`${id}.${k}`] ? ' checked' : ''}><span>${esc(p)}</span></label></li>`).join('')}</ol>
-      <p class="pn-acts" style="margin:10px 0 0"><button data-say="${id}">🔊 Que Lina lo lea</button>${f ? `<a href="#documentos" data-fmt="${f}">📄 Formato ${f.replace('F', 'F-')}</a>` : ''}<a href="#requisitos" data-item="${id}">Ver en la ruta</a></p>`;
+      <ol class="pn-steps">${it.p.map((p, k) => `<li><label><input type="checkbox" data-k="${kOf(it, k)}"${P[kOf(it, k)] ? ' checked' : ''}><span>${esc(p)}</span></label></li>`).join('')}</ol>
+      <p class="pn-acts" style="margin:10px 0 0"><button data-say="${id}">🔊 Que Lina lo lea</button>${f ? `<a href="#documentos" data-fmt="${f}">📄 Formato ${FID(f)}</a>` : ''}<a href="#requisitos" data-item="${id}">Ver en la ruta</a></p>`;
   }
   function multiOvHtml(ids) { return ids.map(id => { const it = ITEMS().find(x => x.id === id); return `<section class="pn-multi"><h3><span class="pn-tile-id" style="background:${it.f.c}">${id}</span>${esc(it.t)}</h3>${itemOvHtml(id)}</section>`; }).join(''); }
   function planHtml() {
@@ -475,7 +520,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
   const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   /* Calendario sugerido del año (meses de 0 a 11; m: -1 = todos los meses) */
-  const CAL = [
+  const CAL45 = [
     { m: -1, it: 'P6', t: 'Reunión mensual del COPASST' },
     { m: -1, it: 'V1', t: 'Medir los indicadores del mes' },
     { m: 0, it: 'P9', t: 'Aprobar objetivos y plan de trabajo anual' },
@@ -491,7 +536,9 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     { m: 11, it: 'V5', t: 'Autoevaluación de estándares mínimos' },
     { m: 11, it: 'A2', t: 'Plan de mejoramiento del año siguiente' }
   ];
-  const faltan = id => { const it = ITEMS().find(x => x.id === id), P = pasos(); return it ? it.p.filter((_, j) => !P[`${id}.${j}`]).length : 0; };
+  const CAL9 = () => NQ.ACTS.filter(a => a.f === 'a' || a.f === 'm').map(a => ({ m: a.f === 'm' ? -1 : a.m, it: V9() === 'int' && SHQ[a.it] ? SHQ[a.it] : a.it, t: a.t, sh: a.sh }));
+  const CAL = { filter: fn => (V9() === '45001' ? CAL45 : V9() === '9001' ? CAL9() : [...CAL45, ...CAL9().filter(c => !c.sh)]).filter(fn) };
+  const faltan = id => { const it = ITEMS().find(x => x.id === id), P = pasos(); return it ? it.p.filter((_, j) => !P[kOf(it, j)]).length : 0; };
   function calRow(c, mes) { const ok = !faltan(c.it); return `<li class="${ok ? 'ok' : mes < 0 ? 'late' : ''}"><button data-ov="item:${c.it}"><span class="pn-cal-st">${ok ? '✓' : mes < 0 ? '!' : ''}</span><span><b>${esc(c.t)}</b><small>${c.it} · ${mes < 0 ? 'venció en ' + MESES[c.m] : c.m < 0 ? 'cada mes' : MESES[c.m]}</small></span></button></li>`; }
   function calHtml(full) {
     const hoy = new Date().getMonth();
@@ -603,12 +650,13 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     [/alimentos/i, 'oe', 'Res. 2674 de 2013 (manipulación de alimentos)', 'Tú defines la frecuencia'],
     [/reglas de oro|dieléctricas/i, 'oe', 'Reglamento Técnico de Instalaciones Eléctricas (RETIE)', 'Antes de cada trabajo eléctrico']
   ];
-  const LEY_K = { ob: '⚖️ Obligatoria por ley', oe: '⚖️ Obligatoria', rec: '💡 Recomendada' };
+  const LEY_K = { ob: '⚖️ Obligatoria por ley', oe: '⚖️ Obligatoria', rec: '💡 Recomendada', iso: '📘 Requisito ISO 9001' };
   function leyDe(a) {
-    const b = LEY[a.id]; if (b) return { k: b[0], ley: b[1], pl: b[2] };
+    const q = NQ.LEY[a.id]; if (q) return { k: q[0], ley: q[1], pl: q[2] };
+    const b = LEY[a.id]; if (b) return { k: b[0], ley: a.tag === 'INTEGRADO' ? b[1] + ' · ISO 9001:2026' : b[1], pl: b[2] };
     const t = LEY_TXT.find(x => x[0].test(a.t)); return t ? { k: t[1], ley: t[2], pl: t[3] } : { k: 'rec', ley: 'Buena práctica para el sector', pl: 'Tú defines la frecuencia' };
   }
-  const leyHtml = a => { const l = leyDe(a); return `<small class="pn-ley ${l.k}" title="${esc(l.ley)}">${LEY_K[l.k]} · ${esc(l.pl)}</small><small class="pn-ley-f">${esc(l.ley)}</small>`; };
+  const leyHtml = a => { const l = leyDe(a); return `${a.tag && V9() === 'int' ? NQ.tagHtml(a.tag) : ''}<small class="pn-ley ${l.k}" title="${esc(l.ley)}">${LEY_K[l.k]} · ${esc(l.pl)}</small><small class="pn-ley-f">${esc(l.ley)}</small>`; };
   /* Obligaciones que no tienen fecha fija: se hacen cuando pasa algo o cada 2 años */
   const EVENTOS = [
     ['🚑', 'Reportar el accidente o la enfermedad laboral a la ARL y a la EPS', 'Dentro de los 2 días hábiles siguientes', 'Res. 156 de 2005 y Decreto 1295 de 1994, art. 62'],
@@ -618,18 +666,21 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     ['🩺', 'Examen médico de ingreso y de retiro', 'Antes de empezar y al terminar el contrato', 'Res. 1843 de 2025'],
     ['🎓', 'Inducción en SST a cada trabajador nuevo', 'Antes de empezar a trabajar', 'Decreto 1072 de 2015, art. 2.2.4.6.11']
   ];
-  const eventosHtml = () => `<details class="pn-fq" style="--c:#c0392b"><summary><span class="pn-fq-e">📌</span><span class="pn-fq-n">Cuando ocurra y cada 2 años<small>Obligaciones con plazo de ley que no van en el calendario</small></span></summary><ul class="pn-ac">${EVENTOS.map(([e, t, pl, ley, fm]) => `<li class="pn-prog-li"><span><b>${e} ${esc(t)}</b><small class="pn-ley ob">⚖️ ${esc(pl)}</small><small class="pn-ley-f">${esc(ley)}</small></span>${fm && FMTS.some(f => f.id === fm) ? `<span class="pn-ac-b"><button class="doc" data-ver="${fm}">📄 ${fm.replace('F', 'F-')}</button></span>` : ''}</li>`).join('')}</ul></details>`;
+  const eventosHtml = () => `<details class="pn-fq" style="--c:#c0392b"><summary><span class="pn-fq-e">📌</span><span class="pn-fq-n">Cuando ocurra y cada 2 años<small>Obligaciones con plazo de ley que no van en el calendario</small></span></summary><ul class="pn-ac">${EVENTOS.map(([e, t, pl, ley, fm]) => `<li class="pn-prog-li"><span><b>${e} ${esc(t)}</b><small class="pn-ley ob">⚖️ ${esc(pl)}</small><small class="pn-ley-f">${esc(ley)}</small></span>${fm && FMTA.some(f => f.id === fm) ? `<span class="pn-ac-b"><button class="doc" data-ver="${fm}">📄 ${FID(fm)}</button></span>` : ''}</li>`).join('')}</ul></details>`;
   /* Actividades de la empresa según su clasificación: sector, riesgo, trabajadores y vehículos */
   function actsEmp(todas) {
     const sc = sectorDe(), r = D.empresa.riesgo || '', n = parseInt(D.empresa.trabajadores, 10) || 0, veh = parseInt(D.empresa.vehiculos, 10) || 0;
     const bajo = (r === 'I' || r === 'II') && (!sc || /Servicios|Educación|Comercio/.test(sc.n));
-    const L = ACTS_BASE.filter(a => !(bajo && (a.id === 'd4' || a.id === 'd3'))).map(a => {
+    const v = V9(), L = v === '9001' ? [] : ACTS_BASE.filter(a => !(bajo && (a.id === 'd4' || a.id === 'd3'))).map(a => {
       if (a.id === 'd2' && !veh) return { ...a, t: 'Inspección preoperacional de equipos y herramientas' };
       if (a.id === 'm1' && n && n < 10) return { ...a, t: 'Revisión mensual del Vigía de SST y su registro' };
       return a;
     });
-    (ACTS_SECTOR[sc && sc.n] || []).forEach(([f, t, fm, it, m], i) => L.push({ f, id: 'x' + SECTORES.indexOf(sc) + '-' + i, fm: fm || undefined, t, it, m }));
-    if (veh >= 10 && !(sc && /Transporte/.test(sc.n))) L.push({ f: 'm', id: 'xv-1', fm: 'F22', t: 'Seguimiento al Plan Estratégico de Seguridad Vial', it: 'H4' });
+    if (v !== '9001') (ACTS_SECTOR[sc && sc.n] || []).forEach(([f, t, fm, it, m], i) => L.push({ f, id: 'x' + SECTORES.indexOf(sc) + '-' + i, fm: fm || undefined, t, it, m }));
+    if (v !== '9001' && veh >= 10 && !(sc && /Transporte/.test(sc.n))) L.push({ f: 'm', id: 'xv-1', fm: 'F22', t: 'Seguimiento al Plan Estratégico de Seguridad Vial', it: 'H4' });
+    /* Calidad (ISO 9001): en el integrado, lo común se hace una sola vez */
+    const INT_T = { s3: 'Seguimiento a las acciones correctivas (SST y calidad)', m4: 'Medir los indicadores del mes (SST y procesos de calidad)', a8: 'Auditoría interna integrada (calidad y SST)', a10: 'Revisión por la dirección integrada' };
+    if (v !== '45001') NQ.ACTS.forEach(q => { if (v === 'int' && q.sh) { const i = L.findIndex(x => x.id === q.sh); if (i >= 0) { L[i] = { ...L[i], t: INT_T[q.sh] || L[i].t, tag: 'INTEGRADO' }; return; } } L.push({ ...q, it: v === 'int' && SHQ[q.it] ? SHQ[q.it] : q.it, tag: 'ISO_9001' }); });
     const FQ = D.freqs || {}, hoyM = new Date().getMonth();
     const L2 = L.map(a => FQ[a.id] && FQ[a.id] !== a.f ? { ...a, f: FQ[a.id], base: a.f, m: FQ[a.id] === 'a' ? (a.m ?? hoyM) : a.m } : a).filter(a => a.f !== 'x' || todas);
     const ord = 'dsmteax'; return L2.sort((x, y) => ord.indexOf(x.f) - ord.indexOf(y.f));
@@ -657,7 +708,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function actRow(a, A, c) {
     const ok = hecha(a, A), hoyM = new Date().getMonth(), late = a.f === 'a' && !ok && a.m < hoyM, now = a.f === 'a' && a.m === hoyM;
     if (progFq) return `<li class="pn-prog-li"><span><b>${esc(a.t)}</b><small>${a.base ? 'Cambiada por ti · antes ' + FREQ.find(x => x.f === a.base).n.toLowerCase() : 'Frecuencia sugerida'}</small>${leyHtml(a)}</span><select data-fq-set="${a.id}" aria-label="Frecuencia de ${esc(a.t)}">${[...FREQ.map(x => [x.f, x.n.replace(/s$/, '').replace(/le$/, 'l')]), ['x', 'No aplica']].map(([v, n]) => `<option value="${v}"${a.f === v ? ' selected' : ''}>${n}</option>`).join('')}</select></li>`;
-    return `<li class="${ok ? 'ok' : late ? 'late' : now ? 'now' : ''}"><label><input type="checkbox" data-ak="${a.id}"${ok ? ' checked' : ''}><span><b>${esc(a.t)}</b><small>${a.f === 'a' ? `${MESES[a.m]}${late ? ' · vencida' : now ? ' · este mes' : ''} · ` : ''}ISO ${esc((ITEMS().find(x => x.id === a.it) || {}).iso || '')} · ${a.it}</small>${leyHtml(a)}</span></label><span class="pn-ac-b">${a.go ? `<a ${a.go}>${a.gt}</a>` : ''}${a.fm ? `<button class="doc" data-ver="${a.fm}" data-act="${esc(a.t)}" title="${esc((FMTS.find(f => f.id === a.fm) || {}).t || '')}">📄 ${a.fm.replace('F', 'F-')}</button>` : `<button class="doc ev" data-ov="item:${a.it}">📋 Evidencia</button>`}<button class="iso" data-ov="item:${a.it}">📖 Norma</button></span></li>`;
+    return `<li class="${ok ? 'ok' : late ? 'late' : now ? 'now' : ''}"><label><input type="checkbox" data-ak="${a.id}"${ok ? ' checked' : ''}><span><b>${esc(a.t)}</b><small>${a.f === 'a' ? `${MESES[a.m]}${late ? ' · vencida' : now ? ' · este mes' : ''} · ` : ''}ISO ${esc((ITEMS().find(x => x.id === a.it) || {}).iso || '')} · ${a.it}</small>${leyHtml(a)}</span></label><span class="pn-ac-b">${a.go ? `<a ${a.go}>${a.gt}</a>` : ''}${a.fm ? `<button class="doc" data-ver="${a.fm}" data-act="${esc(a.t)}" title="${esc((FMTA.find(f => f.id === a.fm) || {}).t || '')}">📄 ${FID(a.fm)}</button>` : `<button class="doc ev" data-ov="item:${a.it}">📋 Evidencia</button>`}<button class="iso" data-ov="item:${a.it}">📖 Norma</button></span></li>`;
   }
   function controlHtml() {
     const A = load(LSA, {});
@@ -669,18 +720,18 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     }).join('');
     return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-hoy="1" aria-label="Escuchar a Lina"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Lina, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Lina</b> · actividades del sistema</span><span class="pn-hero-k pn-hk2">Hoy: ${hoyOk} de ${hoyAll.length} hechas</span><span class="pn-hero-bt"><span class="pn-hb-row"><a href="#admin" data-adm="indicadores">📊 Indicadores</a><a href="#usuario" data-card="rep">📝 Reporte</a></span><button data-chat="1">💬 Preguntar a Lina</button></span></div>
       <h3 class="pn-sec">🗂️ Actividades del año</h3>
-      <p class="pn-ref" style="margin:-4px 0 10px"><span class="pn-ley ob">⚖️ Obligatoria por ley</span> la norma fija el plazo. <span class="pn-ley oe">⚖️ Obligatoria</span> la ley la exige y tú defines cada cuánto. <span class="pn-ley rec">💡 Recomendada</span> buena práctica. Debajo de cada actividad va la norma que la pide. Marca cada actividad cuando la hagas. Se reinicia sola cada día, semana, mes, trimestre, semestre o año. A la derecha: 📄 el formato que necesitas (o 📋 la evidencia) y 📖 lo que pide la norma.</p>
+      <p class="pn-ref" style="margin:-4px 0 10px">${T45() ? '<span class="pn-ley ob">⚖️ Obligatoria por ley</span> la norma fija el plazo. <span class="pn-ley oe">⚖️ Obligatoria</span> la ley la exige y tú defines cada cuánto. <span class="pn-ley rec">💡 Recomendada</span> buena práctica. ' : ''}${T9() ? '<span class="pn-ley iso">📘 Requisito ISO 9001</span> lo pide la norma para certificarse; tú defines cada cuánto. ' : ''}Debajo de cada actividad va la norma que la pide. Marca cada actividad cuando la hagas. Se reinicia sola cada día, semana, mes, trimestre, semestre o año. A la derecha: 📄 el formato que necesitas (o 📋 la evidencia) y 📖 lo que pide la norma.</p>
       <p class="pn-acts" style="margin:0 0 10px"><button class="${progFq ? 'pn-save' : ''}" data-prog-fq="1">⏱️ ${progFq ? 'Listo, guardar frecuencias' : 'Programar frecuencias'}</button>${progFq && Object.keys(D.freqs || {}).length ? '<button data-fq-reset="1">Volver a las sugeridas</button>' : ''}</p>
       ${progFq ? '<p class="pn-help" style="margin:-4px 0 10px">Elige cada cuánto haces cada actividad. Si no aplica a tu empresa, elige «No aplica». Puedes cambiarlo cuando quieras.</p>' : ''}
-      <div class="pn-phva">${sec}${eventosHtml()}${progFq ? (() => { const X = actsEmp(true).filter(a => a.f === 'x'); return X.length ? `<details class="pn-fq" open style="--c:#8a94a8"><summary><span class="pn-fq-e">🚫</span><span class="pn-fq-n">No aplican<small>${X.length} actividad${X.length > 1 ? 'es' : ''}</small></span></summary><ul class="pn-ac">${X.map(a => actRow(a, A, '#8a94a8')).join('')}</ul></details>` : ''; })() : ''}</div>
+      <div class="pn-phva">${sec}${T45() ? eventosHtml() : ''}${progFq ? (() => { const X = actsEmp(true).filter(a => a.f === 'x'); return X.length ? `<details class="pn-fq" open style="--c:#8a94a8"><summary><span class="pn-fq-e">🚫</span><span class="pn-fq-n">No aplican<small>${X.length} actividad${X.length > 1 ? 'es' : ''}</small></span></summary><ul class="pn-ac">${X.map(a => actRow(a, A, '#8a94a8')).join('')}</ul></details>` : ''; })() : ''}</div>
       <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Lina</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }
 
 
   function iaHtml() {
-    const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Lina, tu copiloto de SST. Pregúntame cómo hacer cualquier parte del SG-SST de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
-    return controlHtml() + `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/asistente-cara.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go || m.clip ? `<p class="pn-acts">${m.clip ? `<button data-clip="${m.clip}">▶ Ver videoclip</button>` : ''}${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${m.f.replace('F', 'F-')}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
-      <div class="pn-sug">${SUG.map(s => /45001\?$/.test(s) ? `<button data-clip="imp">▶ ${esc(s)}</button>` : `<button data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Lina, tu copiloto ${V9() === '9001' ? 'de calidad' : V9() === 'int' ? 'del sistema integrado' : 'de SST'}. Pregúntame cómo hacer cualquier parte del ${SG()} de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
+    return controlHtml() + `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/asistente-cara.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go || m.clip ? `<p class="pn-acts">${m.clip ? `<button data-clip="${m.clip}">▶ Ver videoclip</button>` : ''}${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${FID(m.f)}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
+      <div class="pn-sug">${SUGS().map(s => /45001\?$/.test(s) ? `<button data-clip="imp">▶ ${esc(s)}</button>` : `<button data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
       <form class="pn-ask" id="pn-ask"><input id="pn-q" type="text" placeholder="Escribe tu consulta…" autocomplete="off" aria-label="Pregunta para Lina">${X.V.dict ? `<button type="button" class="pn-mic" id="pn-mic" aria-label="Preguntar por voz">${ic.mic}</button>` : ''}<button class="pn-send" aria-label="Enviar">${ic.send}</button></form>
       ${D.chat.length ? '<p class="pn-help"><button class="pn-link" data-clear="1">Borrar conversación</button></p>' : ''}`;
   }
@@ -691,10 +742,11 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function hub() {
     const a = avance(), al = pendientes().length;
     return `<div class="pn pn-hub">
-      <header class="pn-top"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><span class="pn-logo"><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" class="pn-el"><span><b>EmiLink</b><em>ISO 45001</em></span></span><a class="pn-ic pn-bell" href="#seguimiento" aria-label="Pendientes: ${al}">${ic.bell}${al ? `<i>${al}</i>` : ''}</a><button class="pn-ic pn-salir" data-salir="1" aria-label="Salir del sistema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><small>Salir</small></button></header>
+      <header class="pn-top"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><span class="pn-logo"><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" class="pn-el"><span><b>EmiLink</b><em>${V9() === 'int' ? 'ISO 9001 + 45001' : NQ.NOMBRE[V9()]}</em></span></span><a class="pn-ic pn-bell" href="#seguimiento" aria-label="Pendientes: ${al}">${ic.bell}${al ? `<i>${al}</i>` : ''}</a><button class="pn-ic pn-salir" data-salir="1" aria-label="Salir del sistema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><small>Salir</small></button></header>
       <main class="pn-body">
         <h1 class="pn-hola">${E().logo ? `<img src="${E().logo}" alt="" class="pn-hola-logo">` : ''}<span class="pn-hola-t">¡Hola!<span>${esc(E().comercial || E().nombre || 'Tu empresa')}</span>${E().eslogan ? `<em>${esc(E().eslogan)}</em>` : ''}</span></h1>
-        <div class="pn-hero"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-hero-t"><b>Peter</b> · tu guía ISO 45001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta ISO 45001</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Bienvenida</button></div>
+        ${NQ.barra()}
+        ${V9() === '9001' ? `<div class="pn-hero pn-hero-norma"><a class="pn-hero-hit" href="#asistente" aria-label="Hablar con Lina"></a><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Lina, guía ISO 9001" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Lina</b> · tu guía ISO 9001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta ISO 9001</a><a class="pn-hero-pl" href="#asistente">💬 Preguntar</a></div>` : `<div class="pn-hero"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-hero-t"><b>Peter</b> · ${V9() === 'int' ? 'tu guía en SST · Lina, en calidad' : 'tu guía ISO 45001'}</span><a href="#ruta" class="pn-hero-ruta">📚 ${V9() === 'int' ? 'Ruta integrada' : 'Ruta ISO 45001'}</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Bienvenida</button></div>`}
         <nav class="pn-grid">${MODS.map(m => `<a href="#${m.id}" class="pn-tile">${m.i}<span>${m.t}</span></a>`).join('')}</nav>
         <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
         <div class="pn-mini one"><a href="#asistente">📋 Ver mis pendientes</a></div>
@@ -702,10 +754,10 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       </main>${menuHtml()}${ovHtml()}</div>`;
   }
   function menuHtml() {
-    return `<div class="pn-drw" id="pn-drw" hidden><nav class="pn-drw-b"><p class="pn-drw-h"><img src="app/img/emilink-mark-blanco.jpg" alt="" class="pn-el"><b>EmiLink · ISO 45001</b></p>
+    return `<div class="pn-drw" id="pn-drw" hidden><nav class="pn-drw-b"><p class="pn-drw-h"><img src="app/img/emilink-mark-blanco.jpg" alt="" class="pn-el"><b>EmiLink · ${V9() === 'int' ? 'Sistema integrado' : NQ.NOMBRE[V9()]}</b></p>
       <a href="#inicio">🏠 Inicio</a>${MODS.map(m => `<a href="#${m.id}">${m.n}. ${m.t}</a>`).join('')}
       ${R().FASES.map(f => `<p class="pn-drw-f" style="--c:${f.c}">${f.n.toUpperCase()}</p>${f.items.map(it => `<a href="#requisitos" data-item="${it.id}">${esc(it.t)}${FMT_DE[it.id] ? '<em class="pn-ia">IA</em>' : ''}</a>`).join('')}`).join('')}
-      <hr><a href="#ruta">📚 Ruta ISO 45001: marco legal y PHVA</a><a href="#asistente">🤖 Asistente IA: tareas, reportes y consola</a>
+      <hr><a href="#ruta">📚 Ruta ${V9() === 'int' ? 'integrada' : NQ.NOMBRE[V9()]}: marco normativo y PHVA</a><a href="#asistente">🤖 Asistente IA: tareas, reportes y consola</a>
       <hr><button data-clip="bien">▶ Bienvenida de Peter</button><button data-clip="epp">▶ Mis elementos de protección</button><button data-clip="imp">▶ ¿Por qué importa la ISO 45001?</button><hr><button data-salir="1">🚪 Salir del sistema</button></nav></div>`;
   }
   const ovHtml = () => `<div class="pn-ov" id="pn-ov" hidden><div class="pn-ov-b"><button class="pn-x" data-close="1" aria-label="Cerrar">×</button><h3 id="pn-ov-t"></h3><div id="pn-ov-c"></div></div></div>`;
@@ -713,8 +765,9 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const m = MODS.find(x => x.id === mod);
     return `<div class="pn pn-mod"><header class="pn-mh"><span class="pn-mh-l"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><a href="#inicio" class="pn-back" aria-label="Volver al inicio">‹</a></span><span class="pn-mh-c"><span class="pn-mh-i">${m.i}</span><b>${m.n} · ${m.t}</b></span><span class="pn-mh-r"><button class="pn-ic pn-salir" data-salir="1" aria-label="Salir del sistema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><small>Salir</small></button></span></header>
       <nav class="pn-tabs">${MODS.map(x => `<a href="#${x.id}"${x.id === mod ? ' aria-current="page"' : ''}>${x.i}<span>${x.t}</span></a>`).join('')}</nav>
-      <main class="pn-mb" id="pn-mb">${MODHTML[mod]()}</main>${menuHtml()}${ovHtml()}</div>`;
+      ${NQ.barra()}<main class="pn-mb" id="pn-mb">${MODHTML[mod]()}</main>${menuHtml()}${ovHtml()}</div>`;
   }
+  function rerender() { if (!root) return; root.innerHTML = mod ? modPage() : hub(); if (mod === 'asistente') renderMod(); }
   function renderMod(down) { if (!root || !mod) return; const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); if (down && c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
   function sheet(t, html) { const o = root.querySelector('#pn-ov'); root.querySelector('#pn-ov-t').textContent = t; root.querySelector('#pn-ov-c').innerHTML = html; o.hidden = false; }
   function clip(c) { const C = CLIPS[c]; X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); v && v.play().catch(() => { }); }
@@ -726,7 +779,9 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (m) m.onclick = () => { if (m.classList.contains('on')) { X.V.dict.stop(); return; } let buf = ''; X.V.onDict = (t, a, r) => { if (t === 'partial') root.querySelector('#pn-q').value = (buf + ' ' + a).trim(); if (t === 'final') buf = (buf + ' ' + a).trim(); if (t === 'state') { m.classList.toggle('on', a === 'listening'); if (a !== 'listening') { X.V.onDict = null; if (buf) { root.querySelector('#pn-q').value = ''; preguntar(buf); } else toast(r === 'not-allowed' ? 'Sin permiso de micrófono. Toca el candado junto a la dirección y permite el micrófono.' : 'No te escuché. Toca el micrófono y habla de nuevo.'); } } }; X.hush(); X.V.dict.start().catch(e => { m.classList.remove('on'); X.V.onDict = null; toast(e && e.code === 'not_granted' ? 'Sin permiso de micrófono. Toca el candado junto a la dirección y permite el micrófono.' : 'No pude activar el micrófono. Puedes escribir tu pregunta.'); }); };
   }
   function onClick(e) {
-    const t = e.target.closest('button,a'); if (!t) { if (e.target.id === 'pn-drw') e.target.hidden = true; if (e.target.id === 'pn-ov') closeOv(); return; }
+    const t = e.target.closest('button,a'); if (t && t.dataset.vista) { NQ.setVista(t.dataset.vista); return rerender(); }
+    if (t && t.dataset.normas) { D.empresa.normas = t.dataset.normas; save(); toast(t.dataset.normas === 'ambas' ? 'Listo: sistema integrado. Usa la barra de arriba para cambiar de norma.' : `Listo: ${NQ.NOMBRE[t.dataset.normas]}`); return rerender(); }
+    if (!t) { if (e.target.id === 'pn-drw') e.target.hidden = true; if (e.target.id === 'pn-ov') closeOv(); return; }
     if (t.dataset.pend) { try { sessionStorage.setItem('abrir-pendientes', '1'); } catch { } }
     if (t.dataset.adm) { try { sessionStorage.setItem('abrir-admin', t.dataset.adm); } catch { } }
     if (t.dataset.card) { try { sessionStorage.setItem('abrir-card', t.dataset.card); } catch { } }
@@ -741,22 +796,22 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.d) { D.diag[t.dataset.d] = D.diag[t.dataset.d] === t.dataset.v ? undefined : t.dataset.v; save(); return renderMod(); }
     if (t.dataset.item) { openItem = t.dataset.item; const it = ITEMS().find(i => i.id === openItem); openCap = it ? capOf(it) : null; sessionStorage.setItem('pn-focus', 'it-' + openItem); }
     if (t.dataset.fmt) { hlFmt = t.dataset.fmt; sessionStorage.setItem('pn-focus', 'fmt-' + hlFmt); }
-    if (t.dataset.ver) { f28Pre = t.dataset.act || ''; return verFmt(FMTS.find(f => f.id === t.dataset.ver)); }
-    if (t.dataset.dl) return bajar(FMTS.find(f => f.id === t.dataset.dl));
-    if (t.dataset.subir) { const inp = root.querySelector('#pn-up-file'); inp.value = ''; inp.onchange = () => { const fl = inp.files[0]; if (fl) subirPC(FMTS.find(x => x.id === t.dataset.subir), fl); }; inp.click(); return; }
+    if (t.dataset.ver) { f28Pre = t.dataset.act || ''; return verFmt(FMTA.find(f => f.id === t.dataset.ver)); }
+    if (t.dataset.dl) return bajar(FMTA.find(f => f.id === t.dataset.dl));
+    if (t.dataset.subir) { const inp = root.querySelector('#pn-up-file'); inp.value = ''; inp.onchange = () => { const fl = inp.files[0]; if (fl) subirPC(FMTA.find(x => x.id === t.dataset.subir), fl); }; inp.click(); return; }
     if (t.dataset.progFq) { progFq = !progFq; if (progFq) openFreq = openFreq || 'd'; else toast('Frecuencias guardadas'); return renderMod(); }
     if (t.dataset.fqReset) { D.freqs = {}; save(); toast('Volvimos a las frecuencias sugeridas'); return renderMod(); }
     if (t.dataset.firmar) return firmarFmt(t.dataset.firmar);
     if (t.dataset.f28firma) { const [i, j] = t.dataset.f28firma.split('.').map(Number); return firmarAsist(i, j); }
-    if (t.dataset.firmaDel) { const [fid, i] = t.dataset.firmaDel.split('.'); D.firmas[fid].splice(+i, 1); save(); return verFmt(FMTS.find(f => f.id === fid)); }
+    if (t.dataset.firmaDel) { const [fid, i] = t.dataset.firmaDel.split('.'); D.firmas[fid].splice(+i, 1); save(); return verFmt(FMTA.find(f => f.id === fid)); }
     if (t.dataset.logoApp) { fetch(t.dataset.logoApp).then(r => r.blob()).then(b => { if (!D.empresa.eslogan && /emilink-blanco/.test(t.dataset.logoApp)) D.empresa.eslogan = 'Conecta. Automatiza. Evoluciona.'; cargarLogo(b); }).catch(() => toast('No se pudo cargar el logo')); return; }
     if (t.dataset.logoDel) { delete D.empresa.logo; save(); return renderMod(); }
     if (t.dataset.crearTodo) return crearTodo(t);
     if (t.dataset.indice) { window.open('indice?empresa=' + encodeURIComponent(E().nombre || 'Mi empresa'), '_blank'); return; }
     if (t.dataset.abrirPc) { fetch('api/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa' }) }).then(r => r.json()).then(j => toast(j.ok ? 'Abriendo la carpeta en el computador' : 'Primero crea el sistema o guarda un formato')).catch(() => toast('No se pudo abrir')); return; }
-    if (t.dataset.save) return guardarPC(FMTS.find(f => f.id === t.dataset.save));
-    if (t.dataset.f28clear) { D.asist = []; save(); return verFmt(FMTS.find(f => f.id === 'F28')); }
-    if (t.dataset.copy) { const f = FMTS.find(x => x.id === t.dataset.copy), o = fileOf(f); const txt = f.k === 'csv' ? o.body.slice(1) : root.querySelector('.pn-paper')?.innerText || ''; navigator.clipboard.writeText(txt).then(() => toast('Copiado'), () => toast('No se pudo copiar')); return; }
+    if (t.dataset.save) return guardarPC(FMTA.find(f => f.id === t.dataset.save));
+    if (t.dataset.f28clear) { D.asist = []; save(); return verFmt(FMTA.find(f => f.id === 'F28')); }
+    if (t.dataset.copy) { const f = FMTA.find(x => x.id === t.dataset.copy), o = fileOf(f); const txt = f.k === 'csv' ? o.body.slice(1) : root.querySelector('.pn-paper')?.innerText || ''; navigator.clipboard.writeText(txt).then(() => toast('Copiado'), () => toast('No se pudo copiar')); return; }
     if (t.dataset.say) { const it = ITEMS().find(i => i.id === t.dataset.say); X.hush(); X.say(`${it.t}. ` + it.p.map((p, k) => `Paso ${k + 1}: ${p}`).join(' ')); return; }
     if (t.dataset.q) return preguntar(t.dataset.q);
     if (t.dataset.sayFq) { const F = FREQ.find(x => x.f === t.dataset.sayFq), A = load(LSA, {}), L = actsEmp().filter(a => a.f === F.f), P = L.filter(a => !hecha(a, A)); X.hush(); X.say(`Actividades ${F.n.toLowerCase()}, ${PER_TXT[F.f]()}. ` + (P.length ? `Te faltan ${P.length} de ${L.length}. ` + P.map((a, j) => `${j + 1}: ${a.t}${a.f === 'a' ? ', en ' + MESES[a.m] : ''}.`).join(' ') : `Ya hiciste las ${L.length}. ¡Muy bien!`)); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); return; }
@@ -781,7 +836,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function onToggle(e) { const d = e.target; if (!d.matches) return; if (d.matches('.pn-fq')) { if (d.open) { openFreq = d.dataset.fq; root.querySelectorAll('.pn-fq[open]').forEach(x => { if (x !== d) x.open = false; }); } else if (openFreq === d.dataset.fq) openFreq = null; return; } if (d.matches('.pn-fase')) { if (d.open) { openFase = d.dataset.fase; root.querySelectorAll('.pn-fase[open]').forEach(x => { if (x !== d) x.open = false; }); } else if (openFase === d.dataset.fase) openFase = null; } if (d.matches('.pn-cap') && d.open) openCap = +d.dataset.cap; if (d.matches('.pn-it') && d.open) openItem = d.dataset.it; }
   return {
     MODS: MODS.map(m => m.id),
-    FMTS: FMTS.map(f => ({ id: f.id, t: f.t, it: f.it })),
+    get FMTS() { return FMV().map(f => ({ id: f.id, t: f.t, it: itOf(f) })); },
     mount(el, id) {
       root = el; mod = MODS.some(m => m.id === id) ? id : null;
       el.innerHTML = mod ? modPage() : hub();
@@ -791,7 +846,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       if (fx && mod) requestAnimationFrame(() => { const n = root.querySelector(fx.startsWith('it-') ? `[data-it="${fx.slice(3)}"]` : `#${fx}`); n && n.scrollIntoView({ block: 'center' }); });
       if (!mod) { hlFmt = null; }
       const vf = sessionStorage.getItem('pn-ver'); sessionStorage.removeItem('pn-ver');
-      if (vf && mod === 'documentos') { hlFmt = vf; setTimeout(() => { const f = FMTS.find(x => x.id === vf); f && verFmt(f); }, 120); }
+      if (vf && mod === 'documentos') { hlFmt = vf; setTimeout(() => { const f = FMTA.find(x => x.id === vf); f && verFmt(f); }, 120); }
     },
     unmount() { if (!root) return; closeOv(); X.hush(); X.V.onDict = null; root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); root.removeEventListener('change', onChange); root.removeEventListener('toggle', onToggle, true); root = null; }
   };
