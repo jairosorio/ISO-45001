@@ -221,12 +221,12 @@ window.VIEWS.panel = (() => {
     { id: 'F25', t: 'Plan de mejoramiento por estándares mínimos', k: 'csv', it: 'A2', g: () => [['Estándar no cumplido', 'Actividad de mejora', 'Responsable', 'Recursos', 'Fecha de inicio', 'Fecha final', 'Avance (%)', 'Seguimiento'], ...DIAG.filter(([k]) => D.diag[k] !== 'si').map(([k, t]) => [t, '', '', '', '', '', '0', ''])] },
     { id: 'F26', t: 'Registro de mejoras', k: 'csv', it: 'A3', g: () => [['Fecha', 'Idea de mejora', 'Propuesta por (trabajador, COPASST, gerencia)', 'Beneficio esperado', 'Aprobada (Sí/No)', 'Responsable', 'Fecha de implementación', 'Resultado obtenido']] },
     { id: 'F27', t: 'Permiso de trabajo de alto riesgo', k: 'doc', it: 'H4', g: () => head('F-27 Permiso de trabajo de alto riesgo') + `<table>${['Tipo de trabajo (alturas · espacio confinado · en caliente · eléctrico)', 'Lugar', 'Fecha y hora de inicio y fin', 'Descripción de la tarea', 'Trabajadores autorizados y certificados', 'Peligros identificados', 'Controles y aislamientos', 'EPP y equipos de protección contra caídas', 'Plan de rescate', 'Verificación del área antes de iniciar', 'Cierre del permiso'].map(x => `<tr><th>${x}</th><td>[COMPLETAR]</td></tr>`).join('')}</table>` + firma('Trabajador ejecutante', 'Coordinador de trabajo en alturas', 'Emisor del permiso') },
-    { id: 'F28', t: 'Registro de asistencia a charlas y capacitaciones', k: 'csv', it: 'H1', g: () => [['Fecha', 'Tema', 'Tipo (charla 5 min · capacitación · inducción)', 'Facilitador', 'Duración', 'Nombre del asistente', 'Documento', 'Cargo', 'Firma'], ...D.asist.flatMap(a => a.p.map(x => [a.fecha, a.tema, a.tipo, a.fac, a.dur, x[0] || '', x[1] || '', x[2] || '', '']))] },
+    { id: 'F28', t: 'Registro de asistencia a charlas y capacitaciones', k: 'csv', it: 'H1', g: () => [['Fecha', 'Tema', 'Tipo (charla 5 min · capacitación · inducción)', 'Facilitador', 'Duración', 'Nombre del asistente', 'Documento', 'Cargo', 'Firma'], ...D.asist.flatMap(a => a.p.map((x, j) => [a.fecha, a.tema, a.tipo, a.fac, a.dur, x[0] || '', x[1] || '', x[2] || '', a.fi && a.fi[j] ? `Firmado electrónicamente ${fechaHora(a.fi[j].ts)} · código ${a.fi[j].cod}` : '']))] },
     { id: 'F29', t: 'Acta de reunión de comité (COPASST o Convivencia)', k: 'doc', it: 'P6', g: () => head('F-29 Acta de reunión de comité') + `<table>${['Comité (COPASST / Convivencia Laboral)', 'Acta Nº', 'Fecha, hora y lugar', 'Asistentes', 'Orden del día', 'Seguimiento a compromisos anteriores', 'Temas tratados (inspecciones, accidentes, quejas)', 'Compromisos (qué, quién, cuándo)', 'Próxima reunión'].map(x => `<tr><th>${x}</th><td>[COMPLETAR]</td></tr>`).join('')}</table>` + firma('Presidente del comité', 'Secretario del comité') }
   ];
   const FMT_DE = {}; FMTS.forEach(f => { if (!FMT_DE[f.it]) FMT_DE[f.it] = f.id; });
   const csvTxt = rows => '﻿' + rows.map(r => r.map(c => { const s = String(c ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
-  const docTxt = f => `<html><head><meta charset="utf-8"><title>${esc(f.t)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:16pt;color:#0a3fd1}h2{font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}.fr td{border:0;padding-top:40px}</style></head><body>${f.g()}</body></html>`;
+  const docTxt = f => `<html><head><meta charset="utf-8"><title>${esc(f.t)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:16pt;color:#0a3fd1}h2{font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}.fr td{border:0;padding-top:40px}</style></head><body>${f.g()}${firmasDoc(f.id)}</body></html>`;
   function fileOf(f) { return f.k === 'csv' ? { name: `${f.id}-${slug(f.t)}.csv`, type: 'text/csv;charset=utf-8', body: csvTxt(f.g()) } : { name: `${f.id}-${slug(f.t)}.doc`, type: 'application/msword', body: docTxt(f) }; }
   const slug = s => X.words(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
   async function bajarReal(f) {
@@ -266,9 +266,67 @@ window.VIEWS.panel = (() => {
       ${caps.map(c => `<h4 class="pn-caph"><span class="pn-capb">${CAPF[c] || ''}</span>Capítulo ${c} · ${CAPN[c] || ''}</h4><div class="pn-list">${FMTS.filter(f => capFmt(f) === c).map(f => `<div class="pn-doc${hlFmt === f.id ? ' hl' : ''}" id="fmt-${f.id}"><span class="pn-ft ${f.k}">${f.k === 'csv' ? 'X' : 'W'}</span><span class="pn-it-t"><b>${f.id.replace('F', 'F-')} ${esc(f.t)}</b><small>Ítem ${f.it} de la ruta</small></span><button class="pn-ib" data-ver="${f.id}" aria-label="Ver ${esc(f.t)}">Ver</button><button class="pn-ib dl" data-dl="${f.id}" aria-label="Descargar ${esc(f.t)}">${ic.dl}</button>${SRV.ok ? `<button class="pn-ib pn-up" data-subir="${f.id}" aria-label="Subir al PC ${esc(f.t)}" title="Subir al PC">⬆️</button>` : ''}</div>`).join('')}</div>`).join('')}
       <input type="file" id="pn-up-file" hidden accept=".docx,.xlsx,.doc,.xls,.csv,.pdf,.jpg,.jpeg,.png,.heic,.webp">`;
   }
+  /* ---------- Firmas electrónicas (sin papel) ---------- */
+  D.firmas = D.firmas || {};
+  const fechaHora = ts => new Date(ts).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
+  const codigo = t => { let h = 2166136261; for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).toUpperCase().padStart(8, '0'); };
+  function firmasDoc(fid) {
+    const L = D.firmas[fid] || []; if (!L.length) return '';
+    return `<h2>Firmas electrónicas</h2><table><tr><th>Firma</th><th>Nombre y cargo</th><th>Documento</th><th>Fecha y hora</th></tr>${L.map(x => `<tr><td><img src="${x.img}" height="48" alt="Firma"></td><td>${esc(x.nombre)}<br>${esc(x.cargo || '')}</td><td>${esc(x.doc)}</td><td>${fechaHora(x.ts)}<br>Código ${x.cod}</td></tr>`).join('')}</table><p><i>Firmado electrónicamente según la Ley 527 de 1999 y el Decreto 2364 de 2012.</i></p>`;
+  }
+  function firmasPanel(f) {
+    const L = D.firmas[f.id] || [];
+    return `<div class="pn-firmas"><h4>✍️ Firmas sin papel</h4><p class="pn-help" style="margin:0 0 8px">Quien firma lo hace con el dedo en la pantalla. Se guarda con su nombre, cédula, fecha, hora y un código de verificación.</p>${L.map((x, i) => `<p class="pn-fi"><img src="${x.img}" alt=""><span><b>${esc(x.nombre)}</b> · ${esc(x.cargo || '')}<small>C.C. ${esc(x.doc)} · ${fechaHora(x.ts)} · ${x.cod}</small></span><button class="pn-link" data-firma-del="${f.id}.${i}">Quitar</button></p>`).join('')}<button class="pn-save" data-firmar="${f.id}">✍️ Firmar este formato</button></div>`;
+  }
+  function f28Firmas() {
+    if (!D.asist.length) return '';
+    return `<div class="pn-firmas"><h4>✍️ Firmas de los asistentes</h4>${D.asist.map((a, i) => `<p class="pn-ref"><b>${esc(a.fecha)} · ${esc(a.tema)}</b></p>${a.p.map((x, j) => { const fi = a.fi && a.fi[j]; return `<p class="pn-fi">${fi ? `<img src="${fi.img}" alt="">` : '<span class="pn-fi-no">✍️</span>'}<span><b>${esc(x[0])}</b><small>${fi ? `Firmó ${fechaHora(fi.ts)} · ${fi.cod}` : 'Sin firmar'}</small></span>${fi ? '' : `<button type="button" class="pn-ib" data-f28firma="${i}.${j}">Firmar</button>`}</p>`; }).join('')}`).join('')}</div>`;
+  }
+  function padFirma(pre, titulo) {
+    return new Promise(res => {
+      const ov = document.createElement('div'); ov.className = 'pn-pad';
+      ov.innerHTML = `<div class="pn-pad-c"><h3>✍️ ${esc(titulo)}</h3><div class="g2"><label>Nombre<input name="nombre" value="${esc(pre.nombre || '')}"></label><label>Cédula<input name="doc" inputmode="numeric" value="${esc(pre.doc || '')}"></label></div><label>Cargo o rol<input name="cargo" value="${esc(pre.cargo || '')}"></label>
+        <p class="pn-pad-h">Firma con el dedo dentro del recuadro</p><canvas width="700" height="260"></canvas>
+        <label class="pn-pad-ok"><input type="checkbox" name="acepto"> Acepto que esta firma electrónica me identifica y apruebo el contenido del formato.</label>
+        <p class="pn-acts"><button data-x="borrar">Borrar</button><button data-x="cancelar">Cancelar</button><button class="pn-save" data-x="guardar">Guardar firma</button></p></div>`;
+      document.body.appendChild(ov);
+      const cv = ov.querySelector('canvas'), g = cv.getContext('2d'); let dib = false, hay = false, last = null;
+      g.lineWidth = 4; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#0b1f4d';
+      const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+      cv.addEventListener('pointerdown', e => { dib = true; last = pt(e); cv.setPointerCapture(e.pointerId); e.preventDefault(); });
+      cv.addEventListener('pointermove', e => { if (!dib) return; const p = pt(e); g.beginPath(); g.moveTo(...last); g.lineTo(...p); g.stroke(); last = p; hay = true; e.preventDefault(); });
+      ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => { dib = false; }));
+      const fin = v => { ov.remove(); res(v); };
+      ov.addEventListener('click', e => {
+        const x = e.target.dataset.x; if (!x) return;
+        if (x === 'borrar') { g.clearRect(0, 0, cv.width, cv.height); hay = false; return; }
+        if (x === 'cancelar') return fin(null);
+        const v = Object.fromEntries(['nombre', 'doc', 'cargo'].map(k => [k, ov.querySelector(`[name=${k}]`).value.trim()]));
+        if (!v.nombre || !v.doc) return toast('Escribe el nombre y la cédula');
+        if (!hay) return toast('Firma dentro del recuadro');
+        if (!ov.querySelector('[name=acepto]').checked) return toast('Marca la casilla de aceptación');
+        /* recortar la firma y reducirla */
+        const d = g.getImageData(0, 0, cv.width, cv.height).data; let x0 = cv.width, y0 = cv.height, x1 = 0, y1 = 0;
+        for (let y = 0; y < cv.height; y++) for (let xx = 0; xx < cv.width; xx++) if (d[(y * cv.width + xx) * 4 + 3]) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        const w = x1 - x0 + 12, h = y1 - y0 + 12, k = Math.min(1, 360 / w), o = document.createElement('canvas'); o.width = Math.round(w * k); o.height = Math.round(h * k);
+        o.getContext('2d').drawImage(cv, x0 - 6, y0 - 6, w, h, 0, 0, o.width, o.height);
+        const ts = new Date().toISOString();
+        fin({ ...v, img: o.toDataURL('image/png'), ts, cod: codigo(v.nombre + v.doc + ts + titulo) });
+      });
+    });
+  }
+  async function firmarFmt(fid) {
+    const f = FMTS.find(x => x.id === fid), rolDef = { F02: ['representante', 'Representante legal'], F16: ['representante', 'Representante legal'], F14: ['representante', 'Gerencia'] }[fid];
+    const r = await padFirma(rolDef ? { nombre: E()[rolDef[0]] || '', cargo: rolDef[1] } : {}, `Firmar ${fid.replace('F', 'F-')} ${f.t}`);
+    if (!r) return; (D.firmas[fid] = D.firmas[fid] || []).push(r); save(); toast('Firma guardada'); verFmt(f);
+  }
+  async function firmarAsist(i, j) {
+    const a = D.asist[i], x = a.p[j], r = await padFirma({ nombre: x[0], doc: x[1], cargo: x[2] }, `Asistencia: ${a.tema}`);
+    if (!r) return; a.fi = a.fi || {}; a.fi[j] = { img: r.img, ts: r.ts, cod: r.cod }; if (r.doc) x[1] = r.doc; save(); toast('Firma guardada'); verFmt(FMTS.find(f => f.id === 'F28'));
+  }
   function verFmt(f) {
-    const body = f.k === 'csv' ? (() => { const r = f.g(); return `<div class="scroll"><table class="pn-tb"><tr>${r[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr>${r.slice(1, 40).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>${r.length > 41 ? `<p class="pn-help">… y ${r.length - 41} filas más en el archivo.</p>` : ''}`; })() : `<div class="pn-paper">${f.g()}</div>`;
-    const form = f.id === 'F28' ? `<form class="pn-f28" id="pn-f28"><h4>✍️ Registrar una charla o capacitación</h4><div class="g2"><label>Fecha<input name="fecha" type="date" value="${new Date().toISOString().slice(0, 10)}"></label><label>Tipo<select name="tipo"><option>Charla 5 min</option><option>Capacitación</option><option>Inducción</option></select></label></div><label>Tema<input name="tema" placeholder="Ej.: uso correcto del arnés"></label><div class="g2"><label>Facilitador<input name="fac" value="${esc(E().responsable || '')}"></label><label>Duración<input name="dur" placeholder="15 min"></label></div><label>Asistentes (uno por línea: nombre, documento, cargo)<textarea name="p" rows="4" placeholder="Ana Pérez, 1020304050, Operaria&#10;Luis Gómez, 80123456, Soldador"></textarea></label><button class="pn-f28-ok">Agregar al registro</button>${D.asist.length ? `<p class="pn-ref">${D.asist.length} registro(s) · ${D.asist.reduce((n, a) => n + a.p.length, 0)} asistentes. <button type="button" class="pn-link" data-f28clear="1">Vaciar</button></p>` : ''}</form>` : '';
+    const body = f.k === 'csv' ? (() => { const r = f.g(); return `<div class="scroll"><table class="pn-tb"><tr>${r[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr>${r.slice(1, 40).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>${r.length > 41 ? `<p class="pn-help">… y ${r.length - 41} filas más en el archivo.</p>` : ''}`; })() : `<div class="pn-paper">${f.g()}${firmasDoc(f.id)}</div>${firmasPanel(f)}`;
+    const form = f.id === 'F28' ? `<form class="pn-f28" id="pn-f28"><h4>✍️ Registrar una charla o capacitación</h4><div class="g2"><label>Fecha<input name="fecha" type="date" value="${new Date().toISOString().slice(0, 10)}"></label><label>Tipo<select name="tipo"><option>Charla 5 min</option><option>Capacitación</option><option>Inducción</option></select></label></div><label>Tema<input name="tema" placeholder="Ej.: uso correcto del arnés"></label><div class="g2"><label>Facilitador<input name="fac" value="${esc(E().responsable || '')}"></label><label>Duración<input name="dur" placeholder="15 min"></label></div><label>Asistentes (uno por línea: nombre, documento, cargo)<textarea name="p" rows="4" placeholder="Ana Pérez, 1020304050, Operaria&#10;Luis Gómez, 80123456, Soldador"></textarea></label><button class="pn-f28-ok">Agregar al registro</button>${f28Firmas()}${D.asist.length ? `<p class="pn-ref">${D.asist.length} registro(s) · ${D.asist.reduce((n, a) => n + a.p.length, 0)} asistentes. <button type="button" class="pn-link" data-f28clear="1">Vaciar</button></p>` : ''}</form>` : '';
     sheet(f.id.replace('F', 'F-') + ' ' + f.t, form + body + `<p class="pn-acts"><button data-dl="${f.id}">Descargar</button><button data-copy="${f.id}">Copiar texto</button>${SRV.ok ? `<button class="pn-save" data-save="${f.id}">💾 Guardar en el computador</button><button data-subir="${f.id}">⬆️ Subir archivo lleno</button>` : ''}</p>`);
     if (f.id === 'F28') { const fm = root.querySelector('#pn-f28'); fm.onsubmit = ev => { ev.preventDefault(); const v = Object.fromEntries(new FormData(fm)); const P = String(v.p || '').split('\n').map(x => x.split(',').map(y => y.trim())).filter(x => x[0]); if (!v.tema || !P.length) return toast('Escribe el tema y al menos un asistente'); D.asist.push({ fecha: v.fecha, tipo: v.tipo, tema: v.tema, fac: v.fac, dur: v.dur, p: P }); save(); toast(`Registrados ${P.length} asistentes`); verFmt(f); }; }
   }
@@ -566,6 +624,9 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.ver) return verFmt(FMTS.find(f => f.id === t.dataset.ver));
     if (t.dataset.dl) return bajar(FMTS.find(f => f.id === t.dataset.dl));
     if (t.dataset.subir) { const inp = root.querySelector('#pn-up-file'); inp.value = ''; inp.onchange = () => { const fl = inp.files[0]; if (fl) subirPC(FMTS.find(x => x.id === t.dataset.subir), fl); }; inp.click(); return; }
+    if (t.dataset.firmar) return firmarFmt(t.dataset.firmar);
+    if (t.dataset.f28firma) { const [i, j] = t.dataset.f28firma.split('.').map(Number); return firmarAsist(i, j); }
+    if (t.dataset.firmaDel) { const [fid, i] = t.dataset.firmaDel.split('.'); D.firmas[fid].splice(+i, 1); save(); return verFmt(FMTS.find(f => f.id === fid)); }
     if (t.dataset.logoDel) { delete D.empresa.logo; save(); return renderMod(); }
     if (t.dataset.crearTodo) return crearTodo(t);
     if (t.dataset.indice) { window.open('indice?empresa=' + encodeURIComponent(E().nombre || 'Mi empresa'), '_blank'); return; }

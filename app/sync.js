@@ -42,7 +42,7 @@
   addEventListener('pagehide', () => { if (Object.keys(dirty).length) enviar(); });
 
   /* 3 · Traer lo que se cambió en el otro dispositivo */
-  const ocupado = () => { const a = document.activeElement; return (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('.sheet.open, #pn-ov:not([hidden])'); };
+  const ocupado = () => { const a = document.activeElement; return (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('.sheet.open, #pn-ov:not([hidden]), .pn-pad'); };
   let nuevo = null;
   function revisar() {
     if (document.hidden) return;
