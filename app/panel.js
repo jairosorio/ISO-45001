@@ -409,6 +409,14 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (/estandar|0312|cuantos estand/.test(s)) { const e = estandares(); return e ? { r: `Con ${E().trabajadores} trabajadores y riesgo ${E().riesgo}, te aplican ${e.n} estándares mínimos de la Resolución 0312 de 2019 (${e.cap}).`, p: ['Haz la autoevaluación cada diciembre.', 'Arma el plan de mejora con lo que falte.', 'Regístralo en el aplicativo del Ministerio del Trabajo y envía copia a la ARL.'], f: 'F13' } : { r: 'Para decirte cuántos estándares te aplican necesito el número de trabajadores y la clase de riesgo. Complétalos en el módulo Empresa.', p: [], go: 'empresa' }; }
     if (/\bepp\b|proteccion personal|elementos de proteccion/.test(s)) return { r: 'Peter te muestra sus elementos de protección de pies a cabeza en este clip. El EPP es el último control: primero se elimina, se sustituye o se controla el peligro.', p: [], clip: 'epp', f: 'F11' };
     if (/que es (la )?(iso )?45001|por que importa|para que sirve/.test(s)) return { r: 'Mira este clip: Peter te explica qué es la ISO 45001 y por qué importa.', p: [], clip: 'imp' };
+    if (/cada cuanto|cuando|plazo|frecuencia|obligatori|cuantos dias|se reune|reunion|que dice la ley|que norma|vence/.test(s)) {
+      const STOP = /^(cada|cuanto|cuando|plazo|frecuencia|obligatoria|obligatorio|reune|reunion|tengo|hacer|debe|deben|para|como|donde|sobre|entre|desde|norma|segun|todos|todas|esta|este|estos|dias|dice)$/;
+      const toks = s.split(/[^a-z0-9]+/).filter(w => w.length > 3 && !STOP.test(w)).map(w => w.replace(/(es|s)$/, ''));
+      const C = [...actsEmp(true).map(a => ({ t: a.t, fm: a.fm, it: a.it, l: leyDe(a) })), ...EVENTOS.map(([e, t, pl, ley, fm]) => ({ t, fm, l: { k: 'ob', ley, pl } }))];
+      let best = null, bs = 0;
+      C.forEach(c => { const w = X.words(c.t + ' ' + c.l.ley); const sc = toks.filter(k => w.includes(k)).length; if (sc > bs) { bs = sc; best = c; } });
+      if (best) return { r: `«${best.t}»: ${LEY_K[best.l.k].replace(/^\S+ /, '')}. Plazo: ${best.l.pl}. Norma: ${best.l.ley}.`, p: [], f: best.fm, it: best.it };
+    }
     const it = buscar(q);
     if (it) return { r: `Te guío paso a paso con «${it.t}» (ISO ${it.iso}, Decreto 1072 art. ${it.dec}).`, p: it.p, f: FMT_DE[it.id], it: it.id, ev: it.ev };
     return { r: 'No encontré ese tema en la ruta de la norma. Prueba con palabras como matriz de peligros, política, COPASST, emergencias, accidente, auditoría o indicadores.', p: [] };
@@ -715,7 +723,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     const f = root.querySelector('#pn-ask'); if (!f) return;
     f.onsubmit = e => { e.preventDefault(); const i = root.querySelector('#pn-q'); const t = i.value; i.value = ''; preguntar(t); };
     const m = root.querySelector('#pn-mic');
-    if (m) m.onclick = () => { let buf = ''; X.V.onDict = (t, a) => { if (t === 'partial') root.querySelector('#pn-q').value = (buf + ' ' + a).trim(); if (t === 'final') buf = (buf + ' ' + a).trim(); if (t === 'state') { m.classList.toggle('on', a === 'listening'); if (a !== 'listening') { X.V.onDict = null; if (buf) { root.querySelector('#pn-q').value = ''; preguntar(buf); } } } }; X.hush(); X.V.dict.start().catch(() => { m.classList.remove('on'); }); };
+    if (m) m.onclick = () => { if (m.classList.contains('on')) { X.V.dict.stop(); return; } let buf = ''; X.V.onDict = (t, a, r) => { if (t === 'partial') root.querySelector('#pn-q').value = (buf + ' ' + a).trim(); if (t === 'final') buf = (buf + ' ' + a).trim(); if (t === 'state') { m.classList.toggle('on', a === 'listening'); if (a !== 'listening') { X.V.onDict = null; if (buf) { root.querySelector('#pn-q').value = ''; preguntar(buf); } else toast(r === 'not-allowed' ? 'Sin permiso de micrófono. Toca el candado junto a la dirección y permite el micrófono.' : 'No te escuché. Toca el micrófono y habla de nuevo.'); } } }; X.hush(); X.V.dict.start().catch(e => { m.classList.remove('on'); X.V.onDict = null; toast(e && e.code === 'not_granted' ? 'Sin permiso de micrófono. Toca el candado junto a la dirección y permite el micrófono.' : 'No pude activar el micrófono. Puedes escribir tu pregunta.'); }); };
   }
   function onClick(e) {
     const t = e.target.closest('button,a'); if (!t) { if (e.target.id === 'pn-drw') e.target.hidden = true; if (e.target.id === 'pn-ov') closeOv(); return; }

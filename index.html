@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EmiLink · ISO 45001</title>
 <meta name="claude:search" content="Plataforma estilo celular para el sistema de gestión de seguridad y salud en el trabajo ISO 45001. Peter, un guía con casco y EPP, da la bienvenida en video y conversa por voz: el trabajador reporta peligros, consulta y cumple tareas; el responsable SST sigue la ruta de la norma con marco legal y ciclo PHVA paso a paso. Cada registro queda en un libro mayor con comprobante.">
-<link rel="manifest" href="manifest.json?v=20261219n">
+<link rel="manifest" href="manifest.json?v=20261219o">
 <link rel="icon" type="image/png" href="app/img/icono4-192.png">
 <link rel="apple-touch-icon" href="app/img/icono4-180.png">
 <meta name="apple-mobile-web-app-title" content="ISO 45001">
@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0a3fd1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Nunito:wght@700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
-<link rel="stylesheet" href="app/styles.css?v=20261219n">
+<link rel="stylesheet" href="app/styles.css?v=20261219o">
 </head>
 <body>
 <header class="top">
@@ -62,13 +62,13 @@
   </div></section>
 </template>
 
-<script src="app/sync.js?v=20261219n"></script>
-<script src="app/core.js?v=20261219n"></script>
-<script src="app/stage.js?v=20261219n"></script>
-<script src="app/usuario.js?v=20261219n"></script>
-<script src="app/admin.js?v=20261219n"></script>
-<script src="app/ruta.js?v=20261219n"></script>
-<script src="app/panel.js?v=20261219n"></script>
+<script src="app/sync.js?v=20261219o"></script>
+<script src="app/core.js?v=20261219o"></script>
+<script src="app/stage.js?v=20261219o"></script>
+<script src="app/usuario.js?v=20261219o"></script>
+<script src="app/admin.js?v=20261219o"></script>
+<script src="app/ruta.js?v=20261219o"></script>
+<script src="app/panel.js?v=20261219o"></script>
 <script>
 {
   const { S, subs, init, $, avatar } = ISO;
@@ -150,7 +150,7 @@
 </script>
 <script>
 /* Si el celular guardó una versión vieja, recarga con la nueva */
-{ const V = '20261219n'; fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = t.trim(); if (t && t !== V && sessionStorage.getItem('rv') !== t) { sessionStorage.setItem('rv', t); location.replace(location.pathname + '?v=' + t + location.hash); } }).catch(() => { }); }
+{ const V = '20261219o'; fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = t.trim(); if (t && t !== V && sessionStorage.getItem('rv') !== t) { sessionStorage.setItem('rv', t); location.replace(location.pathname + '?v=' + t + location.hash); } }).catch(() => { }); }
 </script>
 </body>
 </html>

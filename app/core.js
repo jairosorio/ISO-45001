@@ -158,10 +158,35 @@ window.ISO = (() => {
   const V = { tts: null, dict: null, on: true, speaking: false, onSpeak: null, onDict: null };
   try { V.on = localStorage.getItem('norma-iso-voz') !== 'off'; } catch { }
   function setSpeak(b) { V.speaking = b; V.onSpeak && V.onSpeak(b); }
+  /* Dictado del navegador (Chrome en el celular o el PC) cuando no hay dictado de Claude */
+  function webDict() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
+    const emit = (t, a, b) => V.onDict && V.onDict(t, a, b);
+    let r = null;
+    return {
+      web: true,
+      start() {
+        return new Promise((res, rej) => {
+          try {
+            if (r) { try { r.abort(); } catch { } }
+            let ok = false, err = '';
+            r = new SR(); r.lang = 'es-CO'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+            r.onstart = () => { ok = true; emit('state', 'listening'); res(); };
+            r.onresult = e => { let p = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) emit('final', t); else p += t; } if (p) emit('partial', p); };
+            r.onerror = e => { err = e.error; if (!ok) rej({ code: /not-allowed|service-not-allowed/.test(e.error) ? 'not_granted' : e.error }); };
+            r.onend = () => { r = null; if (ok) emit('state', 'idle', err); };
+            r.start();
+          } catch (e) { rej(e); }
+        });
+      },
+      stop() { try { r && r.stop(); } catch { } return Promise.resolve(); }
+    };
+  }
+  V.dict = webDict();
   if (window.claude && claude.use) {
     claude.use('tts').then(t => { V.tts = t; if (t) t.onState(s => setSpeak(s.state === 'speaking')); }).catch(() => { });
     claude.use('dictation').then(d => {
-      V.dict = d;
+      if (d) V.dict = d;
       if (d) {
         d.onPartial(({ text }) => V.onDict && V.onDict('partial', text));
         d.onFinal(({ text }) => V.onDict && V.onDict('final', text));
