@@ -395,7 +395,7 @@ window.VIEWS.panel = (() => {
   const SRV = { ok: false };
   /* ¿Está encendido el PC? Si la app se abrió desde el PC (WiFi o Tailscale) y no contesta, se puede consultar pero no guardar en el PC */
   const desdePC = location.protocol === 'http:' || /\.ts\.net$/i.test(location.hostname);
-  const apagado = () => { if (!desdePC || SRV.off) return; SRV.off = true; if (root) rerender(); };
+  const apagado = () => { if (!desdePC || SRV.off) return; SRV.off = true; window.PC_APAGADO = true; if (root) rerender(); };
   { const ctl = window.AbortController ? new AbortController() : null, to = setTimeout(() => { ctl && ctl.abort(); }, 6000);
     fetch('api/estado', { cache: 'no-store', signal: ctl && ctl.signal }).then(r => r.ok ? r.json() : null).then(j => { clearTimeout(to); if (j && j.ok) { SRV.ok = true; SRV.carpeta = j.carpeta; if (root && mod === 'documentos') renderMod(); } else apagado(); }).catch(() => { clearTimeout(to); apagado(); }); }
   async function guardarPC(f) {
@@ -795,7 +795,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function rerender() { if (!root) return; root.innerHTML = mod ? modPage() : hub(); if (mod === 'asistente') renderMod(); setTimeout(verCopia, 300); }
   function renderMod(down) { if (!root || !mod) return; const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = mod === 'asistente' ? holaHtml() + NQ.barra() + MODHTML[mod]() + brandHtml() : MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); if (down && c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
   function sheet(t, html) { const o = root.querySelector('#pn-ov'); root.querySelector('#pn-ov-t').textContent = t; root.querySelector('#pn-ov-c').innerHTML = html; o.hidden = false; }
-  function clip(c) { const C = CLIPS[c]; X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); if (!v) return; v.onerror = () => toast(SRV.off ? '🔌 Los videos se ven con el computador encendido' : 'No se pudo cargar el video. Revisa la conexión con el PC'); v.play().catch(() => { }); }
+  function clip(c) { if (SRV.off) return toast('🔌 Los videos se ven con el computador encendido'); const C = CLIPS[c]; X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); if (!v) return; v.onerror = () => toast(SRV.off ? '🔌 Los videos se ven con el computador encendido' : 'No se pudo cargar el video. Revisa la conexión con el PC'); v.play().catch(() => { }); }
   function closeOv() { const o = root.querySelector('#pn-ov'); o.querySelectorAll('video').forEach(v => v.pause()); o.hidden = true; }
   function bindAsk() {
     const f = root.querySelector('#pn-ask'); if (!f) return;
