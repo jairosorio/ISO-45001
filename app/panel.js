@@ -751,7 +751,15 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   /* Encabezado de la portada (logo EmiLink + norma), saludo con el eslogan y marca al pie: iguales en Inicio y en Asistente */
   const topHtml = (al, atras) => `<header class="pn-top"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button>${atras ? `<a href="#inicio" class="pn-ic pn-atras" data-atras="1" aria-label="Volver a la página anterior">‹</a>` : ''}<span class="pn-logo"><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" class="pn-el"><span><b>EmiLink</b><em>${V9() === 'int' ? 'ISO 45001 · 9001' : NQ.NOMBRE[V9()]}</em></span></span><a class="pn-ic pn-bell" href="#seguimiento" aria-label="Pendientes: ${al}">${ic.bell}${al ? `<i>${al}</i>` : ''}</a><button class="pn-ic pn-salir" data-salir="1" aria-label="Salir del sistema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><small>Salir</small></button></header>`;
   const holaHtml = () => (SRV.off ? '<p class="pn-off">🔌 <b>El computador está apagado.</b> Puedes entrar y consultar todo. Para guardar documentos en el PC, enciéndelo; los cambios que hagas aquí se pasan solos cuando vuelva.</p>' : '') + `<h1 class="pn-hola">${E().logo ? `<img src="${E().logo}" alt="" class="pn-hola-logo">` : ''}<span class="pn-hola-t">¡Hola!<span>${esc(E().comercial || E().nombre || 'Tu empresa')}</span>${E().eslogan ? `<em>${esc(E().eslogan)}</em>` : ''}</span></h1>`;
-  const brandHtml = () => `<footer class="pn-brand"><img src="app/img/emilink-blanco.jpg" alt="EmiLink IA &amp; Tech · Conecta. Automatiza. Evoluciona."></footer>`;
+  const brandHtml = () => `<footer class="pn-brand"><img src="app/img/emilink-blanco.jpg" alt="EmiLink IA &amp; Tech · Conecta. Automatiza. Evoluciona."><small class="pn-copia" data-copia="1"></small></footer>`;
+  /* Dice si este celular ya tiene la copia para abrir sin el PC */
+  async function verCopia() {
+    const el = document.querySelector('[data-copia]'); if (!el) return;
+    let t = '';
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) t = '⚠️ Copia sin PC: no disponible en esta dirección (' + location.host + '). Entra por la dirección de Tailscale (https://…ts.net).';
+    else { try { const ok = (await caches.keys()).some(k => k.startsWith('emilink-')) && !!navigator.serviceWorker.controller; t = ok ? '✅ Copia sin PC lista en este celular' : '⏳ Guardando la copia sin PC… deja la app abierta unos segundos y vuelve a abrirla'; } catch { t = ''; } }
+    el.textContent = t;
+  }
   function hub() {
     const a = avance(), al = pendientes().length;
     return `<div class="pn pn-hub">
@@ -784,7 +792,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <nav class="pn-tabs">${MODS.map(x => `<a href="#${x.id}"${x.id === mod ? ' aria-current="page"' : ''}>${x.i}<span>${x.t}</span></a>`).join('')}</nav>
       ${NQ.barra()}<main class="pn-mb" id="pn-mb">${MODHTML[mod]()}</main>${menuHtml()}${ovHtml()}</div>`;
   }
-  function rerender() { if (!root) return; root.innerHTML = mod ? modPage() : hub(); if (mod === 'asistente') renderMod(); }
+  function rerender() { if (!root) return; root.innerHTML = mod ? modPage() : hub(); if (mod === 'asistente') renderMod(); setTimeout(verCopia, 300); }
   function renderMod(down) { if (!root || !mod) return; const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = mod === 'asistente' ? holaHtml() + NQ.barra() + MODHTML[mod]() + brandHtml() : MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); if (down && c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
   function sheet(t, html) { const o = root.querySelector('#pn-ov'); root.querySelector('#pn-ov-t').textContent = t; root.querySelector('#pn-ov-c').innerHTML = html; o.hidden = false; }
   function clip(c) { const C = CLIPS[c]; X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); if (!v) return; v.onerror = () => toast(SRV.off ? '🔌 Los videos se ven con el computador encendido' : 'No se pudo cargar el video. Revisa la conexión con el PC'); v.play().catch(() => { }); }
@@ -861,6 +869,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       el.innerHTML = mod ? modPage() : hub();
       el.addEventListener('click', onClick); el.addEventListener('input', onInput); el.addEventListener('change', onChange); el.addEventListener('toggle', onToggle, true);
       if (mod === 'asistente') renderMod();
+      setTimeout(verCopia, 1500); setTimeout(verCopia, 8000);
       const fx = sessionStorage.getItem('pn-focus'); sessionStorage.removeItem('pn-focus');
       if (fx && mod) requestAnimationFrame(() => { const n = root.querySelector(fx.startsWith('it-') ? `[data-it="${fx.slice(3)}"]` : `#${fx}`); n && n.scrollIntoView({ block: 'center' }); });
       if (!mod) { hlFmt = null; }
