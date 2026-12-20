@@ -140,8 +140,8 @@ window.Bienvenida = (() => {
     root = el.querySelector('.pb');
     pintar(-1);
     q('.pb-sub').textContent = '¡Hola! Pulsa «Escuchar a Peter» para empezar la bienvenida.';
-    q('#pb-play').onclick = () => {
-      if (window.PC_APAGADO) return window.toast && toast('🔌 Los videos se ven con el computador encendido');
+    q('#pb-play').onclick = async () => {
+      if (window.PC_APAGADO && !video && !(window.videoGuardado && await window.videoGuardado(VIDEO))) return window.toast && toast('🔌 Este video aún no está guardado en el celular');
       if (video) { video.paused ? video.play() : video.pause(); return; }
       if (playing) return stop();
       play(i < 0 || i >= BLOQUES.length - 1 ? 0 : i);
@@ -150,7 +150,7 @@ window.Bienvenida = (() => {
     q('#pb-next').onclick = () => { stop(); pintar(Math.min(BLOQUES.length - 1, i + 1)); };
     q('#pb-go').onclick = irPendientes;
     const ov = q('#pb-ov');
-    const clip = c => { if (window.PC_APAGADO) return window.toast && toast('🔌 Los videos se ven con el computador encendido'); stop(); if (video) video.pause(); const C = CLIPS[c], v = ov.querySelector('video'); q('#pb-ov-t').textContent = C.t; v.poster = C.poster; v.src = C.src; q('#pb-ov-epp').hidden = c !== 'epp'; q('#pb-ov-imp').hidden = c !== 'imp'; ov.hidden = false; v.play().catch(() => { }); };
+    const clip = async c => { if (window.PC_APAGADO && !(window.videoGuardado && await window.videoGuardado(CLIPS[c].src))) return window.toast && toast('🔌 Este video aún no está guardado en el celular'); stop(); if (video) video.pause(); const C = CLIPS[c], v = ov.querySelector('video'); q('#pb-ov-t').textContent = C.t; v.poster = C.poster; v.src = C.src; q('#pb-ov-epp').hidden = c !== 'epp'; q('#pb-ov-imp').hidden = c !== 'imp'; ov.hidden = false; v.play().catch(() => { }); };
     q('#pb-epp').onclick = () => clip('epp');
     q('#pb-imp').onclick = () => clip('imp');
     const cerrar = () => { ov.hidden = true; ov.querySelector('video').pause(); };

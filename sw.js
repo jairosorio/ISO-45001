@@ -15,8 +15,31 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(PRE.map(u => fetch(u, { cache: 'reload' }).then(r => r.ok && c.put(u, r)).catch(() => { })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('emilink-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('emilink-') && k !== CACHE && k !== VCACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
+/* Videos de Peter (unos 20 MB): se guardan aparte, una sola vez, para verlos también con el PC apagado */
+const VCACHE = 'emilink-videos', VIDEOS = ['peter-bienvenida.mp4', 'peter-epp.mp4', 'peter-importancia.mp4'].map(f => new URL('app/img/' + f, self.location).href);
+async function guardarVideos() {
+  const c = await caches.open(VCACHE);
+  for (const u of VIDEOS) {
+    if (await c.match(u)) continue;
+    try { const r = await fetch(u, { cache: 'no-store' }); if (r.status === 200) await c.put(u, r); } catch { }
+  }
+}
+self.addEventListener('message', e => { if (e.data === 'videos') e.waitUntil(guardarVideos()); });
+/* El reproductor pide el video por partes (Range): se las damos desde la copia */
+async function videoDeCopia(req) {
+  const url = req.url.split('#')[0].split('?')[0];
+  const hit = await (await caches.open(VCACHE)).match(url);
+  if (!hit) return fetch(req);
+  const buf = await hit.arrayBuffer(), tot = buf.byteLength, m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+  const H = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes' };
+  if (!m) return new Response(buf, { status: 200, headers: { ...H, 'Content-Length': String(tot) } });
+  let a = m[1] === '' ? Math.max(0, tot - +m[2]) : +m[1], b = m[1] !== '' && m[2] !== '' ? Math.min(+m[2], tot - 1) : tot - 1;
+  if (a >= tot) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${tot}` } });
+  return new Response(buf.slice(a, b + 1), { status: 206, headers: { ...H, 'Content-Range': `bytes ${a}-${b}/${tot}`, 'Content-Length': String(b - a + 1) } });
+}
 
 /* Red con tiempo límite: si el PC no contesta pronto (apagado), se usa la copia */
 /* Con el PC encendido pero la ventana negra cerrada, Tailscale contesta con error 502: también cuenta como «sin PC» */
@@ -24,7 +47,8 @@ const conLimite = (req, ms) => new Promise((ok, no) => { const t = setTimeout(()
 
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/') || /\.mp4$/i.test(url.pathname)) return;
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
+  if (/\.mp4$/i.test(url.pathname)) { e.respondWith(videoDeCopia(req).catch(() => Response.error())); return; }
   /* Página: primero el PC (4 s); si no contesta, la copia */
   if (req.mode === 'navigate') {
     e.respondWith(conLimite(req, 4000).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(k => k.put('./', c)); } return r; })
