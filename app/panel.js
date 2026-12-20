@@ -205,7 +205,12 @@ window.VIEWS.panel = (() => {
   const E = () => D.empresa, hoy = () => new Date().toLocaleDateString('es-CO');
   const C = x => x ? esc(x) : '<span class="cmp">[COMPLETAR]</span>';
   const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const head = t => `${E().logo ? `<p><img src="${E().logo}" height="64" alt="Logo"></p>` : ''}<h1>${esc(t)}</h1>${E().eslogan ? `<p><i>${esc(E().eslogan)}</i></p>` : ''}<p><b>Empresa:</b> ${C(E().nombre)} · <b>NIT:</b> ${C(E().nit)} · <b>Fecha:</b> ${hoy()} · <b>Versión:</b> 1</p>`;
+  const fechaDMA = () => { const d = new Date(); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
+  /* El logo, el nombre del formato, el código y la fecha van en el encabezado de cada página (Word y Excel); aquí solo el título y los datos */
+  const head = t => `<h1>${esc(t)}</h1><p><b>Empresa:</b> ${C(E().nombre)} · <b>NIT:</b> ${C(E().nit)} · <b>Fecha:</b> ${hoy()} · <b>Versión:</b> 1</p>`;
+  /* Encabezado para el .doc sencillo (sin el PC): igual al de muestra, en una tabla */
+  const encHtml = f => `<div class="enc"><table class="enc-t"><tr><td class="enc-l">${E().logo ? `<img src="${E().logo}" height="56" alt="Logo">` : `<b>${esc(E().comercial || E().nombre || '')}</b>`}</td><td class="enc-c"><b>Nombre del formato:</b><br>${esc(f.t)}</td><td class="enc-r"><b>Código:</b> ${FID(f.id)}<br><b>Fecha:</b> ${fechaDMA()}</td></tr></table></div>`;
+  const pieHtml = () => `<div class="pie">${esc(E().comercial || E().nombre || '')}${E().nit ? ' · NIT ' + esc(E().nit) : ''}${E().eslogan ? ' · <i>' + esc(E().eslogan) + '</i>' : ''}</div>`;
   const firma = (...q) => `<table class="fr"><tr>${q.map(x => `<td>______________________<br>${x}</td>`).join('')}</tr></table>`;
   const FMTS45 = [
     { id: 'F01', t: 'Información de la empresa', k: 'doc', it: 'P1', g: () => head('F-01 Información de la empresa') + `<table>${CAMPOS.map(([k, l]) => `<tr><th>${l}</th><td>${C(E()[k]).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>${(() => { const e = estandares(); return e ? `<p><b>Estándares mínimos aplicables:</b> ${e.n} (Res. 0312 de 2019, ${e.cap}).</p>` : ''; })()}` },
@@ -269,18 +274,18 @@ window.VIEWS.panel = (() => {
   const FMT_DE = new Proxy({}, { get: (_, id) => { const f = FMV().find(x => itOf(x) === id); return f ? f.id : undefined; } });
   const fmtTag = f => f.n === '9001' ? 'ISO_9001' : f.n === 'all' ? (V9() === 'int' ? 'INTEGRADO' : '') : V9() === 'int' && f.id === 'F02' ? 'INTEGRADO' : V9() === 'int' ? 'ISO_45001' : '';
   const csvTxt = rows => '﻿' + rows.map(r => r.map(c => { const s = String(c ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
-  const docTxt = f => `<html><head><meta charset="utf-8"><title>${esc(f.t)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:16pt;color:#0a3fd1}h2{font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}.fr td{border:0;padding-top:40px}</style></head><body>${f.g()}${firmasDoc(f.id)}</body></html>`;
+  const docTxt = f => `<html><head><meta charset="utf-8"><title>${esc(f.t)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:16pt;color:#0a3fd1}h2{font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}.fr td{border:0;padding-top:40px}.enc{border-top:5px solid #0b1f5c;margin-bottom:14px}.enc-t td{border:0;vertical-align:middle;padding:8px 10px}.enc-c,.enc-r{border-left:1px solid #b8c2cc!important;color:#0b1f5c}.enc-c b{font-size:13pt}.pie{border-top:2px solid #0b1f5c;margin-top:24px;padding-top:4px;font-size:8pt;color:#405060}</style></head><body>${encHtml(f)}${f.g()}${firmasDoc(f.id)}${pieHtml()}</body></html>`;
   /* Para el Excel real: logo, nombre, eslogan y las firmas dibujadas (fila de datos, columna, imagen) */
   function xlsExtra(f) {
     const e = E(), imgs = [];
     if (f.id === 'F28') { let k = 1; D.asist.forEach(a => a.p.forEach((x, j) => { if (a.fi && a.fi[j] && a.fi[j].img) imgs.push([k, 8, a.fi[j].img]); k++; })); }
-    return { logo: e.logo || '', nombre: e.comercial || e.nombre || '', eslogan: e.eslogan || '', nit: e.nit || '', imgs };
+    return { logo: e.logo || '', nombre: e.comercial || e.nombre || '', eslogan: e.eslogan || '', nit: e.nit || '', imgs, codigo: FID(f.id), formato: f.t, fecha: fechaDMA() };
   }
   function fileOf(f) { return f.k === 'csv' ? { name: `${f.id}-${slug(f.t)}.csv`, type: 'text/csv;charset=utf-8', body: csvTxt(f.g()) } : { name: `${f.id}-${slug(f.t)}.doc`, type: 'application/msword', body: docTxt(f) }; }
   const slug = s => X.words(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
   async function bajarReal(f) {
     try {
-      const o = fileOf(f), r = await fetch('api/convertir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: FID(f.id), titulo: f.t, ext: f.k, contenido: o.body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }) });
+      const o = fileOf(f), r = await fetch('api/convertir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: FID(f.id), titulo: f.t, ext: f.k, contenido: o.body, extra: xlsExtra(f) }) });
       if (!r.ok) throw 0; const u = URL.createObjectURL(await r.blob()), a = document.createElement('a');
       a.href = u; a.download = `${FID(f.id)} ${f.t.slice(0, 40)}.${f.k === 'csv' ? 'xlsx' : 'docx'}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
       toast(`Descargando ${a.download}. Llénalo y súbelo con ⬆️`);
@@ -381,7 +386,7 @@ window.VIEWS.panel = (() => {
     return { tema: sc && sc.pg.length ? 'Ej.: prevención de ' + sc.pg[0][0].toLowerCase() : 'Ej.: pausas activas y postura', c1: C[0], c2: C[1] };
   }
   function verFmt(f) {
-    const body = f.k === 'csv' ? (() => { const r = f.g(); return `<div class="scroll"><table class="pn-tb"><tr>${r[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr>${r.slice(1, 40).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>${r.length > 41 ? `<p class="pn-help">… y ${r.length - 41} filas más en el archivo.</p>` : ''}`; })() : `<div class="pn-paper">${f.g()}${firmasDoc(f.id)}</div>${firmasPanel(f)}`;
+    const body = f.k === 'csv' ? (() => { const r = f.g(); return `<div class="pn-paper pn-enc-only">${encHtml(f)}</div><div class="scroll"><table class="pn-tb"><tr>${r[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr>${r.slice(1, 40).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>${r.length > 41 ? `<p class="pn-help">… y ${r.length - 41} filas más en el archivo.</p>` : ''}`; })() : `<div class="pn-paper">${encHtml(f)}${f.g()}${firmasDoc(f.id)}${pieHtml()}</div>${firmasPanel(f)}`;
     const form = f.id === 'F28' ? `<form class="pn-f28" id="pn-f28"><h4>✍️ Registrar una charla o capacitación</h4><div class="g2"><label>Fecha<input name="fecha" type="date" value="${new Date().toISOString().slice(0, 10)}"></label><label>Tipo<select name="tipo">${['Charla 5 min', 'Pausa activa', 'Capacitación', 'Inducción', 'Reunión'].map(x => `<option${x === f28Tipo() ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div><label>Tema<input name="tema" value="${esc(f28Pre && !/charla de 5/i.test(f28Pre) ? f28Pre : '')}" placeholder="${esc(f28Ej().tema)}"></label><div class="g2"><label>Facilitador<input name="fac" value="${esc(E().responsable || '')}"></label><label>Duración<input name="dur" placeholder="15 min"></label></div><label>Asistentes (uno por línea: nombre, documento, cargo)<textarea name="p" rows="4" placeholder="Ana Pérez, 1020304050, ${esc(f28Ej().c1)}&#10;Luis Gómez, 80123456, ${esc(f28Ej().c2)}"></textarea></label><button class="pn-f28-ok">Agregar al registro</button>${f28Firmas()}${D.asist.length ? `<p class="pn-ref">${D.asist.length} registro(s) · ${D.asist.reduce((n, a) => n + a.p.length, 0)} asistentes. <button type="button" class="pn-link" data-f28clear="1">Vaciar</button></p>` : ''}</form>` : '';
     sheet(FID(f.id) + ' ' + f.t, form + body + `<p class="pn-acts"><button data-dl="${f.id}">Descargar</button><button data-copy="${f.id}">Copiar texto</button>${SRV.ok ? `<button class="pn-save" data-save="${f.id}">💾 Guardar en el computador</button><button data-subir="${f.id}">⬆️ Subir archivo lleno</button>` : ''}</p>`);
     if (f.id === 'F28') { const fm = root.querySelector('#pn-f28'); fm.onsubmit = ev => { ev.preventDefault(); const v = Object.fromEntries(new FormData(fm)); const P = String(v.p || '').split('\n').map(x => x.split(',').map(y => y.trim())).filter(x => x[0]); if (!v.tema || !P.length) return toast('Escribe el tema y al menos un asistente'); D.asist.push({ fecha: v.fecha, tipo: v.tipo, tema: v.tema, fac: v.fac, dur: v.dur, p: P }); save(); toast(`Registrados ${P.length} asistentes`); verFmt(f); }; }
@@ -392,7 +397,7 @@ window.VIEWS.panel = (() => {
   async function guardarPC(f) {
     const o = fileOf(f);
     try {
-      const r = await fetch('api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', id: FID(f.id), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: o.body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }) });
+      const r = await fetch('api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', id: FID(f.id), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: o.body, extra: xlsExtra(f) }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error);
       toast('Guardado en el computador: ' + j.archivo);
     } catch (e) { toast('No se pudo guardar en el computador: ' + e.message); }
@@ -400,7 +405,7 @@ window.VIEWS.panel = (() => {
   async function crearTodo(btn) {
     btn.disabled = true; btn.textContent = 'Creando carpetas…';
     try {
-      const formatos = FMV().map(f => ({ id: FID(f.id), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: fileOf(f).body, extra: f.k === 'csv' ? xlsExtra(f) : undefined }));
+      const formatos = FMV().map(f => ({ id: FID(f.id), titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: fileOf(f).body, extra: xlsExtra(f) }));
       const r = await fetch('api/crear-todo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', formatos }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error);
       toast(`Listo: ${j.total} formatos en 7 capítulos. Toca «Ver índice» para abrirlos.`);
