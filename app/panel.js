@@ -393,7 +393,11 @@ window.VIEWS.panel = (() => {
   }
   /* Servidor local en el computador (opcional): si existe, los formatos se guardan como archivos */
   const SRV = { ok: false };
-  fetch('api/estado', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) { SRV.ok = true; SRV.carpeta = j.carpeta; if (root && mod === 'documentos') renderMod(); } }).catch(() => { });
+  /* ¿Está encendido el PC? Si la app se abrió desde el PC (WiFi o Tailscale) y no contesta, se puede consultar pero no guardar en el PC */
+  const desdePC = location.protocol === 'http:' || /\.ts\.net$/i.test(location.hostname);
+  const apagado = () => { if (!desdePC || SRV.off) return; SRV.off = true; if (root) rerender(); };
+  { const ctl = window.AbortController ? new AbortController() : null, to = setTimeout(() => { ctl && ctl.abort(); }, 6000);
+    fetch('api/estado', { cache: 'no-store', signal: ctl && ctl.signal }).then(r => r.ok ? r.json() : null).then(j => { clearTimeout(to); if (j && j.ok) { SRV.ok = true; SRV.carpeta = j.carpeta; if (root && mod === 'documentos') renderMod(); } else apagado(); }).catch(() => { clearTimeout(to); apagado(); }); }
   async function guardarPC(f) {
     const o = fileOf(f);
     try {
@@ -746,7 +750,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   const MODHTML = { empresa: empresaHtml, diagnostico: diagHtml, requisitos: reqHtml, documentos: docsHtml, seguimiento: segHtml, asistente: iaHtml };
   /* Encabezado de la portada (logo EmiLink + norma), saludo con el eslogan y marca al pie: iguales en Inicio y en Asistente */
   const topHtml = (al, atras) => `<header class="pn-top"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button>${atras ? `<a href="#inicio" class="pn-ic pn-atras" data-atras="1" aria-label="Volver a la página anterior">‹</a>` : ''}<span class="pn-logo"><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" class="pn-el"><span><b>EmiLink</b><em>${V9() === 'int' ? 'ISO 45001 · 9001' : NQ.NOMBRE[V9()]}</em></span></span><a class="pn-ic pn-bell" href="#seguimiento" aria-label="Pendientes: ${al}">${ic.bell}${al ? `<i>${al}</i>` : ''}</a><button class="pn-ic pn-salir" data-salir="1" aria-label="Salir del sistema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><small>Salir</small></button></header>`;
-  const holaHtml = () => `<h1 class="pn-hola">${E().logo ? `<img src="${E().logo}" alt="" class="pn-hola-logo">` : ''}<span class="pn-hola-t">¡Hola!<span>${esc(E().comercial || E().nombre || 'Tu empresa')}</span>${E().eslogan ? `<em>${esc(E().eslogan)}</em>` : ''}</span></h1>`;
+  const holaHtml = () => (SRV.off ? '<p class="pn-off">🔌 <b>El computador está apagado.</b> Puedes entrar y consultar todo. Para guardar documentos en el PC, enciéndelo; los cambios que hagas aquí se pasan solos cuando vuelva.</p>' : '') + `<h1 class="pn-hola">${E().logo ? `<img src="${E().logo}" alt="" class="pn-hola-logo">` : ''}<span class="pn-hola-t">¡Hola!<span>${esc(E().comercial || E().nombre || 'Tu empresa')}</span>${E().eslogan ? `<em>${esc(E().eslogan)}</em>` : ''}</span></h1>`;
   const brandHtml = () => `<footer class="pn-brand"><img src="app/img/emilink-blanco.jpg" alt="EmiLink IA &amp; Tech · Conecta. Automatiza. Evoluciona."></footer>`;
   function hub() {
     const a = avance(), al = pendientes().length;

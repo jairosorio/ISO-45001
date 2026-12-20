@@ -945,3 +945,6 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 /* Botón ‹ para volver a la página anterior en el Asistente */
 .pn-top .pn-atras{font:900 30px/1 Nunito,sans-serif;text-decoration:none;color:#0a3fd1;display:flex;align-items:center;justify-content:center;padding-bottom:4px;margin-left:6px}
 .pn-mod-as .pn-top .pn-logo em,.pn-mod-as .pn-top .pn-logo b{white-space:nowrap}.pn-mod-as .pn-top .pn-logo em{font-size:.86em}.pn-mod-as .pn-top .pn-logo .pn-el{width:40px;height:40px}
+
+/* Aviso: PC apagado (modo consulta) */
+.pn-off{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;border:1px solid #f0c24b;color:#5a4300;font-size:13.5px;line-height:1.4}
