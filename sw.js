@@ -19,7 +19,8 @@ self.addEventListener('activate', e => {
 });
 
 /* Red con tiempo límite: si el PC no contesta pronto (apagado), se usa la copia */
-const conLimite = (req, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('sin PC')), ms); fetch(req).then(r => { clearTimeout(t); ok(r); }, err => { clearTimeout(t); no(err); }); });
+/* Con el PC encendido pero la ventana negra cerrada, Tailscale contesta con error 502: también cuenta como «sin PC» */
+const conLimite = (req, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('sin PC')), ms); fetch(req).then(r => { clearTimeout(t); if (r.status >= 500) no(new Error('servidor apagado')); else ok(r); }, err => { clearTimeout(t); no(err); }); });
 
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
@@ -32,7 +33,7 @@ self.addEventListener('fetch', e => {
   }
   /* Archivos con versión (?v=): no cambian, se usa la copia si existe */
   if (url.searchParams.has('v') && !/version\.txt$/.test(url.pathname)) {
-    e.respondWith(caches.match(req).then(r => r || fetch(req).then(n => { if (n.ok) { const c = n.clone(); caches.open(CACHE).then(k => k.put(req, c)); } return n; })));
+    e.respondWith(caches.match(req).then(r => r || conLimite(req, 8000).then(n => { if (n.ok) { const c = n.clone(); caches.open(CACHE).then(k => k.put(req, c)); } return n; })));
     return;
   }
   /* Lo demás (imágenes, version.txt): primero el PC, si no, la copia */
