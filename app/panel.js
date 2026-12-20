@@ -744,19 +744,23 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   /* ---------- armado ---------- */
   let root = null, mod = null, ovK = null, openFase = null;
   const MODHTML = { empresa: empresaHtml, diagnostico: diagHtml, requisitos: reqHtml, documentos: docsHtml, seguimiento: segHtml, asistente: iaHtml };
+  /* Encabezado de la portada (logo EmiLink + norma), saludo con el eslogan y marca al pie: iguales en Inicio y en Asistente */
+  const topHtml = al => `<header class="pn-top"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><span class="pn-logo"><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" class="pn-el"><span><b>EmiLink</b><em>${V9() === 'int' ? 'ISO 45001 · 9001' : NQ.NOMBRE[V9()]}</em></span></span><a class="pn-ic pn-bell" href="#seguimiento" aria-label="Pendientes: ${al}">${ic.bell}${al ? `<i>${al}</i>` : ''}</a><button class="pn-ic pn-salir" data-salir="1" aria-label="Salir del sistema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><small>Salir</small></button></header>`;
+  const holaHtml = () => `<h1 class="pn-hola">${E().logo ? `<img src="${E().logo}" alt="" class="pn-hola-logo">` : ''}<span class="pn-hola-t">¡Hola!<span>${esc(E().comercial || E().nombre || 'Tu empresa')}</span>${E().eslogan ? `<em>${esc(E().eslogan)}</em>` : ''}</span></h1>`;
+  const brandHtml = () => `<footer class="pn-brand"><img src="app/img/emilink-blanco.jpg" alt="EmiLink IA &amp; Tech · Conecta. Automatiza. Evoluciona."></footer>`;
   function hub() {
     const a = avance(), al = pendientes().length;
     return `<div class="pn pn-hub">
-      <header class="pn-top"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><span class="pn-logo"><img src="app/img/emilink-mark-blanco.jpg" alt="EmiLink" class="pn-el"><span><b>EmiLink</b><em>${V9() === 'int' ? 'ISO 45001 · 9001' : NQ.NOMBRE[V9()]}</em></span></span><a class="pn-ic pn-bell" href="#seguimiento" aria-label="Pendientes: ${al}">${ic.bell}${al ? `<i>${al}</i>` : ''}</a><button class="pn-ic pn-salir" data-salir="1" aria-label="Salir del sistema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><small>Salir</small></button></header>
+      ${topHtml(al)}
       <main class="pn-body">
-        <h1 class="pn-hola">${E().logo ? `<img src="${E().logo}" alt="" class="pn-hola-logo">` : ''}<span class="pn-hola-t">¡Hola!<span>${esc(E().comercial || E().nombre || 'Tu empresa')}</span>${E().eslogan ? `<em>${esc(E().eslogan)}</em>` : ''}</span></h1>
+        ${holaHtml()}
         ${NQ.barra()}
         ${V9() === '9001' ? `<div class="pn-hero pn-hero-norma"><a class="pn-hero-hit" href="#asistente" aria-label="Hablar con Lina"></a><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Lina, guía ISO 9001" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Lina</b> · tu guía ISO 9001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta ISO 9001</a><a class="pn-hero-pl" href="#asistente">💬 Preguntar</a></div>` : NQ.cfg() === 'ambas' ? `<div class="pn-hero pn-hero-duo"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Lina, guía ISO 9001" class="pn-hero-p2"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-duo-l l1">Lina · Calidad</span><span class="pn-duo-l l2">Peter · SST</span><span class="pn-hero-t"><b>Peter y Lina</b>tus guías ISO 45001 y 9001</span><a href="#ruta" class="pn-hero-ruta">📚 ${V9() === 'int' ? 'Ruta integrada' : 'Ruta ' + NQ.NOMBRE[V9()]}</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Bienvenida</button></div>`
         : `<div class="pn-hero"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-hero-t"><b>Peter</b> · ${V9() === 'int' ? 'tu guía en SST · Lina, en calidad' : 'tu guía ISO 45001'}</span><a href="#ruta" class="pn-hero-ruta">📚 ${V9() === 'int' ? 'Ruta integrada' : 'Ruta ISO 45001'}</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Bienvenida</button></div>`}
         <nav class="pn-grid">${MODS.map(m => `<a href="#${m.id}" class="pn-tile">${m.i}<span>${m.t}</span></a>`).join('')}</nav>
         <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
         <div class="pn-mini one"><a href="#asistente">📋 Ver mis pendientes</a></div>
-        <footer class="pn-brand"><img src="app/img/emilink-blanco.jpg" alt="EmiLink IA &amp; Tech · Conecta. Automatiza. Evoluciona."></footer>
+        ${brandHtml()}
       </main>${menuHtml()}${ovHtml()}</div>`;
   }
   function menuHtml() {
@@ -769,12 +773,15 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   const ovHtml = () => `<div class="pn-ov" id="pn-ov" hidden><div class="pn-ov-b"><button class="pn-x" data-close="1" aria-label="Cerrar">×</button><h3 id="pn-ov-t"></h3><div id="pn-ov-c"></div></div></div>`;
   function modPage() {
     const m = MODS.find(x => x.id === mod);
+    if (mod === 'asistente') { const al = pendientes().length;
+      return `<div class="pn pn-mod pn-mod-as">${topHtml(al)}<nav class="pn-tabs">${MODS.map(x => `<a href="#${x.id}"${x.id === mod ? ' aria-current="page"' : ''}>${x.i}<span>${x.t}</span></a>`).join('')}</nav>
+      <main class="pn-mb" id="pn-mb"></main>${menuHtml()}${ovHtml()}</div>`; }
     return `<div class="pn pn-mod"><header class="pn-mh"><span class="pn-mh-l"><button class="pn-ic" data-menu="1" aria-label="Menú">${ic.menu}</button><a href="#inicio" class="pn-back" aria-label="Volver al inicio">‹</a></span><span class="pn-mh-c"><span class="pn-mh-i">${m.i}</span><b>${m.n} · ${m.t}</b></span><span class="pn-mh-r"><button class="pn-ic pn-salir" data-salir="1" aria-label="Salir del sistema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><small>Salir</small></button></span></header>
       <nav class="pn-tabs">${MODS.map(x => `<a href="#${x.id}"${x.id === mod ? ' aria-current="page"' : ''}>${x.i}<span>${x.t}</span></a>`).join('')}</nav>
       ${NQ.barra()}<main class="pn-mb" id="pn-mb">${MODHTML[mod]()}</main>${menuHtml()}${ovHtml()}</div>`;
   }
   function rerender() { if (!root) return; root.innerHTML = mod ? modPage() : hub(); if (mod === 'asistente') renderMod(); }
-  function renderMod(down) { if (!root || !mod) return; const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); if (down && c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
+  function renderMod(down) { if (!root || !mod) return; const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = mod === 'asistente' ? holaHtml() + NQ.barra() + MODHTML[mod]() + brandHtml() : MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); if (down && c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
   function sheet(t, html) { const o = root.querySelector('#pn-ov'); root.querySelector('#pn-ov-t').textContent = t; root.querySelector('#pn-ov-c').innerHTML = html; o.hidden = false; }
   function clip(c) { const C = CLIPS[c]; X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); v && v.play().catch(() => { }); }
   function closeOv() { const o = root.querySelector('#pn-ov'); o.querySelectorAll('video').forEach(v => v.pause()); o.hidden = true; }
