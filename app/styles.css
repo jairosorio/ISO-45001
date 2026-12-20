@@ -941,3 +941,7 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 .intro.dos .intro-t b{color:#ffcc33}
 .intro.go.dos .intro-s{animation-delay:3.6s}
 .intro.dos .intro-c{width:min(66vw,280px);margin:-90px 0 150px}
+
+/* Botón ‹ para volver a la página anterior en el Asistente */
+.pn-top .pn-atras{font:900 30px/1 Nunito,sans-serif;text-decoration:none;color:#0a3fd1;display:flex;align-items:center;justify-content:center;padding-bottom:4px;margin-left:6px}
+.pn-mod-as .pn-top .pn-logo em,.pn-mod-as .pn-top .pn-logo b{white-space:nowrap}.pn-mod-as .pn-top .pn-logo em{font-size:.86em}.pn-mod-as .pn-top .pn-logo .pn-el{width:40px;height:40px}
