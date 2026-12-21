@@ -9,7 +9,10 @@ window.NORMA = (() => {
   const LSV = 'norma-vista';
   const emp = () => { try { return (JSON.parse(localStorage.getItem('sst-panel-v1') || '{}').empresa) || {}; } catch { return {}; } };
   const cfg = () => { const n = emp().normas; return n === '9001' || n === 'ambas' ? n : '45001'; };
+  let forz = null; /* para crear las carpetas de cada norma por separado sin cambiar la pantalla */
+  const forzar = v => { forz = v || null; };
   function vista() {
+    if (forz) return forz;
     const c = cfg(); if (c !== 'ambas') return c;
     let v = ''; try { v = localStorage.getItem(LSV) || ''; } catch { }
     return ['45001', '9001', 'int'].includes(v) ? v : 'int';
@@ -174,5 +177,5 @@ window.NORMA = (() => {
     'q-a4': ['iso', 'ISO 9001:2026, 9.3 (a intervalos planificados)', 'Lo usual es una vez al año'],
     'q-a5': ['iso', 'ISO 9001:2026, 5.2 (política de la calidad)', 'Sugerido cada año']
   };
-  return { cfg, vista, setVista, tiene, NOMBRE, SUB, tagHtml, barra, LEGAL, FASES, CAPS, DIAG, ACTS, LEY };
+  return { cfg, vista, forzar, setVista, tiene, NOMBRE, SUB, tagHtml, barra, LEGAL, FASES, CAPS, DIAG, ACTS, LEY };
 })();

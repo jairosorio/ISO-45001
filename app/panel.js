@@ -403,7 +403,7 @@ window.VIEWS.panel = (() => {
     const ctl = window.AbortController ? new AbortController() : null, to = setTimeout(() => { ctl && ctl.abort(); }, 12000);
     fetch('api/estado', { cache: 'no-store', signal: ctl && ctl.signal }).then(r => r.ok ? r.json() : null).then(j => {
       clearTimeout(to);
-      if (j && j.ok) { const antes = SRV.ok; SRV.ok = true; SRV.carpeta = j.carpeta; SRV.off = false; window.PC_APAGADO = false; if (root && !antes && !document.querySelector('#pn-ov:not([hidden])') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) rerender(); }
+      if (j && j.ok) { const antes = SRV.ok; SRV.ok = true; SRV.carpeta = j.carpeta; SRV.off = false; window.PC_APAGADO = false; autoCrear(); if (root && !antes && !document.querySelector('#pn-ov:not([hidden])') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) rerender(); }
       else { apagado(); setTimeout(revisarPC, 20000); }
     }).catch(() => { clearTimeout(to); apagado(); setTimeout(revisarPC, 20000); });
   }
@@ -415,6 +415,23 @@ window.VIEWS.panel = (() => {
       const j = await r.json(); if (!j.ok) throw new Error(j.error);
       toast('Guardado en el computador: ' + j.archivo);
     } catch (e) { toast('No se pudo guardar en el computador: ' + e.message); }
+  }
+  /* Al conectar con el PC: crea solo los formatos que falten, cada norma en su carpeta (ISO 45001 - SST / ISO 9001 - Calidad). No reemplaza nada. */
+  let autoHecho = false;
+  async function autoCrear() {
+    if (autoHecho || !E().nombre) return; autoHecho = true;
+    try {
+      const emp = E().nombre, j = await fetch('api/existentes?empresa=' + encodeURIComponent(emp), { cache: 'no-store' }).then(r => r.json());
+      const hay = new Set(j.ids || []), formatos = [], c = NQ.cfg(), normas = c === 'ambas' ? ['45001', '9001'] : [c];
+      for (const v of normas) {
+        NQ.forzar(v);
+        try { FMV().forEach(f => { const id = FID(f.id); if (hay.has(id)) return; hay.add(id); formatos.push({ id, titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: fileOf(f).body, extra: xlsExtra(f) }); }); }
+        finally { NQ.forzar(null); }
+      }
+      if (!formatos.length) return;
+      const r = await fetch('api/crear-todo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: emp, formatos, auto: true }) }).then(r => r.json());
+      if (r.ok && r.total) toast(`Se crearon en el computador ${r.total} formatos que faltaban (${normas.map(n => 'ISO ' + n).join(' y ')})`);
+    } catch { autoHecho = false; }
   }
   async function crearTodo(btn) {
     btn.disabled = true; btn.textContent = 'Creando carpetas…';
