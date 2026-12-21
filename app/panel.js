@@ -209,7 +209,7 @@ window.VIEWS.panel = (() => {
   /* El logo, el nombre del formato, el código y la fecha van en el encabezado de cada página (Word y Excel); aquí solo el título y los datos */
   const head = t => `<h1>${esc(t)}</h1><p><b>Empresa:</b> ${C(E().nombre)} · <b>NIT:</b> ${C(E().nit)} · <b>Fecha:</b> ${hoy()} · <b>Versión:</b> 1</p>`;
   /* Encabezado para el .doc sencillo (sin el PC): igual al de muestra, en una tabla */
-  const encHtml = f => `<div class="enc"><table class="enc-t"><tr><td class="enc-l">${E().logo ? `<img src="${E().logo}" height="56" alt="Logo">` : `<b>${esc(E().comercial || E().nombre || '')}</b>`}</td><td class="enc-c"><b>Nombre del formato:</b><br>${esc(f.t)}</td><td class="enc-r"><b>Código:</b> ${FID(f.id)}<br><b>Fecha:</b> ${fechaDMA()}</td></tr></table></div>`;
+  const encHtml = f => `<div class="enc"><table class="enc-t"><tr><td class="enc-l">${E().logo ? `<img src="${E().logo}" height="56" alt="Logo">` : `<b>${esc(E().comercial || E().nombre || '')}</b>`}</td><td class="enc-c"><b>Nombre del formato:</b><br>${esc(f.t)}</td><td class="enc-r"><b>Código:</b> ${FID(f.id)}<br><b>Fecha:</b> ${fechaDMA()}<br><b>Norma:</b> ${normaFmt(f)}</td></tr></table></div>`;
   const pieHtml = () => `<div class="pie">${esc(E().comercial || E().nombre || '')}${E().nit ? ' · NIT ' + esc(E().nit) : ''}${E().eslogan ? ' · <i>' + esc(E().eslogan) + '</i>' : ''}</div>`;
   const firma = (...q) => `<table class="fr"><tr>${q.map(x => `<td>______________________<br>${x}</td>`).join('')}</tr></table>`;
   const FMTS45 = [
@@ -272,6 +272,8 @@ window.VIEWS.panel = (() => {
   const SHQ = {}; NQ.FASES.forEach(f => f.items.forEach(q => { if (q.sh) SHQ[q.id] = q.sh; }));
   const itOf = f => V9() === '9001' && f.it9 ? f.it9 : V9() === 'int' && SHQ[f.it] ? SHQ[f.it] : f.it;
   const FMT_DE = new Proxy({}, { get: (_, id) => { const f = FMV().find(x => itOf(x) === id); return f ? f.id : undefined; } });
+  /* Norma a la que pertenece cada formato (sale en el encabezado de Word y Excel) */
+  const normaFmt = f => { const t = fmtTag(f) || (V9() === '9001' ? 'ISO_9001' : 'ISO_45001'); return t === 'ISO_9001' ? 'ISO 9001' : t === 'INTEGRADO' ? 'Integrada 9001 · 45001' : 'ISO 45001'; };
   const fmtTag = f => f.n === '9001' ? 'ISO_9001' : f.n === 'all' ? (V9() === 'int' ? 'INTEGRADO' : '') : V9() === 'int' && f.id === 'F02' ? 'INTEGRADO' : V9() === 'int' ? 'ISO_45001' : '';
   const csvTxt = rows => '﻿' + rows.map(r => r.map(c => { const s = String(c ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
   const docTxt = f => `<html><head><meta charset="utf-8"><title>${esc(f.t)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:16pt;color:#0a3fd1}h2{font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}.fr td{border:0;padding-top:40px}.enc{border-top:5px solid #0b1f5c;margin-bottom:14px}.enc-t td{border:0;vertical-align:middle;padding:8px 10px}.enc-c,.enc-r{border-left:1px solid #b8c2cc!important;color:#0b1f5c}.enc-c b{font-size:13pt}.pie{border-top:2px solid #0b1f5c;margin-top:24px;padding-top:4px;font-size:8pt;color:#405060}</style></head><body>${encHtml(f)}${f.g()}${firmasDoc(f.id)}${pieHtml()}</body></html>`;
@@ -279,7 +281,7 @@ window.VIEWS.panel = (() => {
   function xlsExtra(f) {
     const e = E(), imgs = [];
     if (f.id === 'F28') { let k = 1; D.asist.forEach(a => a.p.forEach((x, j) => { if (a.fi && a.fi[j] && a.fi[j].img) imgs.push([k, 8, a.fi[j].img]); k++; })); }
-    return { logo: e.logo || '', nombre: e.comercial || e.nombre || '', eslogan: e.eslogan || '', nit: e.nit || '', imgs, codigo: FID(f.id), formato: f.t, fecha: fechaDMA() };
+    return { logo: e.logo || '', nombre: e.comercial || e.nombre || '', eslogan: e.eslogan || '', nit: e.nit || '', imgs, codigo: FID(f.id), formato: f.t, fecha: fechaDMA(), norma: normaFmt(f) };
   }
   function fileOf(f) { return f.k === 'csv' ? { name: `${f.id}-${slug(f.t)}.csv`, type: 'text/csv;charset=utf-8', body: csvTxt(f.g()) } : { name: `${f.id}-${slug(f.t)}.doc`, type: 'application/msword', body: docTxt(f) }; }
   const slug = s => X.words(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
