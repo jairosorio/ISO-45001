@@ -313,7 +313,7 @@ window.VIEWS.panel = (() => {
   const CAPF = { 4: 'P', 5: 'P', 6: 'P', 7: 'H', 8: 'H', 9: 'V', 10: 'A' };
   const capFmt = f => { const it = ITEMS().find(i => i.id === itOf(f)); return it ? capOf(it) : 0; };
   function srvHtml() {
-    return SRV.ok ? `<div class="pn-srv"><b>🖥️ Conectado al servidor de tu computador</b><span>Crea en una sola vez todas las carpetas ${V9() === '9001' ? 'de la ISO 9001' : V9() === 'int' ? 'del sistema integrado' : 'de la ISO 45001'} (capítulos 4 a 10) con sus ${FMV().length} formatos en Word y Excel.</span><p><button class="pn-save" data-crear-todo="1">🗂️ Crear todo el sistema en el computador</button><button class="pn-ib" data-indice="1">📑 Ver índice</button><button class="pn-ib" data-abrir-pc="1">📂 Abrir carpeta</button></p></div>` : '';
+    return SRV.ok ? `<div class="pn-srv"><b>🖥️ Conectado al servidor de tu computador</b><span>Crea en una sola vez todas las carpetas ${V9() === '9001' ? 'de la ISO 9001' : V9() === 'int' ? 'del sistema integrado' : 'de la ISO 45001'} (capítulos 4 a 10) con sus ${FMV().length} formatos en Word y Excel.</span><p><button class="pn-save" data-crear-todo="1">🗂️ Crear todo el sistema en el computador</button><button class="pn-ib" data-indice="1">📑 Ver índice</button>${NQ.cfg() === 'ambas' ? '<button class="pn-ib" data-abrir-pc="45001">🦺 Carpeta ISO 45001</button><button class="pn-ib" data-abrir-pc="9001">📘 Carpeta ISO 9001</button>' : ''}<button class="pn-ib" data-abrir-pc="1">📂 Carpeta de la empresa</button></p></div>` : '';
   }
   function docsHtml() {
     const caps = [...new Set(FMV().map(capFmt))].sort((a, b) => a - b);
@@ -845,7 +845,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.logoDel) { delete D.empresa.logo; save(); return renderMod(); }
     if (t.dataset.crearTodo) return crearTodo(t);
     if (t.dataset.indice) { window.open('indice?empresa=' + encodeURIComponent(E().nombre || 'Mi empresa'), '_blank'); return; }
-    if (t.dataset.abrirPc) { fetch('api/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa' }) }).then(r => r.json()).then(j => toast(j.ok ? 'Abriendo la carpeta en el computador' : 'Primero crea el sistema o guarda un formato')).catch(() => toast('No se pudo abrir')); return; }
+    if (t.dataset.abrirPc) { fetch('api/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa: E().nombre || 'Mi empresa', norma: t.dataset.abrirPc }) }).then(r => r.json()).then(j => toast(j.ok ? 'Abriendo la carpeta en el computador' : t.dataset.abrirPc === '9001' ? 'Aún no hay formatos de la ISO 9001 en el PC: elige «Integrado» y toca «Crear todo el sistema»' : 'Primero crea el sistema o guarda un formato')).catch(() => toast('No se pudo abrir')); return; }
     if (t.dataset.save) return guardarPC(FMTA.find(f => f.id === t.dataset.save));
     if (t.dataset.f28clear) { D.asist = []; save(); return verFmt(FMTA.find(f => f.id === 'F28')); }
     if (t.dataset.copy) { const f = FMTA.find(x => x.id === t.dataset.copy), o = fileOf(f); const txt = f.k === 'csv' ? o.body.slice(1) : root.querySelector('.pn-paper')?.innerText || ''; navigator.clipboard.writeText(txt).then(() => toast('Copiado'), () => toast('No se pudo copiar')); return; }
