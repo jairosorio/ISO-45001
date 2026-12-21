@@ -954,3 +954,9 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 .pn-off-m{margin:8px 12px}
 
 .pn-normah{margin:22px 0 2px;padding:10px 14px;border-radius:12px;font-size:17px;color:#fff;background:#1e6fd9;display:flex;align-items:center;gap:8px}.pn-normah small{margin-left:auto;font-size:12px;font-weight:600;opacity:.85}.pn-normah.n45{background:#d98a00}.pn-normah.n9{background:#1d7044}
+#nm-elige{position:fixed;inset:0;z-index:9000;background:rgba(6,26,94,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+.nm-el-c{background:#fff;border-radius:20px;padding:20px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 12px 40px #0006}
+.nm-el-c img{width:120px;height:auto;border-radius:12px}.nm-el-c h2{margin:10px 0 4px;font-size:20px;color:#0b1f5c}.nm-el-c p{margin:0 0 14px;font-size:14px;color:#4a5878}
+.nm-el-c button{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;align-items:center;width:100%;margin:8px 0;padding:12px 14px;border:2px solid #dbe4f5;border-radius:14px;background:#f6f9ff;cursor:pointer;font:inherit}
+.nm-el-c button span{grid-row:1/3;font-size:28px;text-align:center}.nm-el-c button b{font-size:17px;color:#0b1f5c}.nm-el-c button small{font-size:12.5px;color:#56627d}
+.nm-el-c .nm-el-45001{border-color:#f0b43c}.nm-el-c .nm-el-9001{border-color:#4caf78}.nm-el-c .nm-el-int{border-color:#7a9cf0}

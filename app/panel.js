@@ -266,9 +266,11 @@ window.VIEWS.panel = (() => {
     { id: 'Q14', t: 'Plan de diseño y desarrollo', k: 'doc', it: 'Q14', g: () => head('Q-14 Plan de diseño y desarrollo') + `<p>ISO 9001:2026, 8.3. Si la empresa no diseña productos ni servicios, déjalo escrito en el alcance como requisito que no aplica.</p><table>${['Producto o servicio a diseñar', 'Responsable y equipo', 'Etapas y fechas', 'Entradas: requisitos funcionales, legales y lecciones anteriores', 'Revisiones del diseño (fecha y resultado)', 'Verificación: ¿las salidas cumplen las entradas?', 'Validación: ¿funciona para el uso previsto?', 'Salidas del diseño (planos, fichas, especificaciones)', 'Cambios del diseño y su aprobación'].map(x => `<tr><th>${x}</th><td>[COMPLETAR]</td></tr>`).join('')}</table>` + firma('Responsable del diseño', 'Aprobó') }
   ];
   FMTS9.forEach(f => { f.n = '9001'; });
-  const FMTA = [...FMTS45, ...FMTS9];
+  /* En la ISO 9001 los formatos compartidos llevan su propio código Q (Q-15 a Q-20), así la ISO 9001 queda con solo formatos Q y en su carpeta */
+  const Q9 = { F14: 'Q15', F19: 'Q16', F22: 'Q17', F23: 'Q18', F24: 'Q19', F26: 'Q20' };
+  const FMTA = [...FMTS45, ...FMTS9, ...FMTS45.filter(f => Q9[f.id]).map(f => ({ ...f, id: Q9[f.id], n: '9001', it: f.it9, sh: f.id }))];
   /* Formatos visibles según la norma que se está viendo */
-  const FMV = () => { const v = V9(); return FMTA.filter(f => v === '45001' ? f.n !== '9001' : v === '9001' ? f.n === '9001' || f.n === 'all' : !f.sh); };
+  const FMV = () => { const v = V9(); return FMTA.filter(f => v === '45001' ? f.n !== '9001' : v === '9001' ? f.n === '9001' : !f.sh); };
   const SHQ = {}; NQ.FASES.forEach(f => f.items.forEach(q => { if (q.sh) SHQ[q.id] = q.sh; }));
   const itOf = f => V9() === '9001' && f.it9 ? f.it9 : V9() === 'int' && SHQ[f.it] ? SHQ[f.it] : f.it;
   const FMT_DE = new Proxy({}, { get: (_, id) => { const f = FMV().find(x => itOf(x) === id); return f ? f.id : undefined; } });
@@ -821,7 +823,16 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <nav class="pn-tabs">${MODS.map(x => `<a href="#${x.id}"${x.id === mod ? ' aria-current="page"' : ''}>${x.i}<span>${x.t}</span></a>`).join('')}</nav>
       ${SRV.off ? '<p class="pn-off pn-off-m">🔌 <b>El computador no contesta.</b> Puedes consultar; para guardar en el PC abre la ventana negra y enciende Tailscale en el celular.</p>' : ''}${NQ.barra()}<main class="pn-mb" id="pn-mb">${MODHTML[mod]()}</main>${menuHtml()}${ovHtml()}</div>`;
   }
-  function rerender() { if (!root) return; root.innerHTML = mod ? modPage() : hub(); if (mod === 'asistente') renderMod(); setTimeout(verCopia, 300); }
+  function rerender() { if (!root) return; root.innerHTML = mod ? modPage() : hub(); if (mod === 'asistente') renderMod(); setTimeout(verCopia, 300); elegirNorma(); }
+  /* Con las dos normas: al entrar se elige con cuál trabajar, y solo salen sus formatos y pasos. Se cambia arriba (ISO 45001 · ISO 9001 · Integrado). */
+  function elegirNorma() {
+    if (NQ.cfg() !== 'ambas' || document.getElementById('nm-elige')) return;
+    try { if (sessionStorage.getItem('norma-elegida')) return; } catch { return; }
+    const d = document.createElement('div'); d.id = 'nm-elige'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Elegir norma');
+    d.innerHTML = `<div class="nm-el-c"><img src="app/img/iso-9001-45001.jpg" alt=""><h2>¿Con qué norma vas a trabajar?</h2><p>Solo verás los formatos y pasos de la norma que elijas. La puedes cambiar arriba cuando quieras.</p>${[['45001', '🦺', 'ISO 45001', 'Seguridad y salud en el trabajo · formatos F'], ['9001', '📘', 'ISO 9001', 'Gestión de la calidad · formatos Q'], ['int', '🔗', 'Integrado', 'Las dos normas, cada una en su sección']].map(([v, ic2, t, sub]) => `<button data-el="${v}" class="nm-el-${v}"><span>${ic2}</span><b>${t}</b><small>${sub}</small></button>`).join('')}</div>`;
+    d.addEventListener('click', e => { const b = e.target.closest('[data-el]'); if (!b) return; NQ.setVista(b.dataset.el); try { sessionStorage.setItem('norma-elegida', b.dataset.el); } catch { } d.remove(); rerender(); });
+    document.body.appendChild(d);
+  }
   function renderMod(down) { if (!root || !mod) return; const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = mod === 'asistente' ? holaHtml() + NQ.barra() + MODHTML[mod]() + brandHtml() : MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); if (down && c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
   function sheet(t, html) { const o = root.querySelector('#pn-ov'); root.querySelector('#pn-ov-t').textContent = t; root.querySelector('#pn-ov-c').innerHTML = html; o.hidden = false; }
   async function clip(c) { const C = CLIPS[c]; if (SRV.off && !(window.videoGuardado && await window.videoGuardado(C.src))) return toast('🔌 Este video aún no está guardado en el celular. Ábrelo una vez con el computador encendido'); X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); if (!v) return; v.onerror = () => toast(SRV.off ? '🔌 Los videos se ven con el computador encendido' : 'No se pudo cargar el video. Revisa la conexión con el PC'); v.play().catch(() => { }); }
