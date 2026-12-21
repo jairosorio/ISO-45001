@@ -952,3 +952,5 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 .pn-copia{display:block;text-align:center;font-size:12px;color:#5a6b85;margin-top:6px;padding:0 10px}
 
 .pn-off-m{margin:8px 12px}
+
+.pn-normah{margin:22px 0 2px;padding:10px 14px;border-radius:12px;font-size:17px;color:#fff;background:#1e6fd9;display:flex;align-items:center;gap:8px}.pn-normah small{margin-left:auto;font-size:12px;font-weight:600;opacity:.85}.pn-normah.n45{background:#d98a00}.pn-normah.n9{background:#1d7044}
