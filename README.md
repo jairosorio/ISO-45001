@@ -15,3 +15,6 @@ Saludo a la empresa, bienvenida de Peter en video, 6 módulos y avance de implem
 Además: Ruta ISO 45001 (marco legal colombiano y PHVA), Vista trabajador con Peter por voz y Consola del responsable SST.
 
 Fuera de Claude funciona en **modo demo local**: los datos se guardan en el navegador del celular.
+
+## Videos de Lina (ISO 9001)
+Los 8 clips están en `app/lina.js`. Para activar uno: guarda `app/img/lina-clip-N.mp4` y `app/img/lina-clip-N.jpg`, pon `ok: true` en su línea y sube el número de versión en `index.html` y `version.txt`. Mientras no haya video, el espacio muestra la explicación para leer o escuchar.
