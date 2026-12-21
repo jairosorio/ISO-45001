@@ -8,7 +8,7 @@ const V = new URL(self.location).searchParams.get('v') || '0';
 const CACHE = 'emilink-' + V;
 const JS = ['sync.js', 'core.js', 'stage.js', 'usuario.js', 'admin.js', 'iso9001.js', 'ruta.js', 'panel.js', 'bienvenida.js', 'styles.css'];
 const IMG = ['asistente-cara.jpg', 'asistente.jpg', 'emilink-blanco.jpg', 'emilink-mark-blanco.jpg', 'emilink-mark.jpg', 'emilink.jpg', 'fondo-planta.jpg',
-  'icono5-180.png', 'icono5-192.png', 'icono5-512.png', 'iso-9001-45001.jpg', 'peter.jpg', 'peter-bienvenida.jpg', 'peter-epp.jpg', 'peter-importancia.jpg', 'sello-certificado.png'];
+  'icono5-180.png', 'icono5-192.png', 'icono5-512.png', 'iso-9001-45001.jpg', 'peter.jpg', 'peter-bienvenida.jpg', 'peter-epp.jpg', 'peter-importancia.jpg', 'lina-9001.jpg', 'lina-guia.jpg', 'sello-certificado.png'];
 const PRE = ['./', 'version.txt', 'app/seed.json', 'manifest.json?v=' + V, ...JS.map(f => 'app/' + f + '?v=' + V), ...IMG.map(f => 'app/img/' + f)];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('activate', e => {
 });
 
 /* Videos de Peter (unos 20 MB): se guardan aparte, una sola vez, para verlos también con el PC apagado */
-const VCACHE = 'emilink-videos', VIDEOS = ['peter-bienvenida.mp4', 'peter-epp.mp4', 'peter-importancia.mp4'].map(f => new URL('app/img/' + f, self.location).href);
+const VCACHE = 'emilink-videos', VIDEOS = ['peter-bienvenida.mp4', 'peter-epp.mp4', 'peter-importancia.mp4', 'lina-guia.mp4'].map(f => new URL('app/img/' + f, self.location).href);
 async function guardarVideos() {
   const c = await caches.open(VCACHE);
   for (const u of VIDEOS) {

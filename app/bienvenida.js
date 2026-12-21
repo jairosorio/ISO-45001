@@ -102,7 +102,7 @@ window.Bienvenida = (() => {
       </header>
       <section class="pb-stage" data-g="">
         <img src="app/img/fondo-planta.jpg" alt="" class="pb-bg" aria-hidden="true">
-        ${solo9 ? '<img src="app/img/asistente.jpg" alt="Lina, guía ISO 9001" class="pb-photo">' : '<img src="app/img/peter.jpg" alt="Peter, guía ISO 45001, con casco, gafas, protección auditiva, respirador y arnés" class="pb-photo">'}${cfg === 'ambas' ? '<figure class="pb-duo"><img src="app/img/asistente.jpg" alt="Lina, guía ISO 9001"><figcaption><b>Lina</b>Calidad · ISO 9001</figcaption></figure>' : ''}
+        ${solo9 ? '<img src="app/img/lina-9001.jpg" alt="Lina, guía ISO 9001" class="pb-photo">' : '<img src="app/img/peter.jpg" alt="Peter, guía ISO 45001, con casco, gafas, protección auditiva, respirador y arnés" class="pb-photo">'}${cfg === 'ambas' ? '<figure class="pb-duo"><img src="app/img/lina-9001.jpg" alt="Lina, guía ISO 9001"><figcaption><b>Lina</b>Calidad · ISO 9001</figcaption></figure>' : ''}
         <video class="pb-video" playsinline preload="none" hidden></video>
         <button class="pb-play" id="pb-play">Escuchar a Peter</button>
         <span hidden><button id="pb-prev"></button><button id="pb-next"></button></span>
