@@ -396,8 +396,16 @@ window.VIEWS.panel = (() => {
   /* ¿Está encendido el PC? Si la app se abrió desde el PC (WiFi o Tailscale) y no contesta, se puede consultar pero no guardar en el PC */
   const desdePC = location.protocol === 'http:' || /\.ts\.net$/i.test(location.hostname);
   const apagado = () => { if (!desdePC || SRV.off) return; SRV.off = true; window.PC_APAGADO = true; if (root) rerender(); };
-  { const ctl = window.AbortController ? new AbortController() : null, to = setTimeout(() => { ctl && ctl.abort(); }, 6000);
-    fetch('api/estado', { cache: 'no-store', signal: ctl && ctl.signal }).then(r => r.ok ? r.json() : null).then(j => { clearTimeout(to); if (j && j.ok) { SRV.ok = true; SRV.carpeta = j.carpeta; if (root && mod === 'documentos') renderMod(); } else apagado(); }).catch(() => { clearTimeout(to); apagado(); }); }
+  /* Revisa el PC al abrir y, si no contestó, vuelve a revisar cada 20 s: cuando prende, aparecen solos los botones de guardar */
+  function revisarPC() {
+    const ctl = window.AbortController ? new AbortController() : null, to = setTimeout(() => { ctl && ctl.abort(); }, 12000);
+    fetch('api/estado', { cache: 'no-store', signal: ctl && ctl.signal }).then(r => r.ok ? r.json() : null).then(j => {
+      clearTimeout(to);
+      if (j && j.ok) { const antes = SRV.ok; SRV.ok = true; SRV.carpeta = j.carpeta; SRV.off = false; window.PC_APAGADO = false; if (root && !antes && !document.querySelector('#pn-ov:not([hidden])') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) rerender(); }
+      else { apagado(); setTimeout(revisarPC, 20000); }
+    }).catch(() => { clearTimeout(to); apagado(); setTimeout(revisarPC, 20000); });
+  }
+  revisarPC();
   async function guardarPC(f) {
     const o = fileOf(f);
     try {
