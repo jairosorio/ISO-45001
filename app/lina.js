@@ -1,11 +1,11 @@
-/* lina.js — Los videos de Lina para la ISO 9001 (solo salen con ISO 9001 o Integrado; en la 45001 guía Peter, salvo el clip 9, que sale en el Asistente de las dos normas).
+/* lina.js — Los videos de Lina para la ISO 9001 (solo salen con ISO 9001 o Integrado; en la 45001 guía Peter, salvo el clip 9, que es la portada del Asistente en las dos normas).
    Para activar un video: guarda app/img/lina-clip-N.mp4 y app/img/lina-clip-N.jpg (N = número del clip)
    y pon ok: true en su línea. Nada más: el celular también lo guarda para verlo sin el PC.
    Mientras ok sea false, el espacio muestra la foto de Lina y su explicación para leer o escuchar, sin reproductor. */
 window.LINA = (() => {
   const X = ISO, { esc } = X;
   const L = [
-    { id: 'lina', t: 'Guía paso a paso de ISO 9001', d: 'La bienvenida de Lina', ok: true, src: 'app/img/lina-guia.mp4', poster: 'app/img/lina-guia.jpg' },
+    { n: 3, t: 'Por qué importa la ISO 9001', d: 'Para tu empresa y tus clientes', ok: true, g: [] },
     { n: 2, legal: true, t: 'Marco legal de la ISO 9001', d: 'La norma y la ley colombiana', ok: true, g: [
       'Hola, soy Lina. Hoy quiero contarte qué es la ISO 9001, y por qué es tan importante.',
       'La ISO 9001 es la norma internacional para los sistemas de gestión de la calidad. Su objetivo es claro: entregar productos y servicios que cumplan, y lograr clientes satisfechos.',
@@ -14,7 +14,6 @@ window.LINA = (() => {
       'También te ayuda a cumplir la ley. En Colombia, la Ley 1480 de 2011, el Estatuto del Consumidor, y el Decreto 1074 de 2015, que regula el Subsistema Nacional de la Calidad. La norma es voluntaria. La ley, no.',
       'Y algo clave: la calidad la hacemos todos. Tu trabajo, tus ideas y tus reportes hacen parte del sistema.',
       'Recuerda: un trabajo bien hecho es un cliente que vuelve. La calidad empieza por ti.'] },
-    { n: 3, legal: true, t: 'Por qué importa la ISO 9001', d: 'Para tu empresa y tus clientes', ok: true, g: [] },
     { n: 4, fase: 'P', t: 'Planear', d: 'Capítulos 4, 5 y 6', ok: true, g: [
       'Empecemos por planear. Aquí defines hacia dónde va tu empresa.',
       'Primero, conoces tu contexto, tus clientes y lo que necesitan. Luego, la dirección se compromete, define la política de calidad y asigna responsables.',
