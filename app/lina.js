@@ -1,6 +1,7 @@
 /* lina.js — Los videos de Lina para la ISO 9001 (solo salen con ISO 9001 o Integrado; en la 45001 guía Peter, salvo el clip 9, que es la portada del Asistente en las dos normas).
    Para activar un video: guarda app/img/lina-clip-N.mp4 y app/img/lina-clip-N.jpg (N = número del clip)
    y pon ok: true en su línea. Nada más: el celular también lo guarda para verlo sin el PC.
+   Si cambias un video por otro, usa un número nuevo (los celulares guardan cada video por su nombre).
    Mientras ok sea false, el espacio muestra la foto de Lina y su explicación para leer o escuchar, sin reproductor. */
 window.LINA = (() => {
   const X = ISO, { esc } = X;
@@ -33,14 +34,14 @@ window.LINA = (() => {
       'Cuando algo no cumple, primero lo corriges. Después buscas la causa, preguntando por qué, hasta llegar al fondo. Defines una acción, un responsable y una fecha.',
       'Al final, compruebas que la solución sí funcionó.',
       'Es el capítulo diez. Y el ciclo vuelve a empezar, cada vez mejor.'] },
-    { n: 8, t: 'El proceso completo en EmiLink', d: 'De Empresa al Asistente, paso a paso', ok: true, g: [
-      'Te muestro cómo trabajamos en EmiLink, paso a paso.',
-      'Primero, Empresa. Registras los datos, el logo y la norma que vas a implementar.',
-      'Segundo, Diagnóstico. Respondes unas preguntas, y ves qué cumples y qué te falta.',
-      'Tercero, Requisitos. Consultas qué pide la norma, en palabras sencillas.',
-      'Cuarto, Documentos. Creas y completas los formatos de tu sistema.',
-      'Quinto, Seguimiento. Revisas el avance, los hallazgos y las acciones pendientes.',
-      'Y sexto, el Asistente virtual. Ahí te acompaño todos los días, para mantener el sistema al día.'] },
+    { n: 10, t: 'Implementación de la norma, paso a paso', d: 'De Empresa al Asistente: qué se hace en cada parte', ok: true, g: [
+      'Hola, soy Lina. Te explico cómo es el proceso de implementación de la norma, paso a paso.',
+      'Primero, Empresa. Registras el nombre, el logo, el sector y el número de trabajadores, y eliges la norma que vas a implementar. Con esos datos, la aplicación se ajusta a tu empresa.',
+      'Segundo, Diagnóstico. Es una lista de preguntas. Respondes sí, parcial o no. Así ves qué tienes y qué te falta, y lo que falta se convierte en tareas.',
+      'Tercero, Requisitos. Aquí consultas qué pide la norma, del capítulo cuatro al diez, explicado en palabras sencillas.',
+      'Cuarto, Documentos. Aquí creas y completas los formatos de tu sistema, con los datos y el logo de tu empresa. Son la evidencia de tu trabajo.',
+      'Quinto, Seguimiento. Aquí ves cuánto has avanzado, qué actividades están pendientes y qué acciones debes cerrar.',
+      'Y sexto, el Asistente virtual. Soy tu guía y tu soporte en todo el sistema. Ahí te acompaño todos los días, para mantener el sistema al día.'] },
     { n: 9, t: 'El asistente virtual', d: 'Cómo te acompaña Lina cada día', ok: true, g: [
       'Soy Lina, tu asistente virtual. Implementar la norma es solo el comienzo. Lo importante es mantenerla viva.',
       'Te asesoro. Me preguntas con tu voz o por escrito, y te explico qué hacer.',
