@@ -1,4 +1,4 @@
-/* lina.js — Los videos de Lina para la ISO 9001 (solo salen con ISO 9001 o Integrado; en la 45001 guía Peter, salvo el clip 9, que es la portada del Asistente en las dos normas).
+/* lina.js — Los videos de Lina para la ISO 9001 (solo salen con ISO 9001 o Integrado; en la 45001 guía Peter, salvo el clip 11, que es la portada del Asistente en las dos normas).
    Para activar un video: guarda app/img/lina-clip-N.mp4 y app/img/lina-clip-N.jpg (N = número del clip)
    y pon ok: true en su línea. Nada más: el celular también lo guarda para verlo sin el PC.
    Si cambias un video por otro, usa un número nuevo (los celulares guardan cada video por su nombre).
@@ -42,7 +42,7 @@ window.LINA = (() => {
       'Cuarto, Documentos. Aquí creas y completas los formatos de tu sistema, con los datos y el logo de tu empresa. Son la evidencia de tu trabajo.',
       'Quinto, Seguimiento. Aquí ves cuánto has avanzado, qué actividades están pendientes y qué acciones debes cerrar.',
       'Y sexto, el Asistente virtual. Soy tu guía y tu soporte en todo el sistema. Ahí te acompaño todos los días, para mantener el sistema al día.'] },
-    { n: 9, t: 'El asistente virtual', d: 'Cómo te acompaña Lina cada día', ok: true, g: [
+    { n: 11, t: 'El asistente virtual', d: 'Cómo te acompaña Lina cada día', ok: true, g: [
       'Soy Lina, tu asistente virtual. Implementar la norma es solo el comienzo. Lo importante es mantenerla viva.',
       'Te asesoro. Me preguntas con tu voz o por escrito, y te explico qué hacer.',
       'Vigilo contigo. Cada día ves qué actividades tocan, cuáles hiciste y cuáles faltan.',
