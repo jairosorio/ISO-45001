@@ -6,7 +6,7 @@ window.LINA = (() => {
   const X = ISO, { esc } = X;
   const L = [
     { id: 'lina', t: 'Guía paso a paso de ISO 9001', d: 'La bienvenida de Lina', ok: true, src: 'app/img/lina-guia.mp4', poster: 'app/img/lina-guia.jpg' },
-    { n: 2, t: 'Qué es la ISO 9001 y por qué importa', d: 'La norma, el ciclo PHVA y la ley colombiana', ok: false, g: [
+    { n: 2, legal: true, t: 'Marco legal de la ISO 9001', d: 'La norma y la ley colombiana', ok: true, g: [
       'Hola, soy Lina. Hoy quiero contarte qué es la ISO 9001, y por qué es tan importante.',
       'La ISO 9001 es la norma internacional para los sistemas de gestión de la calidad. Su objetivo es claro: entregar productos y servicios que cumplan, y lograr clientes satisfechos.',
       'Funciona con el ciclo PHVA: planear, hacer, verificar y actuar. Primero entendemos al cliente y los riesgos. Luego controlamos los procesos, medimos los resultados y mejoramos continuamente.',
@@ -14,26 +14,27 @@ window.LINA = (() => {
       'También te ayuda a cumplir la ley. En Colombia, la Ley 1480 de 2011, el Estatuto del Consumidor, y el Decreto 1074 de 2015, que regula el Subsistema Nacional de la Calidad. La norma es voluntaria. La ley, no.',
       'Y algo clave: la calidad la hacemos todos. Tu trabajo, tus ideas y tus reportes hacen parte del sistema.',
       'Recuerda: un trabajo bien hecho es un cliente que vuelve. La calidad empieza por ti.'] },
-    { n: 4, fase: 'P', t: 'Planear', d: 'Capítulos 4, 5 y 6', ok: false, g: [
+    { n: 3, legal: true, t: 'Por qué importa la ISO 9001', d: 'Para tu empresa y tus clientes', ok: true, g: [] },
+    { n: 4, fase: 'P', t: 'Planear', d: 'Capítulos 4, 5 y 6', ok: true, g: [
       'Empecemos por planear. Aquí defines hacia dónde va tu empresa.',
       'Primero, conoces tu contexto, tus clientes y lo que necesitan. Luego, la dirección se compromete, define la política de calidad y asigna responsables.',
       'Después, identificas riesgos y oportunidades, y pones objetivos que se puedan medir.',
       'Son los capítulos cuatro, cinco y seis de la norma. Quien planea bien, corrige menos.'] },
-    { n: 5, fase: 'H', t: 'Hacer', d: 'Capítulos 7 y 8', ok: false, g: [
+    { n: 5, fase: 'H', t: 'Hacer', d: 'Capítulos 7 y 8', ok: true, g: [
       'Ahora vamos a hacer. Es el momento de llevar el plan a la práctica.',
       'Preparas a tu equipo, los recursos y los documentos. Defines con claridad lo que pide el cliente. Controlas a tus proveedores, y produces o prestas el servicio de forma controlada.',
       'Y si algo sale mal, lo separas y lo corriges antes de entregarlo.',
       'Son los capítulos siete y ocho. Haz lo planeado, y guarda la evidencia.'] },
-    { n: 6, fase: 'V', t: 'Verificar', d: 'Capítulo 9', ok: false, g: [
+    { n: 6, fase: 'V', t: 'Verificar', d: 'Capítulo 9', ok: true, g: [
       'Llegó el momento de verificar. Aquí compruebas si lo que haces está funcionando.',
       'Mides tus indicadores, y preguntas a tus clientes si están satisfechos. Realizas auditorías internas, y la dirección revisa los resultados.',
       'Es el capítulo nueve de la norma. No se trata de buscar culpables. Se trata de decidir con datos, y no con suposiciones.'] },
-    { n: 7, fase: 'A', t: 'Actuar', d: 'Capítulo 10', ok: false, g: [
+    { n: 7, fase: 'A', t: 'Actuar', d: 'Capítulo 10', ok: true, g: [
       'Y ahora, actuar. Aquí la empresa aprende y mejora.',
       'Cuando algo no cumple, primero lo corriges. Después buscas la causa, preguntando por qué, hasta llegar al fondo. Defines una acción, un responsable y una fecha.',
       'Al final, compruebas que la solución sí funcionó.',
       'Es el capítulo diez. Y el ciclo vuelve a empezar, cada vez mejor.'] },
-    { n: 8, t: 'El proceso completo en EmiLink', d: 'De Empresa al Asistente, paso a paso', ok: false, g: [
+    { n: 8, t: 'El proceso completo en EmiLink', d: 'De Empresa al Asistente, paso a paso', ok: true, g: [
       'Te muestro cómo trabajamos en EmiLink, paso a paso.',
       'Primero, Empresa. Registras los datos, el logo y la norma que vas a implementar.',
       'Segundo, Diagnóstico. Respondes unas preguntas, y ves qué cumples y qué te falta.',
@@ -41,7 +42,7 @@ window.LINA = (() => {
       'Cuarto, Documentos. Creas y completas los formatos de tu sistema.',
       'Quinto, Seguimiento. Revisas el avance, los hallazgos y las acciones pendientes.',
       'Y sexto, el Asistente virtual. Ahí te acompaño todos los días, para mantener el sistema al día.'] },
-    { n: 9, t: 'El asistente virtual', d: 'Cómo te acompaña Lina cada día', ok: false, g: [
+    { n: 9, t: 'El asistente virtual', d: 'Cómo te acompaña Lina cada día', ok: true, g: [
       'Soy Lina, tu asistente virtual. Implementar la norma es solo el comienzo. Lo importante es mantenerla viva.',
       'Te asesoro. Me preguntas con tu voz o por escrito, y te explico qué hacer.',
       'Vigilo contigo. Cada día ves qué actividades tocan, cuáles hiciste y cuáles faltan.',
@@ -71,8 +72,9 @@ window.LINA = (() => {
   const pronto = c => `<div class="ln-p"><img src="${c.poster}" alt="Lina, guía ISO 9001"><div><span class="ln-tag">🎬 Video próximamente</span><p>Mientras llega, escucha o lee lo que explica Lina.</p><button class="ln-b" data-ln-say="${c.id}">🔊 Escuchar</button></div></div>${guion(c)}`;
   /* Lista de todos los clips (menú y botón de Inicio) */
   const lista = () => `<ul class="ln-l">${L.map(c => `<li><button data-clip="${c.id}"><img src="${c.poster}" alt=""><span><b>${esc(c.t)}</b><small>${esc(c.d)}</small></span><em class="${c.ok ? 'ok' : ''}">${c.ok ? '▶ Ver' : 'Próximamente'}</em></button></li>`).join('')}</ul>`;
-  /* Tarjeta dentro de la Ruta: marco legal (sin fase) o la fase P, H, V, A */
-  const tarjeta = f => { const c = f ? L.find(x => x.fase === f) : de('lina2');
+  /* Tarjetas dentro de la Ruta: marco legal (sin fase) o la fase P, H, V, A */
+  const tarjeta = f => L.filter(c => f ? c.fase === f : c.legal).map(una).join('');
+  const una = c => {
     const t = c.fase ? `Lina explica: ${c.t}` : c.t;
     return c.ok ? `<div class="rt-clip ln-c"><video src="${c.src}" poster="${c.poster}" controls playsinline preload="metadata"></video><div><b>${esc(t)}</b><span>ISO 9001 · ${esc(c.d)}</span></div></div>`
       : `<div class="rt-clip ln-c"><img src="${c.poster}" alt="Lina, guía ISO 9001"><div><b>${esc(t)}</b><span>ISO 9001 · ${esc(c.d)}</span><span class="ln-tag">🎬 Video próximamente</span><button class="ln-b" data-ln-say="${c.id}">🔊 Escuchar</button></div><details><summary>Leer la explicación</summary>${guion(c)}</details></div>`; };
