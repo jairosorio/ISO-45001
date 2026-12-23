@@ -69,7 +69,7 @@ window.LINA = (() => {
   }
   /* Ventana de un clip que todavía no tiene video */
   const pronto = c => `<div class="ln-p"><img src="${c.poster}" alt="Lina, guía ISO 9001"><div><span class="ln-tag">🎬 Video próximamente</span><p>Mientras llega, escucha o lee lo que explica Lina.</p><button class="ln-b" data-ln-say="${c.id}">🔊 Escuchar</button></div></div>${guion(c)}`;
-  /* Lista de todos los clips (menú y botón de Inicio) */
+  /* Lista de todos los clips (menú) */
   const lista = () => `<ul class="ln-l">${L.map(c => `<li><button data-clip="${c.id}"><img src="${c.poster}" alt=""><span><b>${esc(c.t)}</b><small>${esc(c.d)}</small></span><em class="${c.ok ? 'ok' : ''}">${c.ok ? '▶ Ver' : 'Próximamente'}</em></button></li>`).join('')}</ul>`;
   /* Tarjetas dentro de la Ruta: marco legal (sin fase) o la fase P, H, V, A */
   const tarjeta = f => L.filter(c => f ? c.fase === f : c.legal).map(una).join('');
@@ -77,6 +77,5 @@ window.LINA = (() => {
     const t = c.fase ? `Lina explica: ${c.t}` : c.t;
     return c.ok ? `<div class="rt-clip ln-c"><video src="${c.src}" poster="${c.poster}" controls playsinline preload="metadata"></video><div><b>${esc(t)}</b><span>ISO 9001 · ${esc(c.d)}</span></div></div>`
       : `<div class="rt-clip ln-c"><img src="${c.poster}" alt="Lina, guía ISO 9001"><div><b>${esc(t)}</b><span>ISO 9001 · ${esc(c.d)}</span><span class="ln-tag">🎬 Video próximamente</span><button class="ln-b" data-ln-say="${c.id}">🔊 Escuchar</button></div><details><summary>Leer la explicación</summary>${guion(c)}</details></div>`; };
-  const listos = () => L.filter(c => c.ok).length;
-  return { L, de, decir, pronto, lista, tarjeta, listos };
+  return { L, de, decir, pronto, lista, tarjeta };
 })();

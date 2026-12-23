@@ -964,7 +964,7 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 
 /* Videos de Lina (ISO 9001): botón de Inicio, lista, tarjeta en la Ruta y ventana «próximamente» */
 .ln-hub{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0;padding:8px 12px;border:2px solid #4caf78;border-radius:14px;background:#f2fbf5;color:#0b2a6b;text-align:left;font:inherit;cursor:pointer}
-.ln-hub img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.ln-hub span{flex:1;min-width:0}.ln-hub b{display:block;font-size:15px;font-weight:900}.ln-hub small{display:block;font-size:12.5px;color:#4a5878}.ln-hub i{font:900 24px/1 Nunito,sans-serif;color:#1d7044}
+.ln-hub img{width:52px;height:52px;border-radius:12px;object-fit:cover;object-position:50% 15%;flex:none}.ln-hub span{flex:1;min-width:0}.ln-hub b{display:block;font-size:15px;font-weight:900}.ln-hub small{display:block;font-size:12.5px;color:#4a5878}.ln-hub em{flex:none;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;background:#1d7044;color:#fff;font:900 13px Nunito,sans-serif}.ln-hub em svg{width:15px;height:15px}
 .ln-l{list-style:none;margin:0;padding:0}.ln-l button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border:0;border-bottom:1px solid #e3e9f4;background:none;text-align:left;font:inherit;color:#0b2a6b;cursor:pointer}
 .ln-l img{width:52px;height:52px;border-radius:12px;object-fit:cover;object-position:50% 15%;flex:none}.ln-l span{flex:1;min-width:0}.ln-l b{display:block;font-size:15px;font-weight:800}.ln-l small{font-size:12.5px;color:#56627d}
 .ln-l em{flex:none;padding:4px 9px;border-radius:999px;background:#eef2fa;color:#56627d;font:800 11.5px Nunito,sans-serif}.ln-l em.ok{background:#1d7044;color:#fff}
