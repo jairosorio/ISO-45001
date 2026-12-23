@@ -129,6 +129,9 @@ window.VIEWS.ruta = (() => {
       <button class="rt-say" data-say="${it.id}">🔊 Escuchar los pasos</button>
     </details>`;
   }
+  /* Videos de Peter para cada etapa (ISO 45001) */
+  const PETER = { P: ['planear', 'Planear', 'Capítulos 4, 5 y 6'], H: ['hacer', 'Hacer', 'Capítulos 7 y 8'], V: ['verificar', 'Verificar', 'Capítulo 9'], A: ['actuar', 'Actuar', 'Capítulo 10'] };
+  const peterClip = k => { const [a, t, d] = PETER[k]; return `<div class="rt-clip"><video src="app/img/peter-${a}.mp4" poster="app/img/peter-${a}.jpg" controls playsinline preload="metadata"></video><div><b>Peter explica: ${t}</b><span>ISO 45001 · ${d}</span></div></div>`; };
   function body() {
     if (tab === 'L') {
       const gs = [...new Set(LEGAL.map(l => l.g))];
@@ -140,7 +143,7 @@ window.VIEWS.ruta = (() => {
     }
     const f = FASES.find(x => x.k === tab);
     return `<div class="rt-fase" style="--c:${f.c}"><b>${f.k} · ${f.n}</b><span>${esc(f.d)}</span><i style="--p:${pct(f.items)}%"></i><em>${pct(f.items)}% de los pasos hechos</em></div>
-      ${NQ().vista() !== '45001' ? LINA.tarjeta(f.k) : ''}
+      ${NQ().vista() !== '9001' ? peterClip(f.k) : ''}${NQ().vista() !== '45001' ? LINA.tarjeta(f.k) : ''}
       ${f.items.map(it => itemHtml(it, f)).join('')}`;
   }
   function render() {
