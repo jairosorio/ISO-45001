@@ -7,7 +7,7 @@
 const V = new URL(self.location).searchParams.get('v') || '0';
 const CACHE = 'emilink-' + V;
 const JS = ['sync.js', 'core.js', 'stage.js', 'usuario.js', 'admin.js', 'iso9001.js', 'lina.js', 'ruta.js', 'panel.js', 'bienvenida.js', 'styles.css'];
-const IMG = ['asistente-cara.jpg', 'asistente.jpg', 'emilink-blanco.jpg', 'emilink-mark-blanco.jpg', 'emilink-mark.jpg', 'emilink.jpg', 'fondo-planta.jpg',
+const IMG = ['asistente-cara.jpg', 'asistente.jpg', 'asistente-45001.jpg', 'proceso-45001.jpg', 'emilink-blanco.jpg', 'emilink-mark-blanco.jpg', 'emilink-mark.jpg', 'emilink.jpg', 'fondo-planta.jpg',
   'icono5-180.png', 'icono5-192.png', 'icono5-512.png', 'iso-9001-45001.jpg', 'peter.jpg', 'peter-bienvenida.jpg', 'peter-epp.jpg', 'peter-importancia.jpg', 'peter-planear.jpg', 'peter-hacer.jpg', 'peter-verificar.jpg', 'peter-actuar.jpg', 'lina-9001.jpg', 'lina-cara.jpg', 'lina-clip-2.jpg', 'lina-clip-3.jpg', 'lina-clip-4.jpg', 'lina-clip-5.jpg', 'lina-clip-6.jpg', 'lina-clip-7.jpg', 'lina-clip-10.jpg', 'lina-clip-11.jpg', 'sello-certificado.png'];
 const PRE = ['./', 'version.txt', 'app/seed.json', 'manifest.json?v=' + V, ...JS.map(f => 'app/' + f + '?v=' + V), ...IMG.map(f => 'app/img/' + f)];
 

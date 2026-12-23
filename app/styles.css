@@ -987,3 +987,4 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 .ln-hub.p45{border-color:#0a3fd1;background:#eef4ff}.ln-hub.p45 em{background:#0a3fd1}.ln-in.p45{background:#0a2a8a}.ln-in.p45 button{color:#0a2a8a}
 .ln-in>img{flex:none;height:var(--h);aspect-ratio:9/16;border-radius:12px;object-fit:cover;object-position:42% 50%}.ln-in>div{min-width:0}.ln-in .ln-tag{margin-top:6px;font-size:11px;padding:3px 7px;white-space:nowrap}
 .ln-in-g{max-height:calc(var(--h) - 190px);min-height:60px;overflow:auto;margin:6px 0 10px}.ln-in .ln-in-g p{margin:0 0 8px;color:#dbe6ff}
+.pn-hero-norma .pn-hero-n[src*=asistente]{object-position:40% 0}

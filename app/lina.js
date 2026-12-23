@@ -51,8 +51,8 @@ window.LINA = (() => {
       'Yo te guío y te recuerdo lo pendiente. La decisión final siempre es tuya.'] }
   ];
   for (const c of L) if (c.n) { c.id = 'lina' + c.n; c.src = `app/img/lina-clip-${c.n}.mp4`; c.poster = c.ok ? `app/img/lina-clip-${c.n}.jpg` : 'app/img/lina-9001.jpg'; }
-  /* Video del proceso para el Inicio de la ISO 45001. Para activarlo: app/img/proceso-45001.mp4 y .jpg (súmala a IMG en sw.js), y ok: true */
-  const P45 = { id: 'proc45', t: 'Implementación de la norma, paso a paso', ok: false, src: 'app/img/proceso-45001.mp4', g: [
+  /* Videos propios de la ISO 45001: Peter con el proceso (Inicio) y Lina con casco y gafas (Asistente) */
+  const P45 = { id: 'proc45', t: 'Implementación de la norma, paso a paso', ok: true, src: 'app/img/proceso-45001.mp4', poster: 'app/img/proceso-45001.jpg', g: [
     'Hola, te explico cómo es el proceso de implementación de la ISO 45001, paso a paso.',
     'Primero, Empresa. Registras el nombre, el logo, el sector, la clase de riesgo y el número de trabajadores. Con esos datos, la aplicación te muestra qué le aplica a tu empresa.',
     'Segundo, Diagnóstico. Respondes sí, parcial o no. Así ves qué tienes y qué te falta para proteger a tu gente, y lo que falta se convierte en tareas.',
@@ -60,8 +60,8 @@ window.LINA = (() => {
     'Cuarto, Documentos. Creas y completas tus formatos, como la política, la matriz de peligros y el plan de emergencias. Son tu evidencia.',
     'Quinto, Seguimiento. Ves tu avance, las actividades pendientes y las acciones por cerrar.',
     'Y sexto, el Asistente virtual. Es tu guía y tu soporte en todo el sistema, todos los días.'] };
-  P45.poster = P45.ok ? 'app/img/proceso-45001.jpg' : 'app/img/asistente.jpg';
-  const videos = () => [...L, P45].filter(c => c.ok).map(c => c.src);
+  const A45 = { id: 'asis45', t: 'Lina, tu asistente virtual', ok: true, src: 'app/img/asistente-45001.mp4', poster: 'app/img/asistente-45001.jpg' };
+  const videos = () => [...L, P45, A45].filter(c => c.ok).map(c => c.src);
   const de = id => id === 'proc45' ? P45 : L.find(c => c.id === id);
   const guion = c => `<div class="ln-g">${c.g.map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
   /* Lee la explicación con la voz del equipo. Va párrafo por párrafo porque Chrome corta los textos largos.
@@ -89,5 +89,5 @@ window.LINA = (() => {
     const t = c.fase ? `Lina explica: ${c.t}` : c.t;
     return c.ok ? `<div class="rt-clip ln-c"><video src="${c.src}" poster="${c.poster}" controls playsinline preload="metadata"></video><div><b>${esc(t)}</b><span>ISO 9001 · ${esc(c.d)}</span></div></div>`
       : `<div class="rt-clip ln-c"><img src="${c.poster}" alt="Lina, guía ISO 9001"><div><b>${esc(t)}</b><span>ISO 9001 · ${esc(c.d)}</span><span class="ln-tag">🎬 Video próximamente</span><button class="ln-b" data-ln-say="${c.id}">🔊 Escuchar</button></div><details><summary>Leer la explicación</summary>${guion(c)}</details></div>`; };
-  return { L, P45, videos, de, decir, pronto, lista, tarjeta };
+  return { L, P45, A45, videos, de, decir, pronto, lista, tarjeta };
 })();
