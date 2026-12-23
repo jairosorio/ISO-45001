@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EmiLink · ISO 45001 · ISO 9001</title>
 <meta name="claude:search" content="Plataforma estilo celular para el sistema de gestión de seguridad y salud en el trabajo ISO 45001. Peter, un guía con casco y EPP, da la bienvenida en video y conversa por voz: el trabajador reporta peligros, consulta y cumple tareas; el responsable SST sigue la ruta de la norma con marco legal y ciclo PHVA paso a paso. Cada registro queda en un libro mayor con comprobante.">
-<link rel="manifest" href="manifest.json?v=20261221i">
-<link rel="icon" type="image/png" href="app/img/icono5-192.png?v=20261221i">
-<link rel="apple-touch-icon" href="app/img/icono5-180.png?v=20261221i">
+<link rel="manifest" href="manifest.json?v=20261223c">
+<link rel="icon" type="image/png" href="app/img/icono5-192.png?v=20261223c">
+<link rel="apple-touch-icon" href="app/img/icono5-180.png?v=20261223c">
 <meta name="apple-mobile-web-app-title" content="45001·9001">
 <meta name="application-name" content="45001·9001">
 <meta name="theme-color" content="#0a3fd1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Nunito:wght@700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
-<link rel="stylesheet" href="app/styles.css?v=20261221i">
+<link rel="stylesheet" href="app/styles.css?v=20261223c">
 </head>
 <body>
 <header class="top">
@@ -65,14 +65,15 @@
   </div></section>
 </template>
 
-<script src="app/sync.js?v=20261221i"></script>
-<script src="app/core.js?v=20261221i"></script>
-<script src="app/stage.js?v=20261221i"></script>
-<script src="app/usuario.js?v=20261221i"></script>
-<script src="app/admin.js?v=20261221i"></script>
-<script src="app/iso9001.js?v=20261221i"></script>
-<script src="app/ruta.js?v=20261221i"></script>
-<script src="app/panel.js?v=20261221i"></script>
+<script src="app/sync.js?v=20261223c"></script>
+<script src="app/core.js?v=20261223c"></script>
+<script src="app/stage.js?v=20261223c"></script>
+<script src="app/usuario.js?v=20261223c"></script>
+<script src="app/admin.js?v=20261223c"></script>
+<script src="app/iso9001.js?v=20261223c"></script>
+<script src="app/lina.js?v=20261223c"></script>
+<script src="app/ruta.js?v=20261223c"></script>
+<script src="app/panel.js?v=20261223c"></script>
 <script>
 {
   const { S, subs, init, $, avatar } = ISO;
@@ -196,16 +197,16 @@ document.addEventListener('error', e => { const v = e.target; if (v && v.tagName
 <script>
 /* Copia de la app en el celular: abre aunque el PC esté apagado (solo consultar; guardar en el PC necesita el PC encendido) */
 try { if ('serviceWorker' in navigator && window.top === window && isSecureContext) {
-  navigator.serviceWorker.register('sw.js?v=20261221i').catch(() => { });
-  /* Con el PC encendido, guarda los videos de Peter en el celular (una sola vez) */
-  navigator.serviceWorker.ready.then(r => setTimeout(() => { if (!window.PC_APAGADO && r.active) r.active.postMessage('videos'); }, 8000)).catch(() => { });
+  navigator.serviceWorker.register('sw.js?v=20261223c').catch(() => { });
+  /* Con el PC encendido, guarda los videos de Peter y de Lina en el celular (una sola vez) */
+  navigator.serviceWorker.ready.then(r => setTimeout(() => { if (!window.PC_APAGADO && r.active) r.active.postMessage({ videos: LINA.L.filter(c => c.ok).map(c => c.src) }); }, 8000)).catch(() => { });
 } } catch { }
 /* ¿Este video ya está guardado en el celular? */
 window.videoGuardado = async src => { try { return !!(await (await caches.open('emilink-videos')).match(new URL(src, location.href).href)); } catch { return false; } };
 </script>
 <script>
 /* Si el celular guardó una versión vieja, recarga con la nueva */
-{ const V = '20261221i'; fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = t.trim(); if (t && t !== V && sessionStorage.getItem('rv') !== t) { sessionStorage.setItem('rv', t); location.replace(location.pathname + '?v=' + t + location.hash); } }).catch(() => { }); }
+{ const V = '20261223c'; fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = t.trim(); if (t && t !== V && sessionStorage.getItem('rv') !== t) { sessionStorage.setItem('rv', t); location.replace(location.pathname + '?v=' + t + location.hash); } }).catch(() => { }); }
 </script>
 </body>
 </html>

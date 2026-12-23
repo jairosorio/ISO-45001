@@ -129,17 +129,21 @@ window.VIEWS.ruta = (() => {
       <button class="rt-say" data-say="${it.id}">🔊 Escuchar los pasos</button>
     </details>`;
   }
+  /* Videos de Peter para cada etapa (ISO 45001) */
+  const PETER = { P: ['planear', 'Planear', 'Capítulos 4, 5 y 6'], H: ['hacer', 'Hacer', 'Capítulos 7 y 8'], V: ['verificar', 'Verificar', 'Capítulo 9'], A: ['actuar', 'Actuar', 'Capítulo 10'] };
+  const peterClip = k => { const [a, t, d] = PETER[k]; return `<div class="rt-clip"><video src="app/img/peter-${a}.mp4" poster="app/img/peter-${a}.jpg" controls playsinline preload="metadata"></video><div><b>Peter explica: ${t}</b><span>ISO 45001 · ${d}</span></div></div>`; };
   function body() {
     if (tab === 'L') {
       const gs = [...new Set(LEGAL.map(l => l.g))];
       const v = NQ().vista();
-      return (v !== '9001' ? `<div class="rt-clip"><video src="app/img/peter-importancia.mp4" poster="app/img/peter-importancia.jpg" controls playsinline preload="metadata"></video><div><b>¿Qué es la ISO 45001 y por qué importa?</b><span>Peter lo explica en un minuto. Buen punto de partida antes de revisar las normas.</span></div></div>` : '') + `
+      return (v !== '9001' ? `<div class="rt-clip"><video src="app/img/peter-importancia.mp4" poster="app/img/peter-importancia.jpg" controls playsinline preload="metadata"></video><div><b>¿Qué es la ISO 45001 y por qué importa?</b><span>Peter lo explica en un minuto. Buen punto de partida antes de revisar las normas.</span></div></div>` : '') + (v !== '45001' ? LINA.tarjeta() : '') + `
         <p class="rt-intro">${v === '9001' ? 'Normas del sistema de gestión de la calidad. La ISO 9001:2026 trae los requisitos; las demás son guías y normas colombianas que suelen aplicar.' : v === 'int' ? 'Normas del sistema integrado. Para SST: el Decreto 1072 dice cómo hacerlo, la Resolución 0312 cuánto se exige y la ISO 45001 da la estructura. Para calidad: la ISO 9001:2026. Las dos comparten los capítulos 4 a 10.' : 'Normas que sostienen el SG-SST en Colombia. El Decreto 1072 dice cómo hacerlo, la Resolución 0312 cuánto se exige según el tamaño y el riesgo, y la ISO 45001 da la estructura internacional.'}</p>
         ${gs.map(g => `<h3 class="rt-g">${esc(g)}</h3><ul class="rt-legal">${LEGAL.filter(l => l.g === g).map(l => `<li><b>${esc(l.n)}</b>${l.v ? ' <span class="rt-v">verificar vigencia</span>' : ''}<span>${esc(l.d)}</span></li>`).join('')}</ul>`).join('')}
         <p class="rt-note">Lista de referencia revisada en diciembre de 2026. No reemplaza la matriz legal de tu empresa: confírmala con tu ARL o asesor jurídico.</p>`;
     }
     const f = FASES.find(x => x.k === tab);
     return `<div class="rt-fase" style="--c:${f.c}"><b>${f.k} · ${f.n}</b><span>${esc(f.d)}</span><i style="--p:${pct(f.items)}%"></i><em>${pct(f.items)}% de los pasos hechos</em></div>
+      ${NQ().vista() !== '9001' ? peterClip(f.k) : ''}${NQ().vista() !== '45001' ? LINA.tarjeta(f.k) : ''}
       ${f.items.map(it => itemHtml(it, f)).join('')}`;
   }
   function render() {
@@ -157,6 +161,8 @@ window.VIEWS.ruta = (() => {
     if (vb) { NQ().setVista(vb.dataset.vista); refrescar(); open = null; render(); return; }
     const t = e.target.closest('[data-tab]');
     if (t) { root.querySelectorAll('video').forEach(v => v.pause()); tab = t.dataset.tab; open = null; X.hush(); render(); root.querySelector('.rt-b').scrollTop = 0; return; }
+    const ln = e.target.closest('[data-ln-say]');
+    if (ln) return LINA.decir(ln);
     const s = e.target.closest('[data-say]');
     if (s) { const it = ALL.find(x => x.id === s.dataset.say); X.hush(); X.say(`${it.t}. ` + it.p.map((p, k) => `Paso ${k + 1}: ${p}`).join(' ') + ` Evidencia: ${it.ev}.`); }
   }

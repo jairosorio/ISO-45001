@@ -6,9 +6,9 @@
    - Lo que va a /api/ (datos, guardar, convertir…) nunca se guarda en la copia. */
 const V = new URL(self.location).searchParams.get('v') || '0';
 const CACHE = 'emilink-' + V;
-const JS = ['sync.js', 'core.js', 'stage.js', 'usuario.js', 'admin.js', 'iso9001.js', 'ruta.js', 'panel.js', 'bienvenida.js', 'styles.css'];
+const JS = ['sync.js', 'core.js', 'stage.js', 'usuario.js', 'admin.js', 'iso9001.js', 'lina.js', 'ruta.js', 'panel.js', 'bienvenida.js', 'styles.css'];
 const IMG = ['asistente-cara.jpg', 'asistente.jpg', 'emilink-blanco.jpg', 'emilink-mark-blanco.jpg', 'emilink-mark.jpg', 'emilink.jpg', 'fondo-planta.jpg',
-  'icono5-180.png', 'icono5-192.png', 'icono5-512.png', 'iso-9001-45001.jpg', 'peter.jpg', 'peter-bienvenida.jpg', 'peter-epp.jpg', 'peter-importancia.jpg', 'lina-9001.jpg', 'lina-guia.jpg', 'sello-certificado.png'];
+  'icono5-180.png', 'icono5-192.png', 'icono5-512.png', 'iso-9001-45001.jpg', 'peter.jpg', 'peter-bienvenida.jpg', 'peter-epp.jpg', 'peter-importancia.jpg', 'peter-planear.jpg', 'peter-hacer.jpg', 'peter-verificar.jpg', 'peter-actuar.jpg', 'lina-9001.jpg', 'lina-guia.jpg', 'lina-cara.jpg', 'lina-clip-2.jpg', 'lina-clip-3.jpg', 'lina-clip-4.jpg', 'lina-clip-5.jpg', 'lina-clip-6.jpg', 'lina-clip-7.jpg', 'lina-clip-8.jpg', 'lina-clip-9.jpg', 'sello-certificado.png'];
 const PRE = ['./', 'version.txt', 'app/seed.json', 'manifest.json?v=' + V, ...JS.map(f => 'app/' + f + '?v=' + V), ...IMG.map(f => 'app/img/' + f)];
 
 self.addEventListener('install', e => {
@@ -18,16 +18,16 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('emilink-') && k !== CACHE && k !== VCACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-/* Videos de Peter (unos 20 MB): se guardan aparte, una sola vez, para verlos también con el PC apagado */
-const VCACHE = 'emilink-videos', VIDEOS = ['peter-bienvenida.mp4', 'peter-epp.mp4', 'peter-importancia.mp4', 'lina-guia.mp4'].map(f => new URL('app/img/' + f, self.location).href);
-async function guardarVideos() {
+/* Videos de Peter (unos 28 MB) y los de Lina que ya estén listos (la página manda la lista desde lina.js): se guardan aparte, una sola vez, para verlos también con el PC apagado */
+const VCACHE = 'emilink-videos', VIDEOS = ['peter-bienvenida.mp4', 'peter-epp.mp4', 'peter-importancia.mp4', 'peter-planear.mp4', 'peter-hacer.mp4', 'peter-verificar.mp4', 'peter-actuar.mp4'].map(f => 'app/img/' + f);
+async function guardarVideos(lina) {
   const c = await caches.open(VCACHE);
-  for (const u of VIDEOS) {
+  for (const u of [...VIDEOS, ...lina].map(f => new URL(f, self.location).href)) {
     if (await c.match(u)) continue;
     try { const r = await fetch(u, { cache: 'no-store' }); if (r.status === 200) await c.put(u, r); } catch { }
   }
 }
-self.addEventListener('message', e => { if (e.data === 'videos') e.waitUntil(guardarVideos()); });
+self.addEventListener('message', e => { if (e.data && e.data.videos) e.waitUntil(guardarVideos(e.data.videos)); });
 /* El reproductor pide el video por partes (Range): se las damos desde la copia */
 async function videoDeCopia(req) {
   const url = req.url.split('#')[0].split('?')[0];
