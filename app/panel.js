@@ -50,6 +50,7 @@ window.VIEWS.panel = (() => {
     epp: { t: 'Mis elementos de protección', src: 'app/img/peter-epp.mp4', poster: 'app/img/peter-epp.jpg' },
     imp: { t: '¿Qué es la ISO 45001 y por qué importa?', src: 'app/img/peter-importancia.mp4', poster: 'app/img/peter-importancia.jpg' }
   };
+  CLIPS.proc45 = LINA.P45;
   for (const c of LINA.L) CLIPS[c.id] = { ...c, t: 'Lina · ' + c.t };
 
   /* ---------- 1 · Empresa ---------- */
@@ -801,7 +802,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
         ${NQ.barra()}
         ${V9() === '9001' ? `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-clip="lina3" aria-label="Ver a Lina: por qué importa la ISO 9001"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/lina-9001.jpg" alt="Lina, guía ISO 9001" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Lina</b> · tu guía ISO 9001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta ISO 9001</a><button class="pn-hero-pl" data-clip="lina3">${ic.play} ¿Por qué importa?</button></div>` : NQ.cfg() === 'ambas' ? `<div class="pn-hero pn-hero-duo"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/lina-9001.jpg" alt="Lina, guía ISO 9001" class="pn-hero-p2"><button class="pn-hero-hit2" data-clip="lina3" aria-label="Ver a Lina: por qué importa la ISO 9001"></button><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-duo-l l1">Lina · Calidad</span><span class="pn-duo-l l2">Peter · SST</span><span class="pn-hero-t"><b>Peter y Lina</b>tus guías ISO 45001 y 9001</span><a href="#ruta" class="pn-hero-ruta">📚 ${V9() === 'int' ? 'Ruta integrada' : 'Ruta ' + NQ.NOMBRE[V9()]}</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Peter</button><button class="pn-hero-pl pn-hero-pl2" data-clip="lina3">${ic.play} Lina</button></div>`
         : `<div class="pn-hero"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-hero-t"><b>Peter</b> · ${V9() === 'int' ? 'tu guía en SST · Lina, en calidad' : 'tu guía ISO 45001'}</span><a href="#ruta" class="pn-hero-ruta">📚 ${V9() === 'int' ? 'Ruta integrada' : 'Ruta ISO 45001'}</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Bienvenida</button></div>`}
-        ${T9() ? `<button class="ln-hub" data-proc="lina10"><img src="app/img/lina-clip-10.jpg" alt=""><span><b>Implementación de la norma, paso a paso</b><small>Lina te explica cada parte de EmiLink</small></span><em>${ic.play} Ver video</em></button>` : ''}
+        <button class="ln-hub${T9() ? '' : ' p45'}" data-proc="${T9() ? 'lina10' : 'proc45'}"><img src="${CLIPS[T9() ? 'lina10' : 'proc45'].poster}" alt=""><span><b>Implementación de la norma, paso a paso</b><small>${T9() ? 'Lina te explica cada parte de EmiLink' : 'Qué se hace en cada parte de EmiLink'}</small></span><em>${T9() || LINA.P45.ok ? `${ic.play} Ver video` : '🔊 Escuchar'}</em></button>
         <nav class="pn-grid">${MODS.map(m => `<a href="#${m.id}" class="pn-tile">${m.i}<span>${m.t}</span></a>`).join('')}</nav>
         <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
         <div class="pn-mini one"><a href="#asistente">📋 Ver mis pendientes</a></div>
@@ -841,24 +842,26 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   /* Videos que se ven arriba y pequeños, en lugar de la portada, para dejar a la vista lo de abajo (los 6 módulos o las actividades) */
   const ARRIBA = {
     lina10: ['Implementación de la norma, paso a paso', 'Lina te explica. Abajo tienes los módulos: toca uno para entrar.'],
+    proc45: ['Implementación de la norma, paso a paso', 'Abajo tienes los módulos: toca uno para entrar.'],
     lina11: ['Lina, tu asistente virtual', 'Lina te cuenta cómo te ayuda. Abajo siguen tus actividades.']
   };
   async function videoArriba(id) {
     const C = CLIPS[id], hero = root.querySelector('.pn-hero'); if (!hero || root.querySelector('#ln-in')) return;
-    if (SRV.off && !(window.videoGuardado && await window.videoGuardado(C.src))) return toast('🔌 Este video aún no está guardado en el celular. Ábrelo una vez con el computador encendido');
+    if (C.ok !== false && SRV.off && !(window.videoGuardado && await window.videoGuardado(C.src))) return toast('🔌 Este video aún no está guardado en el celular. Ábrelo una vez con el computador encendido');
     X.hush();
-    const d = document.createElement('section'); d.id = 'ln-in'; d.className = 'ln-in'; d.setAttribute('aria-label', C.t);
-    d.innerHTML = `<video src="${C.src}" poster="${C.poster}" controls playsinline></video><div><b>${ARRIBA[id][0]}</b><p>${ARRIBA[id][1]}</p><button data-proc-x="1">✕ Cerrar video</button></div>`;
-    const v = d.querySelector('video'); v.onended = cerrarArriba; v.onerror = () => { cerrarArriba(); toast('No se pudo cargar el video. Revisa la conexión con el PC'); };
+    const d = document.createElement('section'); d.id = 'ln-in'; d.className = 'ln-in'; d.setAttribute('aria-label', C.t); d.dataset.v = id; if (id === 'proc45') d.classList.add('p45');
+    if (C.ok === false) d.innerHTML = `<img src="${C.poster}" alt=""><div><b>${ARRIBA[id][0]}</b><span class="ln-tag">🎬 Video próximamente</span><div class="ln-in-g">${C.g.map(x => `<p>${esc(x)}</p>`).join('')}</div><button data-ln-say="${id}">🔊 Escuchar</button> <button data-proc-x="1" aria-label="Cerrar">✕</button></div>`;
+    else d.innerHTML = `<video src="${C.src}" poster="${C.poster}" controls playsinline></video><div><b>${ARRIBA[id][0]}</b><p>${ARRIBA[id][1]}</p><button data-proc-x="1">✕ Cerrar video</button></div>`;
+    const v = d.querySelector('video'); if (v) v.onended = cerrarArriba; if (v) v.onerror = () => { cerrarArriba(); toast('No se pudo cargar el video. Revisa la conexión con el PC'); };
     hero.before(d); root.querySelector('.pn').classList.add('ln-on'); root.querySelectorAll('.pn, .pn-body, .pn-mb').forEach(x => { x.scrollTop = 0; }); scrollTo(0, 0);
-    v.play().catch(() => { });
+    if (v) v.play().catch(() => { }); else LINA.decir(d.querySelector('[data-ln-say]'));
   }
-  function cerrarArriba() { const d = root && root.querySelector('#ln-in'); if (!d) return; d.querySelector('video').onerror = null; d.querySelector('video').pause(); d.remove(); root.querySelector('.pn').classList.remove('ln-on'); }
+  function cerrarArriba() { const d = root && root.querySelector('#ln-in'); if (!d) return; const v = d.querySelector('video'); if (v) { v.onerror = null; v.pause(); } else X.hush(); d.remove(); root.querySelector('.pn').classList.remove('ln-on'); }
   /* Vuelve a dibujar la pantalla sin cortar el video que está corriendo arriba */
   function sinCortar(dibuja) {
-    const vp = root.querySelector('#ln-in'), corre = vp && !vp.querySelector('video').paused; dibuja();
-    const hero = vp && root.querySelector('.pn-hero'); if (!hero || (!mod && !T9())) return;
-    if (!vp.isConnected) hero.before(vp); root.querySelector('.pn').classList.add('ln-on'); if (corre) vp.querySelector('video').play().catch(() => { });
+    const vp = root.querySelector('#ln-in'), vd = vp && vp.querySelector('video'), corre = vd && !vd.paused; dibuja();
+    const hero = vp && root.querySelector('.pn-hero'); if (!hero || (!mod && (vp.dataset.v === 'lina10') !== T9())) { if (vp && !vd) X.hush(); return; }
+    if (!vp.isConnected) hero.before(vp); root.querySelector('.pn').classList.add('ln-on'); if (corre) vd.play().catch(() => { });
   }
   async function clip(c) { if (root.querySelector('#ln-in')) cerrarArriba(); const C = CLIPS[c]; if (C.ok === false) { X.hush(); return sheet(C.t, LINA.pronto(C)); } if (SRV.off && !(window.videoGuardado && await window.videoGuardado(C.src))) return toast('🔌 Este video aún no está guardado en el celular. Ábrelo una vez con el computador encendido'); X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); if (!v) return; v.onerror = () => toast(SRV.off ? '🔌 Los videos se ven con el computador encendido' : 'No se pudo cargar el video. Revisa la conexión con el PC'); v.play().catch(() => { }); }
   function closeOv() { const o = root.querySelector('#pn-ov'); X.hush(); o.querySelectorAll('video').forEach(v => v.pause()); o.hidden = true; }
