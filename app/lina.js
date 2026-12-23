@@ -53,13 +53,13 @@ window.LINA = (() => {
   for (const c of L) if (c.n) { c.id = 'lina' + c.n; c.src = `app/img/lina-clip-${c.n}.mp4`; c.poster = c.ok ? `app/img/lina-clip-${c.n}.jpg` : 'app/img/lina-9001.jpg'; }
   /* Video del proceso para el Inicio de la ISO 45001. Para activarlo: app/img/proceso-45001.mp4 y .jpg (súmala a IMG en sw.js), y ok: true */
   const P45 = { id: 'proc45', t: 'Implementación de la norma, paso a paso', ok: false, src: 'app/img/proceso-45001.mp4', g: [
-    'Te explico cómo es el proceso de implementación de la ISO 45001, paso a paso.',
-    'Primero, Empresa. Registras el nombre, el logo, el sector, la clase de riesgo y el número de trabajadores. Con esos datos, la aplicación se ajusta a tu empresa.',
-    'Segundo, Diagnóstico. Es una lista de preguntas. Respondes sí, parcial o no. Así ves qué tienes y qué te falta.',
-    'Tercero, Requisitos. Aquí consultas qué pide la norma, del capítulo cuatro al diez, explicado en palabras sencillas.',
-    'Cuarto, Documentos. Aquí creas y completas los formatos de tu sistema de seguridad y salud en el trabajo, con los datos y el logo de tu empresa.',
-    'Quinto, Seguimiento. Aquí ves cuánto has avanzado y qué actividades están pendientes.',
-    'Y sexto, el Asistente virtual. Ahí te acompaña Lina todos los días, para mantener el sistema al día.'] };
+    'Hola, te explico cómo es el proceso de implementación de la ISO 45001, paso a paso.',
+    'Primero, Empresa. Registras el nombre, el logo, el sector, la clase de riesgo y el número de trabajadores. Con esos datos, la aplicación te muestra qué le aplica a tu empresa.',
+    'Segundo, Diagnóstico. Respondes sí, parcial o no. Así ves qué tienes y qué te falta para proteger a tu gente, y lo que falta se convierte en tareas.',
+    'Tercero, Requisitos. Consultas qué pide la norma, del capítulo cuatro al diez, en palabras sencillas.',
+    'Cuarto, Documentos. Creas y completas tus formatos, como la política, la matriz de peligros y el plan de emergencias. Son tu evidencia.',
+    'Quinto, Seguimiento. Ves tu avance, las actividades pendientes y las acciones por cerrar.',
+    'Y sexto, el Asistente virtual. Es tu guía y tu soporte en todo el sistema, todos los días.'] };
   P45.poster = P45.ok ? 'app/img/proceso-45001.jpg' : 'app/img/asistente.jpg';
   const videos = () => [...L, P45].filter(c => c.ok).map(c => c.src);
   const de = id => id === 'proc45' ? P45 : L.find(c => c.id === id);
