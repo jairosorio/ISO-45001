@@ -801,7 +801,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
         ${NQ.barra()}
         ${V9() === '9001' ? `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-clip="lina3" aria-label="Ver a Lina: por qué importa la ISO 9001"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/lina-9001.jpg" alt="Lina, guía ISO 9001" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Lina</b> · tu guía ISO 9001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta ISO 9001</a><button class="pn-hero-pl" data-clip="lina3">${ic.play} ¿Por qué importa?</button></div>` : NQ.cfg() === 'ambas' ? `<div class="pn-hero pn-hero-duo"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/lina-9001.jpg" alt="Lina, guía ISO 9001" class="pn-hero-p2"><button class="pn-hero-hit2" data-clip="lina3" aria-label="Ver a Lina: por qué importa la ISO 9001"></button><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-duo-l l1">Lina · Calidad</span><span class="pn-duo-l l2">Peter · SST</span><span class="pn-hero-t"><b>Peter y Lina</b>tus guías ISO 45001 y 9001</span><a href="#ruta" class="pn-hero-ruta">📚 ${V9() === 'int' ? 'Ruta integrada' : 'Ruta ' + NQ.NOMBRE[V9()]}</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Peter</button><button class="pn-hero-pl pn-hero-pl2" data-clip="lina3">${ic.play} Lina</button></div>`
         : `<div class="pn-hero"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-hero-t"><b>Peter</b> · ${V9() === 'int' ? 'tu guía en SST · Lina, en calidad' : 'tu guía ISO 45001'}</span><a href="#ruta" class="pn-hero-ruta">📚 ${V9() === 'int' ? 'Ruta integrada' : 'Ruta ISO 45001'}</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Bienvenida</button></div>`}
-        ${T9() ? `<button class="ln-hub" data-clip="lina8"><img src="app/img/lina-clip-8.jpg" alt=""><span><b>El proceso completo en EmiLink</b><small>Lina te muestra cómo se trabaja, paso a paso</small></span><em>${ic.play} Ver video</em></button>` : ''}
+        ${T9() ? `<button class="ln-hub" data-proc="1"><img src="app/img/lina-clip-8.jpg" alt=""><span><b>El proceso completo en EmiLink</b><small>Lina te muestra cómo se trabaja, paso a paso</small></span><em>${ic.play} Ver video</em></button>` : ''}
         <nav class="pn-grid">${MODS.map(m => `<a href="#${m.id}" class="pn-tile">${m.i}<span>${m.t}</span></a>`).join('')}</nav>
         <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
         <div class="pn-mini one"><a href="#asistente">📋 Ver mis pendientes</a></div>
@@ -825,7 +825,9 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <nav class="pn-tabs">${MODS.map(x => `<a href="#${x.id}"${x.id === mod ? ' aria-current="page"' : ''}>${x.i}<span>${x.t}</span></a>`).join('')}</nav>
       ${SRV.off ? '<p class="pn-off pn-off-m">🔌 <b>El computador no contesta.</b> Puedes consultar; para guardar en el PC abre la ventana negra y enciende Tailscale en el celular.</p>' : ''}${NQ.barra()}<main class="pn-mb" id="pn-mb">${MODHTML[mod]()}</main>${menuHtml()}${ovHtml()}</div>`;
   }
-  function rerender() { if (!root) return; root.innerHTML = mod ? modPage() : hub(); if (mod === 'asistente') renderMod(); setTimeout(verCopia, 300); elegirNorma(); }
+  function rerender() { if (!root) return; const vp = !mod && T9() && root.querySelector('#ln-in'); /* si el PC se conecta a mitad del video, sigue donde iba */
+    const corre = vp && !vp.querySelector('video').paused; root.innerHTML = mod ? modPage() : hub();
+    if (vp) { root.querySelector('.pn-hero').before(vp); root.querySelector('.pn-hub').classList.add('ln-on'); if (corre) vp.querySelector('video').play().catch(() => { }); } if (mod === 'asistente') renderMod(); setTimeout(verCopia, 300); elegirNorma(); }
   /* Con las dos normas: al entrar se elige con cuál trabajar, y solo salen sus formatos y pasos. Se cambia arriba (ISO 45001 · ISO 9001 · Integrado). */
   function elegirNorma() {
     if (NQ.cfg() !== 'ambas' || document.getElementById('nm-elige')) return;
@@ -837,7 +839,19 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   }
   function renderMod(down) { if (!root || !mod) return; const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = mod === 'asistente' ? holaHtml() + NQ.barra() + MODHTML[mod]() + brandHtml() : MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); if (down && c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
   function sheet(t, html) { const o = root.querySelector('#pn-ov'); root.querySelector('#pn-ov-t').textContent = t; root.querySelector('#pn-ov-c').innerHTML = html; o.hidden = false; }
-  async function clip(c) { const C = CLIPS[c]; if (C.ok === false) { X.hush(); return sheet(C.t, LINA.pronto(C)); } if (SRV.off && !(window.videoGuardado && await window.videoGuardado(C.src))) return toast('🔌 Este video aún no está guardado en el celular. Ábrelo una vez con el computador encendido'); X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); if (!v) return; v.onerror = () => toast(SRV.off ? '🔌 Los videos se ven con el computador encendido' : 'No se pudo cargar el video. Revisa la conexión con el PC'); v.play().catch(() => { }); }
+  /* Inicio: el video del proceso completo se ve arriba y pequeño, en lugar de la portada, para dejar a la vista los 6 módulos */
+  async function procesoArriba() {
+    const C = CLIPS.lina8, hero = root.querySelector('.pn-hero'); if (!hero || root.querySelector('#ln-in')) return;
+    if (SRV.off && !(window.videoGuardado && await window.videoGuardado(C.src))) return toast('🔌 Este video aún no está guardado en el celular. Ábrelo una vez con el computador encendido');
+    X.hush();
+    const d = document.createElement('section'); d.id = 'ln-in'; d.className = 'ln-in'; d.setAttribute('aria-label', C.t);
+    d.innerHTML = `<video src="${C.src}" poster="${C.poster}" controls playsinline></video><div><b>El proceso completo en EmiLink</b><p>Lina te explica. Abajo tienes los módulos: toca uno para entrar.</p><button data-proc-x="1">✕ Cerrar video</button></div>`;
+    const v = d.querySelector('video'); v.onended = cerrarProceso; v.onerror = () => { cerrarProceso(); toast('No se pudo cargar el video. Revisa la conexión con el PC'); };
+    hero.before(d); root.querySelector('.pn-hub').classList.add('ln-on'); root.querySelector('.pn-body').scrollTop = 0; root.querySelector('.pn-hub').scrollTop = 0; scrollTo(0, 0);
+    v.play().catch(() => { });
+  }
+  function cerrarProceso() { const d = root && root.querySelector('#ln-in'); if (!d) return; d.querySelector('video').onerror = null; d.querySelector('video').pause(); d.remove(); root.querySelector('.pn-hub').classList.remove('ln-on'); }
+  async function clip(c) { if (root.querySelector('#ln-in')) cerrarProceso(); const C = CLIPS[c]; if (C.ok === false) { X.hush(); return sheet(C.t, LINA.pronto(C)); } if (SRV.off && !(window.videoGuardado && await window.videoGuardado(C.src))) return toast('🔌 Este video aún no está guardado en el celular. Ábrelo una vez con el computador encendido'); X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); if (!v) return; v.onerror = () => toast(SRV.off ? '🔌 Los videos se ven con el computador encendido' : 'No se pudo cargar el video. Revisa la conexión con el PC'); v.play().catch(() => { }); }
   function closeOv() { const o = root.querySelector('#pn-ov'); X.hush(); o.querySelectorAll('video').forEach(v => v.pause()); o.hidden = true; }
   function bindAsk() {
     const f = root.querySelector('#pn-ask'); if (!f) return;
@@ -862,6 +876,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.closest('#pn-drw') && t.tagName === 'A') root.querySelector('#pn-drw').hidden = true;
     if (t.dataset.lnLista) { root.querySelector('#pn-drw').hidden = true; return sheet('🎬 Videos de Lina · ISO 9001', LINA.lista()); }
     if (t.dataset.lnSay) return LINA.decir(t);
+    if (t.dataset.proc) return procesoArriba();
+    if (t.dataset.procX) return cerrarProceso();
     if (t.dataset.clip) { root.querySelector('#pn-drw').hidden = true; return clip(t.dataset.clip); }
     if (t.dataset.close) return closeOv();
     if (t.dataset.d) { D.diag[t.dataset.d] = D.diag[t.dataset.d] === t.dataset.v ? undefined : t.dataset.v; save(); return renderMod(); }

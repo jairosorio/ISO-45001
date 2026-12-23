@@ -977,3 +977,10 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 .pn-hero-duo .pn-duo-l{bottom:auto;top:6px}
 .pn-hero-vid{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:999px;background:#1d7044;color:#fff;font:900 13px Nunito,sans-serif;box-shadow:0 3px 10px #0005;cursor:pointer}.pn-hero-vid svg{width:16px;height:16px}
 .pn-hero-p,.pn-hero-p2,.pn-hero-bg{pointer-events:none}
+/* Video del proceso completo en Inicio: reemplaza la portada mientras corre y deja ver los 6 módulos */
+.ln-on .pn-hero,.ln-on .ln-hub,.ln-on .pn-hola{display:none}
+.ln-in{--h:clamp(190px,calc(100dvh - 410px),340px);display:flex;gap:14px;align-items:center;margin-bottom:12px;padding:10px;border-radius:18px;background:#14532f;color:#fff}
+.nm-bar+.ln-in{--h:clamp(190px,calc(100dvh - 475px),340px)}
+.ln-in video{flex:none;height:var(--h);aspect-ratio:9/16;border-radius:12px;background:#000;object-fit:cover}
+.ln-in b{font-size:17px;font-weight:900;line-height:1.25}.ln-in p{margin:8px 0 12px;font-size:14px;line-height:1.4;color:#d8f2e2}
+.ln-in button{min-height:40px;padding:8px 14px;border:0;border-radius:999px;background:#fff;color:#14532f;font:900 14px Nunito,sans-serif;cursor:pointer}
