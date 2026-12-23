@@ -765,7 +765,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <p class="pn-acts" style="margin:0 0 10px"><button class="${progFq ? 'pn-save' : ''}" data-prog-fq="1">⏱️ ${progFq ? 'Listo, guardar frecuencias' : 'Programar frecuencias'}</button>${progFq && Object.keys(D.freqs || {}).length ? '<button data-fq-reset="1">Volver a las sugeridas</button>' : ''}</p>
       ${progFq ? '<p class="pn-help" style="margin:-4px 0 10px">Elige cada cuánto haces cada actividad. Si no aplica a tu empresa, elige «No aplica». Puedes cambiarlo cuando quieras.</p>' : ''}
       <div class="pn-phva">${sec}${T45() ? eventosHtml() : ''}${progFq ? (() => { const X = actsEmp(true).filter(a => a.f === 'x'); return X.length ? `<details class="pn-fq" open style="--c:#8a94a8"><summary><span class="pn-fq-e">🚫</span><span class="pn-fq-n">No aplican<small>${X.length} actividad${X.length > 1 ? 'es' : ''}</small></span></summary><ul class="pn-ac">${X.map(a => actRow(a, A, '#8a94a8')).join('')}</ul></details>` : ''; })() : ''}</div>
-      <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Lina</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a>${T9() ? '<button data-clip="lina9">🎬 Cómo te ayuda Lina</button>' : ''}</p>`;
+      <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Lina</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a><button data-clip="lina9">🎬 Cómo te ayuda Lina</button></p>`;
   }
 
 

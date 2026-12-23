@@ -1,4 +1,4 @@
-/* lina.js — Los videos de Lina para la ISO 9001 (solo salen con ISO 9001 o Integrado; la 45001 es de Peter).
+/* lina.js — Los videos de Lina para la ISO 9001 (solo salen con ISO 9001 o Integrado; en la 45001 guía Peter, salvo el clip 9, que sale en el Asistente de las dos normas).
    Para activar un video: guarda app/img/lina-clip-N.mp4 y app/img/lina-clip-N.jpg (N = número del clip)
    y pon ok: true en su línea. Nada más: el celular también lo guarda para verlo sin el PC.
    Mientras ok sea false, el espacio muestra la foto de Lina y su explicación para leer o escuchar, sin reproductor. */
