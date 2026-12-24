@@ -29,7 +29,7 @@
     if (!srv) return false;
     const igual = !srv.datos && srv.rev != null && String(srv.rev) === rv0;
     if (!igual && !srv.datos) return false;
-    rev = srv.rev || 0; let cambio = false;
+    rev = srv.rev || 0; let cambio = false; const sinEnviar = pend();
     const tomar = (k, s) => { if (get0.call(ls, k) !== (s.v == null ? null : s.v)) cambio = true; aplicar(k, s); };
     if (igual) pend().forEach(k => { if (KEYS.includes(k)) subir(k); });   /* lo que quedó sin enviar la última vez */
     else {
@@ -42,7 +42,11 @@
         if (!s) { if (l != null) subir(k); return; }
         if (k === 'sst-panel-v1' && real(s.v) !== real(l)) { if (real(s.v)) tomar(k, s); else subir(k); return; }
         if (lt === 0 && l != null) { if (l.length > String(s.v || '').length) subir(k); else tomar(k, s); return; }
-        if (s.ts > lt) tomar(k, s); else if (lt > s.ts) subir(k);
+        if (s.ts > lt) {
+          /* Este equipo tenía cambios sin enviar y el PC tiene algo más nuevo: gana el PC, pero queda copia de lo de aquí */
+          if (sinEnviar.includes(k) && l != null && l !== s.v) try { set0.call(ls, 'respaldo-' + k, l); } catch { }
+          tomar(k, s);
+        } else if (lt > s.ts || sinEnviar.includes(k)) subir(k);
       });
       saveTs();
     }
@@ -61,6 +65,7 @@
       if (inicio(srv)) {   /* llegaron cambios del PC: recarga cuando no estés escribiendo */
         sessionStorage.setItem('sync-msg', '1');
         const recargar = () => { if (ocupado()) return setTimeout(recargar, 1500); location.reload(); };
+        if (window.SYNC) SYNC.recarga = true;
         recargar();
       }
       arrancar();
@@ -74,14 +79,16 @@
     const env = { ...dirty }, cambios = {}; dirty = {};
     Object.keys(env).forEach(k => { cambios[k] = get0.call(ls, k); });
     if (!Object.keys(cambios).length) return;
-    fetch('api/datos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cambios }), keepalive: true })
+    /* keepalive (terminar el envío aunque se cierre la página) solo admite 64 KB: con logo o firmas los datos pesan más y el navegador rechazaba el envío */
+    const cuerpo = JSON.stringify({ cambios });
+    fetch('api/datos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: cuerpo, keepalive: new Blob([cuerpo]).size < 60000 })
       .then(r => r.json()).then(j => { rev = j.rev; marcarPend(); if (!Object.keys(dirty).length) saveRev(); Object.keys(j.ts || {}).forEach(k => { if (!dirty[k]) ts[k] = j.ts[k]; }); (j.rechazados || []).forEach(k => { ts[k] = 0; }); saveTs(); if ((j.rechazados || []).length) { rev = -1; revisar(); } })
       .catch(() => { Object.keys(env).forEach(k => { dirty[k] = (dirty[k] || 0) + env[k]; }); clearTimeout(timer); timer = setTimeout(enviar, 5000); });
   }
   addEventListener('pagehide', () => { if (Object.keys(dirty).length) enviar(); });
 
   /* 3 · Traer lo que se cambió en el otro dispositivo */
-  const ocupado = () => { const a = document.activeElement; return (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('.sheet.open, #pn-ov:not([hidden]), .pn-pad'); };
+  const ocupado = () => { const a = document.activeElement; return (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('#intro:not([hidden]), .sheet.open, #pn-ov:not([hidden]), .pn-pad'); };
   let nuevo = null;
   function revisar() {
     if (document.hidden || !listo) return;

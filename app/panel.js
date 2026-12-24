@@ -50,6 +50,7 @@ window.VIEWS.panel = (() => {
     epp: { t: 'Mis elementos de protección', src: 'app/img/peter-epp.mp4', poster: 'app/img/peter-epp.jpg' },
     imp: { t: '¿Qué es la ISO 45001 y por qué importa?', src: 'app/img/peter-importancia.mp4', poster: 'app/img/peter-importancia.jpg' }
   };
+  CLIPS.proc45 = LINA.P45; CLIPS.asis45 = LINA.A45;
   for (const c of LINA.L) CLIPS[c.id] = { ...c, t: 'Lina · ' + c.t };
 
   /* ---------- 1 · Empresa ---------- */
@@ -316,7 +317,7 @@ window.VIEWS.panel = (() => {
   const CAPF = { 4: 'P', 5: 'P', 6: 'P', 7: 'H', 8: 'H', 9: 'V', 10: 'A' };
   const capFmt = f => { const it = ITEMS().find(i => i.id === itOf(f)); return it ? capOf(it) : 0; };
   function srvHtml() {
-    return SRV.ok ? `<div class="pn-srv"><b>🖥️ Conectado al servidor de tu computador</b><span>Crea en una sola vez todas las carpetas ${V9() === '9001' ? 'de la ISO 9001' : V9() === 'int' ? 'del sistema integrado' : 'de la ISO 45001'} (capítulos 4 a 10) con sus ${FMV().length} formatos en Word y Excel.</span><p><button class="pn-save" data-crear-todo="1">🗂️ Crear todo el sistema en el computador</button><button class="pn-ib" data-indice="1">📑 Ver índice</button>${NQ.cfg() === 'ambas' ? '<button class="pn-ib" data-abrir-pc="45001">🦺 Carpeta ISO 45001</button><button class="pn-ib" data-abrir-pc="9001">📘 Carpeta ISO 9001</button>' : ''}<button class="pn-ib" data-abrir-pc="1">📂 Carpeta de la empresa</button></p></div>` : '';
+    return SRV.ok ? `<div class="pn-srv"><b>🖥️ Conectado al servidor de tu computador</b><span>Crea en una sola vez todas las carpetas ${V9() === '9001' ? 'de la ISO 9001' : V9() === 'int' ? 'del sistema integrado' : 'de la ISO 45001'} (capítulos 4 a 10) con sus ${FMV().length} formatos en Word y Excel.</span><p><button class="pn-save" data-crear-todo="1">🗂️ Crear todo el sistema en el computador</button><button class="pn-ib" data-indice="1">📑 Ver índice</button>${NQ.cfg() === 'ambas' ? (T45() ? '<button class="pn-ib" data-abrir-pc="45001">🦺 Carpeta ISO 45001</button>' : '') + (T9() ? '<button class="pn-ib" data-abrir-pc="9001">📘 Carpeta ISO 9001</button>' : '') : ''}<button class="pn-ib" data-abrir-pc="1">📂 Carpeta de la empresa</button></p></div>` : '';
   }
   function docsHtml() {
     const capsDe = l => [...new Set(l.map(capFmt))].sort((a, b) => a - b);
@@ -427,7 +428,7 @@ window.VIEWS.panel = (() => {
     if (autoHecho || !E().nombre) return; autoHecho = true;
     try {
       const emp = E().nombre, j = await fetch('api/existentes?empresa=' + encodeURIComponent(emp), { cache: 'no-store' }).then(r => r.json());
-      const hay = new Set(j.ids || []), formatos = [], c = NQ.cfg(), normas = c === 'ambas' ? ['45001', '9001'] : [c];
+      const hay = new Set(j.ids || []), formatos = [], c = ['9001', 'ambas'].includes(E().normas) ? E().normas : '45001', normas = c === 'ambas' ? ['45001', '9001'] : [c];
       for (const v of normas) {
         NQ.forzar(v);
         try { FMV().forEach(f => { const id = FID(f.id); if (hay.has(id)) return; hay.add(id); formatos.push({ id, titulo: f.t, cap: capFmt(f), ext: f.k === 'csv' ? 'csv' : 'doc', contenido: fileOf(f).body, extra: xlsExtra(f) }); }); }
@@ -507,7 +508,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (it) return { r: `Te guío paso a paso con «${it.t}» (ISO ${it.iso}${it.dec ? `, Decreto 1072 art. ${it.dec}` : ''}).`, p: it.p, f: FMT_DE[it.id], it: it.id, ev: it.ev };
     return { r: `No encontré ese tema en la ruta de la norma. Prueba con palabras como ${V9() === '9001' ? 'contexto, riesgos y oportunidades, proveedores, cliente, no conforme, auditoría o indicadores' : 'matriz de peligros, política, COPASST, emergencias, accidente, auditoría o indicadores'}.`, p: [] };
   }
-  async function preguntar(q) {
+  async function preguntar(q) { cerrarArriba();
     q = q.trim(); if (!q) return;
     const L = local(q);
     if (L.clip) { D.chat.push({ de: 'tu', t: q }); D.chat.push({ de: 'peter', t: L.r, p: [], clip: L.clip }); D.chat = D.chat.slice(-30); save(); renderMod(true); return clip(L.clip); }
@@ -759,19 +760,19 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       const late = F.f === 'a' ? L.filter(a => !hecha(a, A) && a.m < new Date().getMonth()).length : 0;
       return `<details class="pn-fq" style="--c:${F.c}" data-fq="${F.f}"${openFreq === F.f ? ' open' : ''}><summary><span class="pn-fq-e">${F.e}</span><span class="pn-fq-n">${F.n}<small>${PER_TXT[F.f]()} · ${ok} de ${L.length} hechas${late ? ` · <b style="color:#e6261f">${late} vencidas</b>` : ''}</small></span><span class="pn-fase-p"><i style="--p:${pc}%"></i><em>${pc}%</em></span></summary><ul class="pn-ac">${L.map(a => actRow(a, A, F.c)).join('') || '<li class="pn-prog-li"><span><small>No tienes actividades con esta frecuencia.</small></span></li>'}</ul><button class="pn-fq-mic" data-say-fq="${F.f}"><span>${ic.mic}</span>Lina, ¿qué actividades ${F.f === 'd' ? 'tengo hoy' : 'son'}?</button></details>`;
     }).join('');
-    return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-say-hoy="1" aria-label="Escuchar a Lina"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/asistente.jpg" alt="Lina, copiloto de SST" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Lina</b> · actividades del sistema</span><span class="pn-hero-k pn-hk2">Hoy: ${hoyOk} de ${hoyAll.length} hechas</span><span class="pn-hero-bt"><span class="pn-hb-row"><a href="#admin" data-adm="indicadores">📊 Indicadores</a><a href="#usuario" data-card="rep">📝 Reporte</a></span><button data-chat="1">💬 Preguntar a Lina</button></span></div>
+    return `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-proc="${T9() ? 'lina11' : 'asis45'}" aria-label="Ver el video de Lina, tu asistente virtual"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/${T9() ? 'lina-9001' : 'asistente'}.jpg" alt="Lina, tu asistente virtual" class="pn-hero-p pn-hero-n"><button class="pn-hero-vid" data-proc="${T9() ? 'lina11' : 'asis45'}">${ic.play} Ver video</button><span class="pn-hero-t"><b>Lina</b> · tu asistente virtual</span><span class="pn-hero-k pn-hk2">Hoy: ${hoyOk} de ${hoyAll.length} hechas</span><span class="pn-hero-bt"><span class="pn-hb-row"><a href="#admin" data-adm="indicadores">📊 Indicadores</a><a href="#usuario" data-card="rep">📝 Reporte</a></span><button data-chat="1">💬 Preguntar a Lina</button></span></div>
       <h3 class="pn-sec">🗂️ Actividades del año</h3>
       <p class="pn-ref" style="margin:-4px 0 10px">${T45() ? '<span class="pn-ley ob">⚖️ Obligatoria por ley</span> la norma fija el plazo. <span class="pn-ley oe">⚖️ Obligatoria</span> la ley la exige y tú defines cada cuánto. <span class="pn-ley rec">💡 Recomendada</span> buena práctica. ' : ''}${T9() ? '<span class="pn-ley iso">📘 Requisito ISO 9001</span> lo pide la norma para certificarse; tú defines cada cuánto. ' : ''}Debajo de cada actividad va la norma que la pide. Marca cada actividad cuando la hagas. Se reinicia sola cada día, semana, mes, trimestre, semestre o año. A la derecha: 📄 el formato que necesitas (o 📋 la evidencia) y 📖 lo que pide la norma.</p>
       <p class="pn-acts" style="margin:0 0 10px"><button class="${progFq ? 'pn-save' : ''}" data-prog-fq="1">⏱️ ${progFq ? 'Listo, guardar frecuencias' : 'Programar frecuencias'}</button>${progFq && Object.keys(D.freqs || {}).length ? '<button data-fq-reset="1">Volver a las sugeridas</button>' : ''}</p>
       ${progFq ? '<p class="pn-help" style="margin:-4px 0 10px">Elige cada cuánto haces cada actividad. Si no aplica a tu empresa, elige «No aplica». Puedes cambiarlo cuando quieras.</p>' : ''}
       <div class="pn-phva">${sec}${T45() ? eventosHtml() : ''}${progFq ? (() => { const X = actsEmp(true).filter(a => a.f === 'x'); return X.length ? `<details class="pn-fq" open style="--c:#8a94a8"><summary><span class="pn-fq-e">🚫</span><span class="pn-fq-n">No aplican<small>${X.length} actividad${X.length > 1 ? 'es' : ''}</small></span></summary><ul class="pn-ac">${X.map(a => actRow(a, A, '#8a94a8')).join('')}</ul></details>` : ''; })() : ''}</div>
-      <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Lina</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a><button data-clip="lina9">🎬 Cómo te ayuda Lina</button></p>`;
+      <h3 class="pn-sec" id="pn-sec-chat">💬 Consultar a Lina</h3><p class="pn-acts" style="margin:0 0 10px"><a href="#usuario" data-card="con">📚 Ver documentos vigentes</a></p>`;
   }
 
 
   function iaHtml() {
     const msgs = D.chat.length ? D.chat : [{ de: 'peter', t: `¡Hola! Soy Lina, tu copiloto ${V9() === '9001' ? 'de calidad' : V9() === 'int' ? 'del sistema integrado' : 'de SST'}. Pregúntame cómo hacer cualquier parte del ${SG()} de ${E().nombre || 'tu empresa'} y te guío paso a paso, con el formato para descargar.` }];
-    return controlHtml() + `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/asistente-cara.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go || m.clip ? `<p class="pn-acts">${m.clip ? `<button data-clip="${m.clip}">▶ Ver videoclip</button>` : ''}${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${FID(m.f)}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
+    return controlHtml() + `<div class="pn-chat" id="pn-chat">${msgs.map(m => m.de === 'tu' ? `<p class="pn-me">${esc(m.t)}</p>` : `<div class="pn-pt"><img src="app/img/${T9() ? 'lina-cara' : 'asistente-cara'}.jpg" alt="" onerror="this.onerror=null;this.src='app/img/peter.jpg'"><div class="pn-bub${m.wait ? ' wait' : ''}"><p>${esc(m.t)}</p>${(m.p || []).length ? `<ol>${m.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.f || m.it || m.go || m.clip ? `<p class="pn-acts">${m.clip ? `<button data-clip="${m.clip}">▶ Ver videoclip</button>` : ''}${m.it ? `<a href="#requisitos" data-item="${m.it}">Ver en la ruta</a>` : ''}${m.f ? `<a href="#documentos" data-fmt="${m.f}">Formato ${FID(m.f)}</a>` : ''}${m.go ? `<a href="#${m.go}">Ir a ${m.go}</a>` : ''}</p>` : ''}${m.src ? `<small>Fuente: ${esc(m.src)}</small>` : ''}</div></div>`).join('')}</div>
       <div class="pn-sug">${SUGS().map(s => /45001\?$/.test(s) ? `<button data-clip="imp">▶ ${esc(s)}</button>` : `<button data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
       <form class="pn-ask" id="pn-ask"><input id="pn-q" type="text" placeholder="Escribe tu consulta…" autocomplete="off" aria-label="Pregunta para Lina">${X.V.dict ? `<button type="button" class="pn-mic" id="pn-mic" aria-label="Preguntar por voz">${ic.mic}</button>` : ''}<button class="pn-send" aria-label="Enviar">${ic.send}</button></form>
       ${D.chat.length ? '<p class="pn-help"><button class="pn-link" data-clear="1">Borrar conversación</button></p>' : ''}`;
@@ -799,9 +800,9 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <main class="pn-body">
         ${holaHtml()}
         ${NQ.barra()}
-        ${V9() === '9001' ? `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-clip="lina" aria-label="Ver a Lina: guía paso a paso de ISO 9001"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/lina-9001.jpg" alt="Lina, guía ISO 9001" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Lina</b> · tu guía ISO 9001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta ISO 9001</a><button class="pn-hero-pl" data-clip="lina">${ic.play} Guía ISO 9001</button></div>` : NQ.cfg() === 'ambas' ? `<div class="pn-hero pn-hero-duo"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/lina-9001.jpg" alt="Lina, guía ISO 9001" class="pn-hero-p2"><button class="pn-hero-hit2" data-clip="lina" aria-label="Ver a Lina: guía paso a paso de ISO 9001"></button><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-duo-l l1">Lina · Calidad</span><span class="pn-duo-l l2">Peter · SST</span><span class="pn-hero-t"><b>Peter y Lina</b>tus guías ISO 45001 y 9001</span><a href="#ruta" class="pn-hero-ruta">📚 ${V9() === 'int' ? 'Ruta integrada' : 'Ruta ' + NQ.NOMBRE[V9()]}</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Peter</button><button class="pn-hero-pl pn-hero-pl2" data-clip="lina">${ic.play} Lina</button></div>`
+        ${V9() === '9001' ? `<div class="pn-hero pn-hero-norma"><button class="pn-hero-hit" data-clip="lina3" aria-label="Ver a Lina: por qué importa la ISO 9001"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/lina-9001.jpg" alt="Lina, guía ISO 9001" class="pn-hero-p pn-hero-n"><span class="pn-hero-t"><b>Lina</b> · tu guía ISO 9001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta ISO 9001</a><button class="pn-hero-pl" data-clip="lina3">${ic.play} ¿Por qué importa?</button></div>` : V9() === 'int' ? `<div class="pn-hero pn-hero-duo"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/lina-9001.jpg" alt="Lina, guía ISO 9001" class="pn-hero-p2"><button class="pn-hero-hit2" data-clip="lina3" aria-label="Ver a Lina: por qué importa la ISO 9001"></button><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-duo-l l1">Lina · Calidad</span><span class="pn-duo-l l2">Peter · SST</span><span class="pn-hero-t"><b>Peter y Lina</b>tus guías ISO 45001 y 9001</span><a href="#ruta" class="pn-hero-ruta">📚 Ruta integrada</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Peter</button><button class="pn-hero-pl pn-hero-pl2" data-clip="lina3">${ic.play} Lina</button></div>`
         : `<div class="pn-hero"><button class="pn-hero-hit" data-clip="bien" aria-label="Ver la bienvenida de Peter"></button><img src="app/img/fondo-planta.jpg" alt="" class="pn-hero-bg"><img src="app/img/peter.jpg" alt="Peter, guía ISO 45001" class="pn-hero-p"><span class="pn-hero-t"><b>Peter</b> · ${V9() === 'int' ? 'tu guía en SST · Lina, en calidad' : 'tu guía ISO 45001'}</span><a href="#ruta" class="pn-hero-ruta">📚 ${V9() === 'int' ? 'Ruta integrada' : 'Ruta ISO 45001'}</a><button class="pn-hero-pl" data-clip="bien">${ic.play} Bienvenida</button></div>`}
-        ${T9() ? `<button class="ln-hub" data-ln-lista="1"><img src="app/img/lina-cara.jpg" alt=""><span><b>Videos de Lina · ISO 9001</b><small>${LINA.listos() < LINA.L.length ? `${LINA.listos()} de ${LINA.L.length} listos. Los demás ya los puedes escuchar o leer` : `${LINA.L.length} videos: la norma, el ciclo PHVA y cómo usar EmiLink`}</small></span><i>›</i></button>` : ''}
+        <button class="ln-hub${T9() ? '' : ' p45'}" data-proc="${T9() ? 'lina10' : 'proc45'}"><img src="${CLIPS[T9() ? 'lina10' : 'proc45'].poster}" alt=""><span><b>Implementación de la norma, paso a paso</b><small>${T9() ? 'Lina te explica cada parte de EmiLink' : 'Peter te explica cada parte de EmiLink'}</small></span><em>${T9() || LINA.P45.ok ? `${ic.play} Ver video` : '🔊 Escuchar'}</em></button>
         <nav class="pn-grid">${MODS.map(m => `<a href="#${m.id}" class="pn-tile">${m.i}<span>${m.t}</span></a>`).join('')}</nav>
         <a class="pn-av" href="#seguimiento"><span>Avance de implementación</span><i style="--p:${a}%"></i><b>${a}%</b></a>
         <div class="pn-mini one"><a href="#asistente">📋 Ver mis pendientes</a></div>
@@ -813,7 +814,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <a href="#inicio">🏠 Inicio</a>${MODS.map(m => `<a href="#${m.id}">${m.n}. ${m.t}</a>`).join('')}
       ${R().FASES.map(f => `<p class="pn-drw-f" style="--c:${f.c}">${f.n.toUpperCase()}</p>${f.items.map(it => `<a href="#requisitos" data-item="${it.id}">${esc(it.t)}${FMT_DE[it.id] ? '<em class="pn-ia">IA</em>' : ''}</a>`).join('')}`).join('')}
       <hr><a href="#ruta">📚 Ruta ${V9() === 'int' ? 'integrada' : NQ.NOMBRE[V9()]}: marco normativo y PHVA</a><a href="#asistente">🤖 Asistente IA: tareas, reportes y consola</a>
-      <hr><button data-clip="bien">▶ Bienvenida de Peter</button><button data-clip="epp">▶ Mis elementos de protección</button><button data-clip="imp">▶ ¿Por qué importa la ISO 45001?</button>${NQ.cfg() !== '45001' ? '<button data-clip="lina">▶ Lina · Guía paso a paso de ISO 9001</button><button data-ln-lista="1">🎬 Todos los videos de Lina</button>' : ''}<hr><button data-salir="1">🚪 Salir del sistema</button></nav></div>`;
+      <hr>${T45() ? '<button data-clip="bien">▶ Bienvenida de Peter</button><button data-clip="epp">▶ Mis elementos de protección</button><button data-clip="imp">▶ ¿Por qué importa la ISO 45001?</button>' : ''}${T9() ? '<button data-clip="lina3">▶ Lina · ¿Por qué importa la ISO 9001?</button><button data-ln-lista="1">🎬 Todos los videos de Lina</button>' : ''}<hr><button data-salir="1">🚪 Salir del sistema</button></nav></div>`;
   }
   const ovHtml = () => `<div class="pn-ov" id="pn-ov" hidden><div class="pn-ov-b"><button class="pn-x" data-close="1" aria-label="Cerrar">×</button><h3 id="pn-ov-t"></h3><div id="pn-ov-c"></div></div></div>`;
   function modPage() {
@@ -825,7 +826,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
       <nav class="pn-tabs">${MODS.map(x => `<a href="#${x.id}"${x.id === mod ? ' aria-current="page"' : ''}>${x.i}<span>${x.t}</span></a>`).join('')}</nav>
       ${SRV.off ? '<p class="pn-off pn-off-m">🔌 <b>El computador no contesta.</b> Puedes consultar; para guardar en el PC abre la ventana negra y enciende Tailscale en el celular.</p>' : ''}${NQ.barra()}<main class="pn-mb" id="pn-mb">${MODHTML[mod]()}</main>${menuHtml()}${ovHtml()}</div>`;
   }
-  function rerender() { if (!root) return; root.innerHTML = mod ? modPage() : hub(); if (mod === 'asistente') renderMod(); setTimeout(verCopia, 300); elegirNorma(); }
+  function rerender() { if (!root) return; sinCortar(() => { root.innerHTML = mod ? modPage() : hub(); if (mod === 'asistente') pintaMod(); }); setTimeout(verCopia, 300); elegirNorma(); }
   /* Con las dos normas: al entrar se elige con cuál trabajar, y solo salen sus formatos y pasos. Se cambia arriba (ISO 45001 · ISO 9001 · Integrado). */
   function elegirNorma() {
     if (NQ.cfg() !== 'ambas' || document.getElementById('nm-elige')) return;
@@ -835,21 +836,54 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     d.addEventListener('click', e => { const b = e.target.closest('[data-el]'); if (!b) return; NQ.setVista(b.dataset.el); try { sessionStorage.setItem('norma-elegida', b.dataset.el); } catch { } d.remove(); rerender(); });
     document.body.appendChild(d);
   }
-  function renderMod(down) { if (!root || !mod) return; const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = mod === 'asistente' ? holaHtml() + NQ.barra() + MODHTML[mod]() + brandHtml() : MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); if (down && c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
+  /* Botones de la entrada: abre el Inicio de la norma elegida */
+  function abrirNorma(v) {
+    NQ.abrir(v); try { sessionStorage.setItem('norma-elegida', v); } catch { }
+    document.getElementById('nm-elige')?.remove();
+    if (window.SYNC && SYNC.recarga) { location.hash = '#inicio'; return location.reload(); }   /* llegaron cambios del PC durante la entrada */
+    if (mod || !root) location.hash = '#inicio'; else rerender();
+  }
+  function renderMod(down) { if (!root || !mod) return; sinCortar(() => pintaMod(down)); }
+  function pintaMod(down) { const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = mod === 'asistente' ? holaHtml() + NQ.barra() + MODHTML[mod]() + brandHtml() : MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); if (down && c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
   function sheet(t, html) { const o = root.querySelector('#pn-ov'); root.querySelector('#pn-ov-t').textContent = t; root.querySelector('#pn-ov-c').innerHTML = html; o.hidden = false; }
-  async function clip(c) { const C = CLIPS[c]; if (C.ok === false) { X.hush(); return sheet(C.t, LINA.pronto(C)); } if (SRV.off && !(window.videoGuardado && await window.videoGuardado(C.src))) return toast('🔌 Este video aún no está guardado en el celular. Ábrelo una vez con el computador encendido'); X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); if (!v) return; v.onerror = () => toast(SRV.off ? '🔌 Los videos se ven con el computador encendido' : 'No se pudo cargar el video. Revisa la conexión con el PC'); v.play().catch(() => { }); }
+  /* Videos que se ven arriba y pequeños, en lugar de la portada, para dejar a la vista lo de abajo (los 6 módulos o las actividades) */
+  const ARRIBA = {
+    lina10: ['Implementación de la norma, paso a paso', 'Lina te explica. Abajo tienes los módulos: toca uno para entrar.'],
+    proc45: ['Implementación de la norma, paso a paso', 'Peter te explica. Abajo tienes los módulos: toca uno para entrar.'],
+    asis45: ['Lina, tu asistente virtual', 'Lina te cuenta cómo te ayuda. Abajo siguen tus actividades.'],
+    lina11: ['Lina, tu asistente virtual', 'Lina te cuenta cómo te ayuda. Abajo siguen tus actividades.']
+  };
+  async function videoArriba(id) {
+    const C = CLIPS[id], hero = root.querySelector('.pn-hero'); if (!hero || root.querySelector('#ln-in')) return;
+    if (C.ok !== false && SRV.off && !(window.videoGuardado && await window.videoGuardado(C.src))) return toast('🔌 Este video aún no está guardado en el celular. Ábrelo una vez con el computador encendido');
+    X.hush();
+    const d = document.createElement('section'); d.id = 'ln-in'; d.className = 'ln-in'; d.setAttribute('aria-label', C.t); d.dataset.v = id; if (id === 'proc45' || id === 'asis45') d.classList.add('p45');
+    if (C.ok === false) d.innerHTML = `<img src="${C.poster}" alt=""><div><b>${ARRIBA[id][0]}</b><span class="ln-tag">🎬 Video próximamente</span><div class="ln-in-g">${C.g.map(x => `<p>${esc(x)}</p>`).join('')}</div><button data-ln-say="${id}">🔊 Escuchar</button> <button data-proc-x="1" aria-label="Cerrar">✕</button></div>`;
+    else d.innerHTML = `<video src="${C.src}" poster="${C.poster}" controls playsinline></video><div><b>${ARRIBA[id][0]}</b><p>${ARRIBA[id][1]}</p><button data-proc-x="1">✕ Cerrar video</button></div>`;
+    const v = d.querySelector('video'); if (v) v.onended = cerrarArriba; if (v) v.onerror = () => { cerrarArriba(); toast('No se pudo cargar el video. Revisa la conexión con el PC'); };
+    hero.before(d); root.querySelector('.pn').classList.add('ln-on'); root.querySelectorAll('.pn, .pn-body, .pn-mb').forEach(x => { x.scrollTop = 0; }); scrollTo(0, 0);
+    if (v) v.play().catch(() => { }); else LINA.decir(d.querySelector('[data-ln-say]'));
+  }
+  function cerrarArriba() { const d = root && root.querySelector('#ln-in'); if (!d) return; const v = d.querySelector('video'); if (v) { v.onerror = null; v.pause(); } else X.hush(); d.remove(); root.querySelector('.pn').classList.remove('ln-on'); }
+  /* Vuelve a dibujar la pantalla sin cortar el video que está corriendo arriba */
+  function sinCortar(dibuja) {
+    const vp = root.querySelector('#ln-in'), vd = vp && vp.querySelector('video'), corre = vd && !vd.paused; dibuja();
+    const hero = vp && root.querySelector('.pn-hero'); if (!hero || vp.dataset.v !== (mod ? (T9() ? 'lina11' : 'asis45') : (T9() ? 'lina10' : 'proc45'))) { if (vp && !vd) X.hush(); return; }
+    if (!vp.isConnected) hero.before(vp); root.querySelector('.pn').classList.add('ln-on'); if (corre) vd.play().catch(() => { });
+  }
+  async function clip(c) { if (root.querySelector('#ln-in')) cerrarArriba(); const C = CLIPS[c]; if (C.ok === false) { X.hush(); return sheet(C.t, LINA.pronto(C)); } if (SRV.off && !(window.videoGuardado && await window.videoGuardado(C.src))) return toast('🔌 Este video aún no está guardado en el celular. Ábrelo una vez con el computador encendido'); X.hush(); sheet(C.t, `<video src="${C.src}" poster="${C.poster}" controls autoplay playsinline></video>`); const v = root.querySelector('#pn-ov video'); if (!v) return; v.onerror = () => toast(SRV.off ? '🔌 Los videos se ven con el computador encendido' : 'No se pudo cargar el video. Revisa la conexión con el PC'); v.play().catch(() => { }); }
   function closeOv() { const o = root.querySelector('#pn-ov'); X.hush(); o.querySelectorAll('video').forEach(v => v.pause()); o.hidden = true; }
   function bindAsk() {
     const f = root.querySelector('#pn-ask'); if (!f) return;
     f.onsubmit = e => { e.preventDefault(); const i = root.querySelector('#pn-q'); const t = i.value; i.value = ''; preguntar(t); };
     const m = root.querySelector('#pn-mic');
-    if (m) m.onclick = () => { if (m.classList.contains('on')) { X.V.dict.stop(); return; } let buf = ''; X.V.onDict = (t, a, r) => { if (t === 'partial') root.querySelector('#pn-q').value = (buf + ' ' + a).trim(); if (t === 'final') buf = (buf + ' ' + a).trim(); if (t === 'state') { m.classList.toggle('on', a === 'listening'); if (a !== 'listening') { X.V.onDict = null; if (buf) { root.querySelector('#pn-q').value = ''; preguntar(buf); } else toast(r === 'not-allowed' ? 'Sin permiso de micrófono. Toca el candado junto a la dirección y permite el micrófono.' : 'No te escuché. Toca el micrófono y habla de nuevo.'); } } }; X.hush(); X.V.dict.start().catch(e => { m.classList.remove('on'); X.V.onDict = null; toast(e && e.code === 'not_granted' ? 'Sin permiso de micrófono. Toca el candado junto a la dirección y permite el micrófono.' : 'No pude activar el micrófono. Puedes escribir tu pregunta.'); }); };
+    if (m) m.onclick = () => { if (m.classList.contains('on')) { X.V.dict.stop(); return; } cerrarArriba(); let buf = ''; X.V.onDict = (t, a, r) => { if (t === 'partial') root.querySelector('#pn-q').value = (buf + ' ' + a).trim(); if (t === 'final') buf = (buf + ' ' + a).trim(); if (t === 'state') { m.classList.toggle('on', a === 'listening'); if (a !== 'listening') { X.V.onDict = null; if (buf) { root.querySelector('#pn-q').value = ''; preguntar(buf); } else toast(r === 'not-allowed' ? 'Sin permiso de micrófono. Toca el candado junto a la dirección y permite el micrófono.' : 'No te escuché. Toca el micrófono y habla de nuevo.'); } } }; X.hush(); X.V.dict.start().catch(e => { m.classList.remove('on'); X.V.onDict = null; toast(e && e.code === 'not_granted' ? 'Sin permiso de micrófono. Toca el candado junto a la dirección y permite el micrófono.' : 'No pude activar el micrófono. Puedes escribir tu pregunta.'); }); };
   }
   addEventListener('hashchange', ev => { try { const o = new URL(ev.oldURL).hash || '#inicio'; if (o !== location.hash) sessionStorage.setItem('pn-prev', o); } catch { } });
   function onClick(e) {
     const at = e.target.closest('[data-atras]'); if (at) { e.preventDefault(); const pv = sessionStorage.getItem('pn-prev'); location.hash = pv && pv !== location.hash ? pv : '#inicio'; return; }
     const t = e.target.closest('button,a'); if (t && t.dataset.vista) { NQ.setVista(t.dataset.vista); return rerender(); }
-    if (t && t.dataset.normas) { D.empresa.normas = t.dataset.normas; save(); toast(t.dataset.normas === 'ambas' ? 'Listo: sistema integrado. Usa la barra de arriba para cambiar de norma.' : `Listo: ${NQ.NOMBRE[t.dataset.normas]}`); return rerender(); }
+    if (t && t.dataset.normas) { D.empresa.normas = t.dataset.normas; NQ.soloEmpresa(); save(); toast(t.dataset.normas === 'ambas' ? 'Listo: sistema integrado. Usa la barra de arriba para cambiar de norma.' : `Listo: ${NQ.NOMBRE[t.dataset.normas]}`); return rerender(); }
     if (!t) { if (e.target.id === 'pn-drw') e.target.hidden = true; if (e.target.id === 'pn-ov') closeOv(); return; }
     if (t.dataset.pend) { try { sessionStorage.setItem('abrir-pendientes', '1'); } catch { } }
     if (t.dataset.adm) { try { sessionStorage.setItem('abrir-admin', t.dataset.adm); } catch { } }
@@ -862,6 +896,8 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.closest('#pn-drw') && t.tagName === 'A') root.querySelector('#pn-drw').hidden = true;
     if (t.dataset.lnLista) { root.querySelector('#pn-drw').hidden = true; return sheet('🎬 Videos de Lina · ISO 9001', LINA.lista()); }
     if (t.dataset.lnSay) return LINA.decir(t);
+    if (t.dataset.proc) return videoArriba(t.dataset.proc);
+    if (t.dataset.procX) return cerrarArriba();
     if (t.dataset.clip) { root.querySelector('#pn-drw').hidden = true; return clip(t.dataset.clip); }
     if (t.dataset.close) return closeOv();
     if (t.dataset.d) { D.diag[t.dataset.d] = D.diag[t.dataset.d] === t.dataset.v ? undefined : t.dataset.v; save(); return renderMod(); }
@@ -885,7 +921,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     if (t.dataset.copy) { const f = FMTA.find(x => x.id === t.dataset.copy), o = fileOf(f); const txt = f.k === 'csv' ? o.body.slice(1) : root.querySelector('.pn-paper')?.innerText || ''; navigator.clipboard.writeText(txt).then(() => toast('Copiado'), () => toast('No se pudo copiar')); return; }
     if (t.dataset.say) { const it = ITEMS().find(i => i.id === t.dataset.say); X.hush(); X.say(`${it.t}. ` + it.p.map((p, k) => `Paso ${k + 1}: ${p}`).join(' ')); return; }
     if (t.dataset.q) return preguntar(t.dataset.q);
-    if (t.dataset.sayFq) { const F = FREQ.find(x => x.f === t.dataset.sayFq), A = load(LSA, {}), L = actsEmp().filter(a => a.f === F.f), P = L.filter(a => !hecha(a, A)); X.hush(); X.say(`Actividades ${F.n.toLowerCase()}, ${PER_TXT[F.f]()}. ` + (P.length ? `Te faltan ${P.length} de ${L.length}. ` + P.map((a, j) => `${j + 1}: ${a.t}${a.f === 'a' ? ', en ' + MESES[a.m] : ''}.`).join(' ') : `Ya hiciste las ${L.length}. ¡Muy bien!`)); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); return; }
+    if (t.dataset.sayFq) { cerrarArriba(); const F = FREQ.find(x => x.f === t.dataset.sayFq), A = load(LSA, {}), L = actsEmp().filter(a => a.f === F.f), P = L.filter(a => !hecha(a, A)); X.hush(); X.say(`Actividades ${F.n.toLowerCase()}, ${PER_TXT[F.f]()}. ` + (P.length ? `Te faltan ${P.length} de ${L.length}. ` + P.map((a, j) => `${j + 1}: ${a.t}${a.f === 'a' ? ', en ' + MESES[a.m] : ''}.`).join(' ') : `Ya hiciste las ${L.length}. ¡Muy bien!`)); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); return; }
     if (t.dataset.sayHoy) { const A = load(LSA, {}), L = actsEmp().filter(a => a.f === 'd' && !hecha(a, A)), an = actsEmp().filter(a => a.f === 'a' && !hecha(a, A) && a.m === new Date().getMonth()); X.hush(); X.say(L.length ? `Hoy te faltan ${L.length} actividades. ` + L.map((a, j) => `${j + 1}: ${a.t}.`).join(' ') + (an.length ? ` Y este mes toca: ${an.map(a => a.t).join(', ')}.` : '') : '¡Ya hiciste todas las actividades de hoy!'); return; }
     if (t.dataset.sayTareas) { const sg = siguientes(); X.hush(); X.say(sg.length ? `Tienes ${sg.length} tareas. ` + sg.map(({ it, k }, j) => `Tarea ${j + 1}: ${it.p[k]}`).join(' ') : 'No tienes tareas pendientes.'); return; }
     if (t.dataset.clear) { D.chat = []; save(); return renderMod(); }
@@ -908,6 +944,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   return {
     MODS: MODS.map(m => m.id),
     get FMTS() { return FMV().map(f => ({ id: f.id, t: f.t, it: itOf(f) })); },
+    abrirNorma,
     mount(el, id) {
       root = el; mod = MODS.some(m => m.id === id) ? id : null;
       el.innerHTML = mod ? modPage() : hub();

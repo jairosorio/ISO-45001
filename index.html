@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EmiLink · ISO 45001 · ISO 9001</title>
 <meta name="claude:search" content="Plataforma estilo celular para el sistema de gestión de seguridad y salud en el trabajo ISO 45001. Peter, un guía con casco y EPP, da la bienvenida en video y conversa por voz: el trabajador reporta peligros, consulta y cumple tareas; el responsable SST sigue la ruta de la norma con marco legal y ciclo PHVA paso a paso. Cada registro queda en un libro mayor con comprobante.">
-<link rel="manifest" href="manifest.json?v=20261223c">
-<link rel="icon" type="image/png" href="app/img/icono5-192.png?v=20261223c">
-<link rel="apple-touch-icon" href="app/img/icono5-180.png?v=20261223c">
+<link rel="manifest" href="manifest.json?v=20261224b">
+<link rel="icon" type="image/png" href="app/img/icono5-192.png?v=20261224b">
+<link rel="apple-touch-icon" href="app/img/icono5-180.png?v=20261224b">
 <meta name="apple-mobile-web-app-title" content="45001·9001">
 <meta name="application-name" content="45001·9001">
 <meta name="theme-color" content="#0a3fd1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Nunito:wght@700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
-<link rel="stylesheet" href="app/styles.css?v=20261223c">
+<link rel="stylesheet" href="app/styles.css?v=20261224b">
 </head>
 <body>
 <header class="top">
@@ -26,7 +26,7 @@
   </nav>
 </header>
 <div class="band" id="seedbar" hidden style="padding-bottom:0"><div class="wrap card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;border:2px solid var(--blue)"><span style="flex:1 1 280px"><b>El libro mayor compartido está vacío.</b> Carga el sistema de ejemplo (16 elementos ISO 45001, 3 reportes y 58 transacciones) para empezar.</span><button class="btn blue" id="seedbtn">Cargar sistema de ejemplo</button></div></div>
-<div class="intro" id="intro" aria-label="ISO 45001" role="img">
+<div class="intro" id="intro" aria-label="Entrada a EmiLink" role="dialog">
   <div class="intro-c">
     <svg class="ip ip-cara" viewBox="0 0 240 240"><path d="M102 196h36v30h-36z" fill="#e4ad84"/><ellipse cx="120" cy="134" rx="60" ry="72" fill="#f1c19a"/><ellipse cx="96" cy="124" rx="6" ry="7" fill="#2a1d14"/><ellipse cx="144" cy="124" rx="6" ry="7" fill="#2a1d14"/></svg>
     <svg class="ip ip-oidos" style="--a:-90deg" viewBox="0 0 240 240"><path d="M58 98v18M182 98v18" stroke="#1c2430" stroke-width="6" stroke-linecap="round"/><rect x="40" y="112" width="26" height="46" rx="12" fill="#ffb400" stroke="#1c2430" stroke-width="4"/><rect x="174" y="112" width="26" height="46" rx="12" fill="#ffb400" stroke="#1c2430" stroke-width="4"/><rect x="46" y="124" width="14" height="22" rx="6" fill="#e08a00"/><rect x="180" y="124" width="14" height="22" rx="6" fill="#e08a00"/></svg>
@@ -37,8 +37,12 @@
     <div class="intro-iso"><img src="app/img/iso-9001-45001.jpg" alt=""></div>
     <img class="intro-sello" src="app/img/sello-certificado.png" alt="">
   </div>
-  <p class="intro-t"><b>ISO</b> 45001</p>
-  <small class="intro-s">Toca para continuar</small>
+  <div class="intro-n" role="group" aria-label="Elige la norma">
+    <button data-entra="9001"><b>ISO 9001</b><small>Calidad</small></button>
+    <button data-entra="45001"><b>ISO 45001</b><small>Seguridad y salud</small></button>
+  </div>
+  <p class="intro-l"><span>Documenta lo que haces.</span> <span>Cumple lo que documentas.</span></p>
+  <button class="intro-s" data-entra="int">Ver las dos juntas (Integrado)</button>
 </div>
 <main id="app"></main>
 <div class="toast" id="toast" role="status"></div>
@@ -65,15 +69,15 @@
   </div></section>
 </template>
 
-<script src="app/sync.js?v=20261223c"></script>
-<script src="app/core.js?v=20261223c"></script>
-<script src="app/stage.js?v=20261223c"></script>
-<script src="app/usuario.js?v=20261223c"></script>
-<script src="app/admin.js?v=20261223c"></script>
-<script src="app/iso9001.js?v=20261223c"></script>
-<script src="app/lina.js?v=20261223c"></script>
-<script src="app/ruta.js?v=20261223c"></script>
-<script src="app/panel.js?v=20261223c"></script>
+<script src="app/sync.js?v=20261224b"></script>
+<script src="app/core.js?v=20261224b"></script>
+<script src="app/stage.js?v=20261224b"></script>
+<script src="app/usuario.js?v=20261224b"></script>
+<script src="app/admin.js?v=20261224b"></script>
+<script src="app/iso9001.js?v=20261224b"></script>
+<script src="app/lina.js?v=20261224b"></script>
+<script src="app/ruta.js?v=20261224b"></script>
+<script src="app/panel.js?v=20261224b"></script>
 <script>
 {
   const { S, subs, init, $, avatar } = ISO;
@@ -123,7 +127,7 @@
   function salir(auto) {
     ISO.hush(); document.querySelectorAll('video').forEach(v => v.pause());
     $('#salida-m').textContent = auto ? `Cerramos la sesión porque pasaron ${IDLE_MIN} minutos sin uso. Tus datos quedan guardados.` : 'Saliste del sistema. Tus datos quedan guardados en este equipo.';
-    sal.hidden = false; clearTimeout(idleT);
+    sal.hidden = false; clearTimeout(idleT); clearTimeout(sonT); intro.hidden = true;
     try { sessionStorage.setItem('salio', '1'); } catch { }
   }
   function entrar() {
@@ -142,44 +146,41 @@
   function normaIntro() {
     let c = '45001'; try { c = window.NORMA ? NORMA.cfg() : '45001'; } catch { }
     /* Siempre la entrada de los sellos (logo ISO y sello de certificado); el muñeco ya no sale */
-    const T = { '45001': '<span class="l1">Sistema de Gestión de SST</span><br><span class="l2"><b>ISO</b> 45001</span>', '9001': '<span class="l1">Sistema de Gestión de la Calidad</span><br><span class="l2"><b>ISO</b> 9001</span>', ambas: '<span class="l1">Sistema de Gestión Integrado</span><br><span class="l2"><b>ISO</b> 9001 · <b>ISO</b> 45001</span>' }[c];
-    intro.classList.toggle('q', c !== '45001'); intro.classList.add('dos');
-    intro.querySelector('.intro-t').innerHTML = T; intro.setAttribute('aria-label', T.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+    intro.classList.add('dos');
     $('#salida-n').textContent = 'EmiLink · ' + { '45001': 'ISO 45001', '9001': 'ISO 9001', ambas: 'ISO 45001 · ISO 9001' }[c];
   }
-  /* Música del sello: fanfarria corta hecha con el navegador (no descarga nada) */
+  /* Música del sello: campanitas suaves hechas con el navegador (no descarga nada). Entran despacio y se apagan solas */
+  function melodia(A, t0) {
+    const out = A.createGain(), lp = A.createBiquadFilter(); out.gain.value = .2; lp.type = 'lowpass'; lp.frequency.value = 1800; lp.connect(out); out.connect(A.destination);
+    const nota = (f, d, l, vol, sube) => { const o = A.createOscillator(), g = A.createGain(), t = t0 + d; o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + sube); g.gain.exponentialRampToValueAtTime(.001, t + l); o.connect(g); g.connect(lp); o.start(t); o.stop(t + l + .05); };
+    /* Do Mi Sol Do' con eco suave, sobre un acorde de fondo */
+    [[523.25, 0], [659.25, .3], [783.99, .6], [1046.5, .95]].forEach(([f, d]) => { nota(f, d, 1.6, .3, .06); nota(f, d + .28, 1.2, .08, .06); });
+    [261.63, 329.63, 392].forEach(f => nota(f, .2, 3.2, .14, .7));
+  }
   let actx = null, sono = false, sonT = null;
-  function fanfarria() {
+  function musica() {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state !== 'running') { actx.resume(); if (actx.state !== 'running') return false; }
     } catch { return false; }
-    const A = actx, t0 = A.currentTime + 0.05, out = A.createGain(); out.gain.value = 0.32; out.connect(A.destination);
-    const nota = (f, t, d, tipo, vol) => { const o = A.createOscillator(), g = A.createGain(), lp = A.createBiquadFilter();
-      o.type = tipo || 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 2400;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.5, t + 0.03); g.gain.setValueAtTime(vol || 0.5, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-      o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.05); };
-    /* ta-ta-ta-táaa: Do Mi Sol Do', luego el acorde final */
-    [[523.25, 0, .16], [659.25, .17, .16], [783.99, .34, .16], [1046.5, .52, .5]].forEach(([f, d, l]) => { nota(f, t0 + d, l, 'sawtooth', .45); nota(f / 2, t0 + d, l, 'square', .12); });
-    [523.25, 659.25, 783.99, 1046.5].forEach(f => nota(f, t0 + 1.05, 1.5, 'sawtooth', .22));
-    nota(130.81, t0 + 1.05, 1.5, 'triangle', .5);
-    /* golpe del sello y brillo */
-    const n = A.createBufferSource(), b = A.createBuffer(1, A.sampleRate * .25, A.sampleRate), dd = b.getChannelData(0);
-    for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dd.length, 4);
-    const gn = A.createGain(); gn.gain.value = .5; n.buffer = b; n.connect(gn); gn.connect(out); n.start(t0 + 1.02);
-    [2093, 2637, 3136].forEach((f, i) => nota(f, t0 + 1.15 + i * .09, .45, 'sine', .14));
+    melodia(actx, actx.currentTime + 0.05);
     sono = true; return true;
   }
   function playIntro() {
     normaIntro();
     intro.classList.remove('go', 'out'); intro.hidden = false; void intro.offsetWidth; intro.classList.add('go');
-    const cert = intro.classList.contains('dos'); sono = false; clearTimeout(sonT);
-    if (cert) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch { } sonT = setTimeout(fanfarria, 1500); }
-    clearTimeout(intro._t); intro._t = setTimeout(endIntro, cert ? 6200 : 4200);
+    sono = false; clearTimeout(sonT);
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch { }
+    sonT = setTimeout(musica, 1500);
   }
   function endIntro() { if (intro.hidden) return; intro.classList.add('out'); setTimeout(() => { intro.hidden = true; intro.classList.remove('go', 'out'); }, 450); }
-  /* Si el celular no dejó sonar la música sola, suena al tocar y luego entra */
-  intro.onclick = () => { if (intro.classList.contains('dos') && !sono && fanfarria()) { clearTimeout(intro._t); intro._t = setTimeout(endIntro, 2600); return; } endIntro(); };
+  /* La entrada espera a que se elija la norma. Si el celular no dejó sonar la música sola, suena al tocar */
+  intro.onclick = e => {
+    if (!sono) { clearTimeout(sonT); musica(); }
+    const b = e.target.closest('[data-entra]'); if (!b || intro.classList.contains('out')) return;
+    VIEWS.panel.abrirNorma(b.dataset.entra); normaIntro(); endIntro();
+  };
   const _entrar = entrar;
   $('#salida-in').onclick = () => { _entrar(); playIntro(); };
   normaIntro();
@@ -197,16 +198,16 @@ document.addEventListener('error', e => { const v = e.target; if (v && v.tagName
 <script>
 /* Copia de la app en el celular: abre aunque el PC esté apagado (solo consultar; guardar en el PC necesita el PC encendido) */
 try { if ('serviceWorker' in navigator && window.top === window && isSecureContext) {
-  navigator.serviceWorker.register('sw.js?v=20261223c').catch(() => { });
+  navigator.serviceWorker.register('sw.js?v=20261224b').catch(() => { });
   /* Con el PC encendido, guarda los videos de Peter y de Lina en el celular (una sola vez) */
-  navigator.serviceWorker.ready.then(r => setTimeout(() => { if (!window.PC_APAGADO && r.active) r.active.postMessage({ videos: LINA.L.filter(c => c.ok).map(c => c.src) }); }, 8000)).catch(() => { });
+  navigator.serviceWorker.ready.then(r => setTimeout(() => { if (!window.PC_APAGADO && r.active) r.active.postMessage({ videos: LINA.videos() }); }, 8000)).catch(() => { });
 } } catch { }
 /* ¿Este video ya está guardado en el celular? */
 window.videoGuardado = async src => { try { return !!(await (await caches.open('emilink-videos')).match(new URL(src, location.href).href)); } catch { return false; } };
 </script>
 <script>
 /* Si el celular guardó una versión vieja, recarga con la nueva */
-{ const V = '20261223c'; fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = t.trim(); if (t && t !== V && sessionStorage.getItem('rv') !== t) { sessionStorage.setItem('rv', t); location.replace(location.pathname + '?v=' + t + location.hash); } }).catch(() => { }); }
+{ const V = '20261224b'; fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = t.trim(); if (t && t !== V && sessionStorage.getItem('rv') !== t) { sessionStorage.setItem('rv', t); location.replace(location.pathname + '?v=' + t + location.hash); } }).catch(() => { }); }
 </script>
 </body>
 </html>

@@ -964,7 +964,7 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 
 /* Videos de Lina (ISO 9001): botón de Inicio, lista, tarjeta en la Ruta y ventana «próximamente» */
 .ln-hub{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0;padding:8px 12px;border:2px solid #4caf78;border-radius:14px;background:#f2fbf5;color:#0b2a6b;text-align:left;font:inherit;cursor:pointer}
-.ln-hub img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.ln-hub span{flex:1;min-width:0}.ln-hub b{display:block;font-size:15px;font-weight:900}.ln-hub small{display:block;font-size:12.5px;color:#4a5878}.ln-hub i{font:900 24px/1 Nunito,sans-serif;color:#1d7044}
+.ln-hub img{width:52px;height:52px;border-radius:12px;object-fit:cover;object-position:50% 15%;flex:none}.ln-hub span{flex:1;min-width:0}.ln-hub b{display:block;font-size:15px;font-weight:900}.ln-hub small{display:block;font-size:12.5px;color:#4a5878}.ln-hub em{flex:none;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;background:#1d7044;color:#fff;font:900 13px Nunito,sans-serif}.ln-hub em svg{width:15px;height:15px}
 .ln-l{list-style:none;margin:0;padding:0}.ln-l button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border:0;border-bottom:1px solid #e3e9f4;background:none;text-align:left;font:inherit;color:#0b2a6b;cursor:pointer}
 .ln-l img{width:52px;height:52px;border-radius:12px;object-fit:cover;object-position:50% 15%;flex:none}.ln-l span{flex:1;min-width:0}.ln-l b{display:block;font-size:15px;font-weight:800}.ln-l small{font-size:12.5px;color:#56627d}
 .ln-l em{flex:none;padding:4px 9px;border-radius:999px;background:#eef2fa;color:#56627d;font:800 11.5px Nunito,sans-serif}.ln-l em.ok{background:#1d7044;color:#fff}
@@ -975,3 +975,30 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 .rt-clip.ln-c{background:#14532f}.ln-c>img{width:120px;aspect-ratio:4/5;object-fit:cover;object-position:50% 15%;border-radius:10px}.ln-c div>span{display:block;color:#d8f2e2}.ln-c .ln-tag{margin:8px 0}.ln-c .ln-b{background:#fff;color:#14532f}
 .ln-c details{grid-column:1/-1}.ln-c summary{cursor:pointer;font-weight:800;font-size:14px;padding:4px 0}
 .pn-hero-duo .pn-duo-l{bottom:auto;top:6px}
+.pn-hero-vid{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:999px;background:#1d7044;color:#fff;font:900 13px Nunito,sans-serif;box-shadow:0 3px 10px #0005;cursor:pointer}.pn-hero-vid svg{width:16px;height:16px}
+.pn-hero-p,.pn-hero-p2,.pn-hero-bg{pointer-events:none}
+/* Video arriba y pequeño en Inicio y Asistente: reemplaza la portada mientras corre */
+.ln-on .pn-hero,.ln-on .ln-hub,.ln-on .pn-hola{display:none}
+.ln-in{--h:clamp(190px,calc(100dvh - 410px),340px);display:flex;gap:14px;align-items:center;margin-bottom:12px;padding:10px;border-radius:18px;background:#14532f;color:#fff}
+.nm-bar+.ln-in{--h:clamp(190px,calc(100dvh - 475px),340px)}
+.ln-in video{flex:none;height:var(--h);aspect-ratio:9/16;border-radius:12px;background:#000;object-fit:cover}
+.ln-in b{font-size:17px;font-weight:900;line-height:1.25}.ln-in p{margin:8px 0 12px;font-size:14px;line-height:1.4;color:#d8f2e2}
+.ln-in button{min-height:40px;padding:8px 14px;border:0;border-radius:999px;background:#fff;color:#14532f;font:900 14px Nunito,sans-serif;cursor:pointer}
+.ln-hub.p45{border-color:#0a3fd1;background:#eef4ff}.ln-hub.p45 em{background:#0a3fd1}.ln-in.p45{background:#0a2a8a}.ln-in.p45 button{color:#0a2a8a}
+.ln-in>img{flex:none;height:var(--h);aspect-ratio:9/16;border-radius:12px;object-fit:cover;object-position:42% 50%}.ln-in>div{min-width:0}.ln-in .ln-tag{margin-top:6px;font-size:11px;padding:3px 7px;white-space:nowrap}
+.ln-in-g{max-height:calc(var(--h) - 190px);min-height:60px;overflow:auto;margin:6px 0 10px}.ln-in .ln-in-g p{margin:0 0 8px;color:#dbe6ff}
+.pn-hero-norma .pn-hero-n[src*=asistente]{object-position:40% 0}
+.intro-l{margin:4px 0 0;padding:0 18px;text-align:center;color:#fff;font:800 clamp(17px,4.9vw,23px)/1.35 Nunito,sans-serif;text-shadow:0 3px 12px #0008}.intro-l span{display:block;opacity:0}.intro-l span+span{color:#ffcc33}
+.intro.go .intro-l span{animation:ipTxt .7s ease 3.7s forwards}.intro.go .intro-l span+span{animation-delay:4.5s}.intro.go.dos .intro-s{animation-delay:5.3s}
+@media (prefers-reduced-motion:reduce){.intro.go .intro-l span{animation-duration:.01s;animation-delay:0s!important}}
+@media (max-height:700px){.intro.dos .intro-c{width:min(52vw,220px);margin:-50px 0 112px}.intro-s{bottom:14px}}
+@media (max-height:480px){.intro.dos{gap:4px}.intro.dos .intro-c{width:120px;margin:0 0 62px}.intro.dos .intro-t{font-size:20px;margin:0}.intro-l{margin:0;font-size:16px}.intro-l span{display:inline-block}.intro.dos .intro-s{bottom:6px}}
+.intro{cursor:default}.intro-n{display:flex;gap:12px;width:min(88vw,400px);margin-top:4px}
+.intro-n button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border:3px solid #fff;border-radius:18px;background:#1d7044;color:#fff;font:900 clamp(18px,5.4vw,22px)/1.15 Nunito,sans-serif;box-shadow:0 8px 22px #0006;cursor:pointer;visibility:hidden}
+.intro-n button+button{background:#0a3fd1}.intro-n small{font:700 13px/1.2 Nunito,sans-serif;color:#fff}.intro-n button:active{transform:scale(.96)}.intro button:focus-visible{outline:3px solid #ffcc33;outline-offset:3px}
+.intro.go .intro-n button{animation:introBt .5s ease 2.4s both}.intro.go .intro-n button+button{animation-delay:2.6s}
+@keyframes introBt{from{opacity:0;visibility:visible;transform:translateY(20px)}to{opacity:1;visibility:visible;transform:none}}
+button.intro-s{padding:10px 16px;border:0;background:none;color:#dbe6ff;text-decoration:underline;cursor:pointer;visibility:hidden}.intro.go.dos button.intro-s{animation:introBt .5s ease 3s both}
+@media (max-height:700px){button.intro-s{bottom:8px}}
+@media (max-height:480px){.intro.dos .intro-c{width:92px;margin:0 0 48px}.intro-n button{padding:6px}.intro.dos button.intro-s{bottom:0;padding:6px 16px}}
+@media (prefers-reduced-motion:reduce){.intro.go .intro-n button,.intro.go.dos button.intro-s{animation-duration:.01s;animation-delay:0s!important}}
