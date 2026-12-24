@@ -8,7 +8,11 @@
 window.NORMA = (() => {
   const LSV = 'norma-vista';
   const emp = () => { try { return (JSON.parse(localStorage.getItem('sst-panel-v1') || '{}').empresa) || {}; } catch { return {}; } };
-  const cfg = () => { const n = emp().normas; return n === '9001' || n === 'ambas' ? n : '45001'; };
+  /* Los botones de la entrada abren cualquiera de las dos normas: este equipo queda con las dos, sin tocar los datos de la empresa */
+  const LSA = 'norma-ambas';
+  const abrir = v => { try { if (cfg() !== 'ambas' && cfg() !== v) localStorage.setItem(LSA, '1'); } catch { } setVista(v); };
+  const soloEmpresa = () => { try { localStorage.removeItem(LSA); } catch { } };
+  const cfg = () => { try { if (localStorage.getItem(LSA)) return 'ambas'; } catch { } const n = emp().normas; return n === '9001' || n === 'ambas' ? n : '45001'; };
   let forz = null; /* para crear las carpetas de cada norma por separado sin cambiar la pantalla */
   const forzar = v => { forz = v || null; };
   function vista() {
@@ -177,5 +181,5 @@ window.NORMA = (() => {
     'q-a4': ['iso', 'ISO 9001:2026, 9.3 (a intervalos planificados)', 'Lo usual es una vez al año'],
     'q-a5': ['iso', 'ISO 9001:2026, 5.2 (política de la calidad)', 'Sugerido cada año']
   };
-  return { cfg, vista, forzar, setVista, tiene, NOMBRE, SUB, tagHtml, barra, LEGAL, FASES, CAPS, DIAG, ACTS, LEY };
+  return { cfg, vista, forzar, setVista, abrir, soloEmpresa, tiene, NOMBRE, SUB, tagHtml, barra, LEGAL, FASES, CAPS, DIAG, ACTS, LEY };
 })();

@@ -836,6 +836,13 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
     d.addEventListener('click', e => { const b = e.target.closest('[data-el]'); if (!b) return; NQ.setVista(b.dataset.el); try { sessionStorage.setItem('norma-elegida', b.dataset.el); } catch { } d.remove(); rerender(); });
     document.body.appendChild(d);
   }
+  /* Botones de la entrada: abre el Inicio de la norma elegida */
+  function abrirNorma(v) {
+    NQ.abrir(v); try { sessionStorage.setItem('norma-elegida', v); } catch { }
+    document.getElementById('nm-elige')?.remove();
+    if (window.SYNC && SYNC.recarga) { location.hash = '#inicio'; return location.reload(); }   /* llegaron cambios del PC durante la entrada */
+    if (mod || !root) location.hash = '#inicio'; else rerender();
+  }
   function renderMod(down) { if (!root || !mod) return; sinCortar(() => pintaMod(down)); }
   function pintaMod(down) { const mb = root.querySelector('#pn-mb'), sc = mb.scrollTop; mb.innerHTML = mod === 'asistente' ? holaHtml() + NQ.barra() + MODHTML[mod]() + brandHtml() : MODHTML[mod](); mb.scrollTop = sc; if (mod === 'asistente') { const c = root.querySelector('#pn-chat'); if (down && c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' }); bindAsk(); } }
   function sheet(t, html) { const o = root.querySelector('#pn-ov'); root.querySelector('#pn-ov-t').textContent = t; root.querySelector('#pn-ov-c').innerHTML = html; o.hidden = false; }
@@ -876,7 +883,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   function onClick(e) {
     const at = e.target.closest('[data-atras]'); if (at) { e.preventDefault(); const pv = sessionStorage.getItem('pn-prev'); location.hash = pv && pv !== location.hash ? pv : '#inicio'; return; }
     const t = e.target.closest('button,a'); if (t && t.dataset.vista) { NQ.setVista(t.dataset.vista); return rerender(); }
-    if (t && t.dataset.normas) { D.empresa.normas = t.dataset.normas; save(); toast(t.dataset.normas === 'ambas' ? 'Listo: sistema integrado. Usa la barra de arriba para cambiar de norma.' : `Listo: ${NQ.NOMBRE[t.dataset.normas]}`); return rerender(); }
+    if (t && t.dataset.normas) { D.empresa.normas = t.dataset.normas; NQ.soloEmpresa(); save(); toast(t.dataset.normas === 'ambas' ? 'Listo: sistema integrado. Usa la barra de arriba para cambiar de norma.' : `Listo: ${NQ.NOMBRE[t.dataset.normas]}`); return rerender(); }
     if (!t) { if (e.target.id === 'pn-drw') e.target.hidden = true; if (e.target.id === 'pn-ov') closeOv(); return; }
     if (t.dataset.pend) { try { sessionStorage.setItem('abrir-pendientes', '1'); } catch { } }
     if (t.dataset.adm) { try { sessionStorage.setItem('abrir-admin', t.dataset.adm); } catch { } }
@@ -937,6 +944,7 @@ Responde SOLO JSON: {"respuesta":"2 a 4 frases","pasos":["paso 1","paso 2"],"for
   return {
     MODS: MODS.map(m => m.id),
     get FMTS() { return FMV().map(f => ({ id: f.id, t: f.t, it: itOf(f) })); },
+    abrirNorma,
     mount(el, id) {
       root = el; mod = MODS.some(m => m.id === id) ? id : null;
       el.innerHTML = mod ? modPage() : hub();

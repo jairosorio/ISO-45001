@@ -993,3 +993,12 @@ details.pn-fq{background:#fff;border-radius:16px;border:2px solid #dce5f5;border
 @media (prefers-reduced-motion:reduce){.intro.go .intro-l span{animation-duration:.01s;animation-delay:0s!important}}
 @media (max-height:700px){.intro.dos .intro-c{width:min(52vw,220px);margin:-50px 0 112px}.intro-s{bottom:14px}}
 @media (max-height:480px){.intro.dos{gap:4px}.intro.dos .intro-c{width:120px;margin:0 0 62px}.intro.dos .intro-t{font-size:20px;margin:0}.intro-l{margin:0;font-size:16px}.intro-l span{display:inline-block}.intro.dos .intro-s{bottom:6px}}
+.intro{cursor:default}.intro-n{display:flex;gap:12px;width:min(88vw,400px);margin-top:4px}
+.intro-n button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border:3px solid #fff;border-radius:18px;background:#1d7044;color:#fff;font:900 clamp(18px,5.4vw,22px)/1.15 Nunito,sans-serif;box-shadow:0 8px 22px #0006;cursor:pointer;visibility:hidden}
+.intro-n button+button{background:#0a3fd1}.intro-n small{font:700 13px/1.2 Nunito,sans-serif;color:#fff}.intro-n button:active{transform:scale(.96)}.intro button:focus-visible{outline:3px solid #ffcc33;outline-offset:3px}
+.intro.go .intro-n button{animation:introBt .5s ease 2.4s both}.intro.go .intro-n button+button{animation-delay:2.6s}
+@keyframes introBt{from{opacity:0;visibility:visible;transform:translateY(20px)}to{opacity:1;visibility:visible;transform:none}}
+button.intro-s{padding:10px 16px;border:0;background:none;color:#dbe6ff;text-decoration:underline;cursor:pointer;visibility:hidden}.intro.go.dos button.intro-s{animation:introBt .5s ease 3s both}
+@media (max-height:700px){button.intro-s{bottom:8px}}
+@media (max-height:480px){.intro.dos .intro-c{width:92px;margin:0 0 48px}.intro-n button{padding:6px}.intro.dos button.intro-s{bottom:0;padding:6px 16px}}
+@media (prefers-reduced-motion:reduce){.intro.go .intro-n button,.intro.go.dos button.intro-s{animation-duration:.01s;animation-delay:0s!important}}
